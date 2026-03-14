@@ -148,6 +148,7 @@ session_start();
 
 	<div class="my-3">
 		<button class='btn btn-primary text-white' id='maxImportButton'>Load stocks</button>
+		<a href="sqam.php"><button class='btn btn-info text-white' >Add stock manually</button></a>
 	</div>
 
 	<div id='maxImportFormDiv' class="my-3 py-3 px-3 border bg-white rounded w-80">

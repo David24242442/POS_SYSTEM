@@ -97,6 +97,9 @@ include('../includes/sort_component.php');
 
         $user = '';
         $userQuery = '';
+
+        $item = '';
+        $itemQuery = '';
 		
         if(isset($_GET['filter'])){
 			
@@ -113,6 +116,11 @@ include('../includes/sort_component.php');
         	if($_GET['channel']){
         		$channel = htmlspecialchars($_GET['channel']);
         		$channelQuery = "AND sqa_channel = '$channel' ";
+        	}
+
+        	if($_GET['item']){
+        		$item = htmlspecialchars($_GET['item']);
+        		$itemQuery = "AND (item_name LIKE '%$item%' OR item_id = '$item') ";
         	}
 
         	if($startDate){
@@ -144,7 +152,10 @@ include('../includes/sort_component.php');
 		<form id='filterForm' method='get' action='sqa.php' class="d-flex align-items-center flex-wrap gap-2">
 			
 			<input type="hidden" name="filter">
-			
+			<div class=''>
+				<label class='form-label'>Product </label>
+				<input type="search" name="item" class="form-control " value="<?= $item ?>">
+			</div>
 			
 			<div class=''>
 				<label class='form-label'>Staff </label>
@@ -202,6 +213,7 @@ include('../includes/sort_component.php');
 
 	<div class="my-3">
 		<button class='btn btn-primary text-white' id='maxImportButton'>Load stocks</button>
+		<a href="sqam.php"><button class='btn btn-info text-white' >Add stock manually</button></a>
 	</div>
 
 	<div id='maxImportFormDiv' class="my-3 py-3 px-3 border bg-white rounded w-80">
@@ -292,6 +304,7 @@ include('../includes/sort_component.php');
 				LEFT JOIN item ON sqa_item_id = item_id
 				WHERE 
 					1 
+					$itemQuery
 					$channelQuery
 					$userQuery
 					$startDateQuery
@@ -315,6 +328,7 @@ include('../includes/sort_component.php');
 				LEFT JOIN workers w ON sqa.user_id = ID
 				WHERE
 					1 
+					$itemQuery
 					$channelQuery
 					$userQuery
 					$startDateQuery

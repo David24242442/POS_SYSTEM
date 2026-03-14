@@ -112,3 +112,52 @@ if(isset($_POST['maxStockLoad'])){
 
 	echo 'ok';	
 }
+
+
+if(isset($_GET['sqainit'])){
+	$req = $bdd->prepare ('
+		SELECT 
+			item_id,
+			item_name,
+			item_quantity,
+			item_barcode
+		FROM item i   
+			
+	');
+	$req->execute();
+	$reqq = $req->fetchAll();
+
+	$tc = json_encode([
+		'products' => $reqq, 
+		
+	]);
+	echo $tc;
+}
+
+if(isset($_POST['stockaddition'])){
+	
+
+	foreach ($_POST['cart'] as $product) {
+
+		$reqSelect = $bdd->prepare('SELECT item_quantity FROM item WHERE item_id = ?');
+		$reqSelect->execute(array(htmlspecialchars($product['product']['item_id'])));
+		$reqqSelect = $reqSelect->fetch();
+
+		
+		$endQty = (int) htmlspecialchars($product['qty']) + (int) htmlspecialchars($reqqSelect['item_quantity']);
+
+
+		$reqSqa = $bdd->prepare('INSERT INTO stockquantityadjust(sqa_item_id,sqa_squantity,sqa_equantity,sqa_quantity,sqa_channel, user_id, sqa_time) VALUES(?,?,?,?,"stockloading", ?, NOW())');
+		$reqSqa->execute(array(htmlspecialchars($product['product']['item_id']), htmlspecialchars($reqqSelect['item_quantity']), $endQty, htmlspecialchars($product['qty']) , $_SESSION['ID']));
+
+		
+		$reqUpdate = $bdd->prepare('UPDATE item SET item_quantity = :endQty, updated_at = NOW() WHERE item_id = :item_id');
+
+		$reqUpdate->bindParam(':item_id', $product['product']['item_id'], PDO::PARAM_STR, 12);
+		$reqUpdate->bindParam(':endQty', $endQty, PDO::PARAM_STR, 12);
+		
+		$reqUpdate->execute();
+	}
+
+	echo 'ok';
+}

@@ -215,7 +215,9 @@ include('../includes/sort_component.php');
 					<th><?= sort_render(_Adsqaitn,'item_name',$sort,$sortDirection); ?></th>
 					<th><?= sort_render('Quantity','quantity_change',$sort,$sortDirection); ?></th>
 					<th><?= sort_render('User','s_name',$sort,$sortDirection); ?></th>
+					<th>Is returned?</th>
 					<th><?= sort_render(_AdsqaTime,'event_time',$sort,$sortDirection); ?></th>
+					
 				</tr>
 			</thead>
 			<tbody>
@@ -251,7 +253,8 @@ include('../includes/sort_component.php');
 					event_time,
 					ih.item_id,
 					co_name,
-					s_name
+					s_name,
+					is_returned
 				FROM item_history ih
 				LEFT JOIN item i ON ih.item_id = i.item_id
 				LEFT JOIN customers co ON ih.customer = co.co_id
@@ -280,6 +283,7 @@ include('../includes/sort_component.php');
 						<td><?= $reqq["item_name"];?></td>
 						<td><?= $reqq["quantity_change"];?></td>
 						<td><?= $reqq["s_name"];?></td>
+						<td><?= $reqq["is_returned"] ? 'Yes' : '';?></td>
 						<td><?= $reqq["event_time"];?></td>
 					</tr>						
 				<?php
