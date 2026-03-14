@@ -1,0 +1,32 @@
+[05-Oct-2025 14:33:24 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'rainmike_rainmike.salesItem' doesn't exist in /home/rainmike/public_html/includes/include_receipt.php:86
+Stack trace:
+#0 /home/rainmike/public_html/includes/include_receipt.php(86): PDOStatement->execute()
+#1 /home/rainmike/public_html/users/receipt.php(8): include('/home/rainmike/...')
+#2 {main}
+  thrown in /home/rainmike/public_html/includes/include_receipt.php on line 86
+[05-Oct-2025 14:34:49 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[05-Oct-2025 14:34:49 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[05-Oct-2025 14:35:31 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[05-Oct-2025 14:35:31 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[05-Oct-2025 15:11:57 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[05-Oct-2025 15:11:57 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home/rainmike/public_html/postfolder/connexion.php on line 56
+[07-Oct-2025 13:07:28 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'rainmike_rainmike.expense_categories' doesn't exist in /home/rainmike/public_html/users/pettycash.php:9
+Stack trace:
+#0 /home/rainmike/public_html/users/pettycash.php(9): PDO->query()
+#1 {main}
+  thrown in /home/rainmike/public_html/users/pettycash.php on line 9
+[07-Oct-2025 13:07:42 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'rainmike_rainmike.expense_categories' doesn't exist in /home/rainmike/public_html/users/pettycash.php:9
+Stack trace:
+#0 /home/rainmike/public_html/users/pettycash.php(9): PDO->query()
+#1 {main}
+  thrown in /home/rainmike/public_html/users/pettycash.php on line 9
+[07-Oct-2025 13:07:53 UTC] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S02]: Base table or view not found: 1146 Table 'rainmike_rainmike.expense_categories' doesn't exist in /home/rainmike/public_html/users/pettycash.php:9
+Stack trace:
+#0 /home/rainmike/public_html/users/pettycash.php(9): PDO->query()
+#1 {main}
+  thrown in /home/rainmike/public_html/users/pettycash.php on line 9
+[08-Nov-2025 19:13:47 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home2/mumandki/public_html/postfolder/connexion.php on line 58
+[08-Nov-2025 19:14:07 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home2/mumandki/public_html/postfolder/connexion.php on line 58
+[08-Nov-2025 19:14:16 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home2/mumandki/public_html/postfolder/connexion.php on line 58
+[08-Nov-2025 19:14:54 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home2/mumandki/public_html/postfolder/connexion.php on line 58
+[08-Nov-2025 19:18:34 UTC] PHP Deprecated:  date_create(): Passing null to parameter #1 ($datetime) of type string is deprecated in /home2/mumandki/public_html/postfolder/connexion.php on line 58
