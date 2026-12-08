@@ -1,7 +1,7 @@
 {
-  "name": "zyra-pos-frontend",
+  "name": "adom-erp-frontend",
   "version": "1.0.0",
-  "description": "Zyra POS Angular 19 Frontend — Multi-Vertical POS, Inventory, Khata CRM, Zyra Command & Dual-DB Sync Hub",
+  "description": "ADOM ERP & POS Systems — Modular ERP, POS Terminal, Inventory, Approvals, Tills & Branch Sync",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 4200",

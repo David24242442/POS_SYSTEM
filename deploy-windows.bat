@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions
-title Zyra POS - Smart One-Click Windows Deployer
+title ADOM ERP ^& POS - Smart One-Click Windows Deployer
 
 cd /d "%~dp0"
 
@@ -13,13 +13,13 @@ for %%A in (%*) do (
 )
 
 echo ============================================================================
-echo   #######  ##   ##  ######    #####        ######    #####    #####
-echo        ##   ## ##   ##   ##  ##   ##       ##   ##  ##   ##  ##
-echo     ###      ###    ######   #######       ######   ##   ##   #####
-echo    ##        ##     ##   ##  ##   ##       ##       ##   ##       ##
-echo   #######    ##     ##   ##  ##   ##       ##        #####    #####
+echo    #####   ######    #####   ##   ##        #######  ######   ######
+echo   ##   ##  ##   ##  ##   ##  ### ###        ##       ##   ##  ##   ##
+echo   #######  ##   ##  ##   ##  ## # ##        #####    ######   ######
+echo   ##   ##  ##   ##  ##   ##  ##   ##        ##       ##   ##  ##
+echo   ##   ##  ######    #####   ##   ##        #######  ##   ##  ##
 echo ============================================================================
-echo   ZYRA POS - SMART ONE-CLICK WINDOWS DEPLOYMENT
+echo   ADOM ERP + POS SYSTEMS - SMART ONE-CLICK WINDOWS DEPLOYMENT
 echo   Deploy Path : %CD%
 echo ============================================================================
 echo.
@@ -105,7 +105,7 @@ if "%HAS_INTERNET%"=="1" (
             if errorlevel 1 (
                 echo   [SKIPPED] Local app already up-to-date or has local edits.
             ) else (
-                echo   [OK] Pulled latest Zyra POS release from GitHub!
+                echo   [OK] Pulled latest ADOM ERP + POS release from GitHub!
             )
         )
     )
@@ -302,11 +302,8 @@ if not errorlevel 1 (
     for %%S in (MySQL80 MySQL84 MySQL MariaDB mysql) do net start %%S >nul 2>&1
     netstat -ano | findstr ":%MYSQL_PORT% " | findstr "LISTENING" >nul 2>&1
     if errorlevel 1 (
-        if not defined MYSQLD_BIN if exist "C:\xampp\mysql\bin\mysqld.exe" set "MYSQLD_BIN=C:\xampp\mysql\bin\mysqld.exe"
-        if defined MYSQLD_BIN (
-            echo   Starting XAMPP MySQL daemon in background...
-            powershell -NoProfile -Command "$exe='%MYSQLD_BIN%'; $ini=Join-Path (Split-Path $exe) 'my.ini'; $args=if (Test-Path $ini) { @('--defaults-file=' + $ini, '--standalone') } else { @('--standalone') }; Start-Process -FilePath $exe -ArgumentList $args -WindowStyle Minimized; for ($i=0; $i -lt 12; $i++) { Start-Sleep -Milliseconds 700; try { $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', %MYSQL_PORT%); $c.Close(); Write-Output '  [OK] MySQL daemon started and listening on port %MYSQL_PORT%.'; break } catch {} }"
-        )
+        echo   Starting MySQL daemon in background...
+        powershell -NoProfile -Command "$cands = @('%MYSQLD_BIN%', 'C:\xampp\mysql\bin\mysqld.exe', 'D:\xampp\mysql\bin\mysqld.exe', 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe', 'C:\Program Files\MySQL\MySQL Server 8.4\bin\mysqld.exe') | Where-Object { $_ -and (Test-Path $_) }; if ($cands.Count -gt 0) { $exe = $cands[0]; $ini = Join-Path (Split-Path $exe) 'my.ini'; $argList = if (Test-Path $ini) { @('--defaults-file=' + $ini, '--standalone') } else { @('--standalone') }; Start-Process -FilePath $exe -ArgumentList $argList -WindowStyle Minimized; $ok = $false; for ($i=0; $i -lt 15; $i++) { Start-Sleep -Milliseconds 700; try { $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', %MYSQL_PORT%); $c.Close(); $ok = $true; break } catch {} }; if ($ok) { Write-Output '  [OK] MySQL daemon started and listening on port %MYSQL_PORT%.' } else { Write-Output '  [WARN] MySQL started but port %MYSQL_PORT% not ready yet.' } } else { Write-Output '  [WARN] mysqld.exe not found - start MySQL manually in XAMPP Control Panel.' }"
     )
 )
 
@@ -370,7 +367,7 @@ if "%ENV_EXISTS%"=="1" (
         for /f "tokens=1,* delims==" %%A in ('findstr /B "APP_KEY=base64:" "backend\.env" 2^>nul') do set "EXISTING_KEY=%%B"
     )
     (
-        echo APP_NAME="Zyra POS"
+        echo APP_NAME="ADOM ERP"
         echo APP_ENV=local
         echo APP_KEY=%EXISTING_KEY%
         echo APP_DEBUG=true
@@ -483,7 +480,7 @@ echo.
 :: ========================================================================
 :: 9. COLLECT DEPLOYED VERSIONS, PRINT BIG VERSION BANNER AND LAUNCH!
 :: ========================================================================
-echo [9/9] Collecting deployed versions and launching Zyra ERP + POS...
+echo [9/9] Collecting deployed versions and launching ADOM ERP + POS...
 
 set "APP_VER=v1.0.0"
 for /f "delims=" %%V in ('git rev-parse --short HEAD 2^>nul') do set "APP_VER=v1.0.0 (commit %%V)"
@@ -503,9 +500,9 @@ if defined PSQL_BIN for /f "delims=" %%V in ('powershell -NoProfile -Command "(&
 :: Free ports 8000 (Laravel) and 4200 (Angular) if an older instance is still running
 powershell -NoProfile -Command "foreach ($port in @(8000, 4200)) { $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue; foreach ($c in $conns) { Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue } }" >nul 2>&1
 
-start "Zyra ERP - Laravel API (Port 8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve --host=127.0.0.1 --port=8000"
-start "Zyra ERP - MySQL-to-PostgreSQL Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
-start "Zyra ERP - Angular 19 Frontend (Port 4200)" cmd /k "set NG_CLI_ANALYTICS=false && set NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB% && cd /d "%~dp0frontend" && npm start"
+start "ADOM ERP - Backend API (Port 8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve --host=127.0.0.1 --port=8000"
+start "ADOM ERP - Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
+start "ADOM ERP - Frontend (Port 4200)" cmd /k "set NG_CLI_ANALYTICS=false && set NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB% && cd /d "%~dp0frontend" && npm start"
 
 echo.
 echo ############################################################################
