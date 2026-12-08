@@ -20,7 +20,7 @@ return new class extends Migration
             $table->decimal('tax_rate', 5, 2)->default(8.50);
             $table->string('phone', 40)->nullable();
             $table->text('address')->nullable();
-            $table->string('theme_preset', 40)->default('emerald-market');
+            $table->string('theme_preset', 40)->default('zyra-purple');
             $table->boolean('is_active')->default(true);
             $table->unsignedInteger('version')->default(1);
             $table->timestamps();

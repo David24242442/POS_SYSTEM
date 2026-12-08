@@ -39,7 +39,7 @@ class ZyraDemoSeeder extends Seeder
             'tax_rate' => config('pos.tax_rate', 8.5),
             'phone' => '+1 (555) 234-8910',
             'address' => '240 Market Street, Suite 100',
-            'theme_preset' => 'emerald-market',
+            'theme_preset' => 'zyra-purple',
         ]);
 
         $outbox->record('branch', $branch->sync_uuid, 'upsert', $branch->toArray(), $branch->code);

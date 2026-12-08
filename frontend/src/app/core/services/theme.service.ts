@@ -13,28 +13,28 @@ export const VERTICAL_CATALOG: Record<VerticalKey, VerticalMeta> = {
   retail: {
     key: 'retail',
     label: 'Retail Store',
-    floorLabel: 'Checkout Lanes',
-    unitSingular: 'Lane',
+    floorLabel: 'Restaurant & Floor',
+    unitSingular: 'Counter',
     tagline: 'Barcode scanning, variant matrices & loyalty wallets',
   },
   restaurant: {
     key: 'restaurant',
     label: 'Restaurant & Cafe',
-    floorLabel: 'Dining Floor',
+    floorLabel: 'Restaurant & Floor',
     unitSingular: 'Table',
     tagline: 'Live table timers, split bills & kitchen tickets',
   },
   pharmacy: {
     key: 'pharmacy',
     label: 'Pharmacy & Clinic',
-    floorLabel: 'Dispensing Counters',
+    floorLabel: 'Dispensing Floor',
     unitSingular: 'Counter',
     tagline: 'Batch/lot tracking, expiry alerts & tamper-evident logs',
   },
   salon: {
     key: 'salon',
     label: 'Salon & Wellness',
-    floorLabel: 'Styling Chairs',
+    floorLabel: 'Salon Chairs',
     unitSingular: 'Chair',
     tagline: 'Chair timers, service billing & stylist commissions',
   },
@@ -42,21 +42,14 @@ export const VERTICAL_CATALOG: Record<VerticalKey, VerticalMeta> = {
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  readonly darkMode = signal<boolean>(localStorage.getItem('zyra_dark') === 'true');
   readonly brandPreset = signal<BrandPreset>(
-    (localStorage.getItem('zyra_preset') as BrandPreset) || 'emerald-market'
+    (localStorage.getItem('zyra_preset') as BrandPreset) || 'zyra-purple'
   );
   readonly vertical = signal<VerticalKey>(
     (localStorage.getItem('zyra_vertical') as VerticalKey) || 'retail'
   );
 
   constructor() {
-    effect(() => {
-      const dark = this.darkMode();
-      document.documentElement.classList.toggle('dark', dark);
-      localStorage.setItem('zyra_dark', String(dark));
-    });
-
     effect(() => {
       const preset = this.brandPreset();
       document.documentElement.setAttribute('data-preset', preset);
@@ -66,10 +59,6 @@ export class ThemeService {
     effect(() => {
       localStorage.setItem('zyra_vertical', this.vertical());
     });
-  }
-
-  toggleDarkMode(): void {
-    this.darkMode.update((v) => !v);
   }
 
   setPreset(preset: BrandPreset): void {

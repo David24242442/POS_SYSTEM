@@ -42,7 +42,27 @@ flowchart LR
 
 ---
 
-## Quick Start (Docker — Recommended)
+## Quick Start on Windows (No Docker Required)
+
+If you do not have Docker installed, use PHP 8.3+ (XAMPP / Laragon), Composer, Node.js 20+, MySQL 8, and PostgreSQL 16:
+
+1. Create two databases:
+   - In **MySQL**: `CREATE DATABASE zyra_pos_client;`
+   - In **PostgreSQL**: `CREATE DATABASE zyra_pos_central;`
+2. Run the automated setup script:
+   ```bat
+   setup-windows.bat
+   ```
+   *(Edit `backend\.env` with your MySQL and PostgreSQL usernames/passwords if different from defaults, then run `cd backend && php artisan pos:migrate --seed`.)*
+3. Launch the Laravel API, Sync Worker, and Angular 19 frontend together:
+   ```bat
+   start-windows.bat
+   ```
+   Your browser will automatically open `http://localhost:4200`.
+
+---
+
+## Quick Start (Docker — Optional)
 
 ```bash
 docker compose up --build

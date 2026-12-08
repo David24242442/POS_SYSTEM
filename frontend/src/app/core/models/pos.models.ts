@@ -1,5 +1,5 @@
 export type VerticalKey = 'retail' | 'restaurant' | 'pharmacy' | 'salon';
-export type BrandPreset = 'emerald-market' | 'classic-blue' | 'gold-ledger' | 'ruby-retail';
+export type BrandPreset = 'zyra-purple' | 'indigo-soft' | 'orchid-rose' | 'emerald-market';
 
 export interface Branch {
   id: number;
