@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableExtensions
-title Zyra POS — Smart One-Click Windows Deployer
+title Zyra POS - Smart One-Click Windows Deployer
 
 cd /d "%~dp0"
 
 echo ========================================================================
-echo   ZYRA POS — SMART ONE-CLICK WINDOWS DEPLOYMENT
-echo   Angular 19 + Laravel 11 + MySQL 8 (Client) + PostgreSQL 16 (Central)
+echo   ZYRA POS - SMART ONE-CLICK WINDOWS DEPLOYMENT
+echo   Angular 19 + Laravel 11 + MySQL 8 (Client) + PostgreSQL 16/18 (Central)
 echo   Deploy Path: %CD%
 echo ========================================================================
 echo.
@@ -34,7 +34,7 @@ for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$v=[System.En
     )
 )
 
-:: Classify system tier for version selection & safe fallbacks
+:: Classify system tier for version selection and safe fallbacks
 if "%OS_ARCH%"=="x86" set "SYSTEM_TIER=legacy"
 if %OS_MAJOR% LSS 10 set "SYSTEM_TIER=legacy"
 if %OS_MAJOR% EQU 10 if %OS_BUILD% LSS 19041 set "SYSTEM_TIER=legacy"
@@ -67,11 +67,11 @@ if "%SYSTEM_TIER%"=="modern" (
 echo   [OK] Architecture : %OS_ARCH%
 echo   [OK] Windows Build: %OS_MAJOR%.%OS_BUILD%
 echo   [OK] System Memory: %RAM_GB% GB
-echo   [OK] Profile      : %SYSTEM_TIER% ^(Batch=%SYNC_BATCH_SIZE%, NodeMem=%NODE_MEM_MB%MB^)
+echo   [OK] Profile      : %SYSTEM_TIER% (Batch=%SYNC_BATCH_SIZE%, NodeMem=%NODE_MEM_MB%MB)
 echo.
 
 :: ========================================================================
-:: 2. DETECT INTERNET CONNECTIVITY & PULL LATEST APP VERSION
+:: 2. DETECT INTERNET CONNECTIVITY AND PULL LATEST APP VERSION
 :: ========================================================================
 echo [2/9] Checking internet connectivity...
 
@@ -85,7 +85,7 @@ if "%HAS_INTERNET%"=="0" (
 )
 
 if "%HAS_INTERNET%"=="1" (
-    echo   [OK] Internet detected — ONLINE deployment mode.
+    echo   [OK] Internet detected - ONLINE deployment mode.
     where git >nul 2>&1
     if not errorlevel 1 (
         if exist ".git" (
@@ -100,13 +100,13 @@ if "%HAS_INTERNET%"=="1" (
         )
     )
 ) else (
-    echo   [WARN] No internet connection — OFFLINE fallback mode.
+    echo   [WARN] No internet connection - OFFLINE fallback mode.
     echo          Will use already-installed local runtimes, caches, and local MySQL DB.
 )
 echo.
 
 :: ========================================================================
-:: 3. DETECT EXISTING TOOLS & AUTO-INSTALL MISSING RUNTIMES + DATABASES
+:: 3. DETECT EXISTING TOOLS AND AUTO-INSTALL MISSING RUNTIMES + DATABASES
 :: ========================================================================
 echo [3/9] Detecting PHP, Composer, Node.js, MySQL, and PostgreSQL...
 call :detect_binaries
@@ -119,7 +119,7 @@ if "%HAS_INTERNET%"=="1" (
     :: --- Node.js ---
     where node >nul 2>&1
     if errorlevel 1 (
-        echo   [INSTALL] Node.js not found — installing %TARGET_NODE_WINGET%...
+        echo   [INSTALL] Node.js not found - installing %TARGET_NODE_WINGET%...
         if "%HAS_WINGET%"=="1" (
             winget install -e --id %TARGET_NODE_WINGET% --accept-package-agreements --accept-source-agreements --silent
         ) else (
@@ -132,7 +132,7 @@ if "%HAS_INTERNET%"=="1" (
 
     :: --- PHP ---
     if not defined PHP_BIN (
-        echo   [INSTALL] PHP not found — installing %TARGET_PHP_WINGET% ^(fallback XAMPP if needed^)...
+        echo   [INSTALL] PHP not found - installing %TARGET_PHP_WINGET% ^(fallback XAMPP if needed^)...
         if "%HAS_WINGET%"=="1" (
             winget install -e --id %TARGET_PHP_WINGET% --accept-package-agreements --accept-source-agreements --silent
             if errorlevel 1 (
@@ -147,21 +147,24 @@ if "%HAS_INTERNET%"=="1" (
     :: --- Composer ---
     where composer >nul 2>&1
     if errorlevel 1 (
-        echo   [INSTALL] Composer not found — installing Composer...
-        if "%HAS_WINGET%"=="1" (
-            winget install -e --id Composer.Composer --accept-package-agreements --accept-source-agreements --silent
+        if not exist "backend\composer.phar" (
+            echo   [INSTALL] Composer not found - installing Composer...
+            if "%HAS_WINGET%"=="1" (
+                winget install -e --id Composer.Composer --accept-package-agreements --accept-source-agreements --silent
+            )
+            call :refresh_path
+            where composer >nul 2>&1
+            if errorlevel 1 if defined PHP_BIN (
+                echo   [FALLBACK] Downloading composer.phar directly into backend\...
+                powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://getcomposer.org/composer-stable.phar' -OutFile '%CD%\backend\composer.phar'"
+                if exist "backend\composer.phar" echo   [OK] Downloaded backend\composer.phar
+            )
         )
-        where composer >nul 2>&1
-        if errorlevel 1 if defined PHP_BIN (
-            echo   [FALLBACK] Downloading composer.phar directly...
-            powershell -NoProfile -Command "Invoke-WebRequest -Uri 'https://getcomposer.org/composer-stable.phar' -OutFile '%CD%\backend\composer.phar'"
-        )
-        call :refresh_path
     )
 
     :: --- MySQL (Client DB) ---
     if not defined MYSQL_BIN (
-        echo   [INSTALL] MySQL not found — installing %TARGET_MYSQL_WINGET%...
+        echo   [INSTALL] MySQL not found - installing %TARGET_MYSQL_WINGET%...
         if "%HAS_WINGET%"=="1" (
             winget install -e --id %TARGET_MYSQL_WINGET% --accept-package-agreements --accept-source-agreements --silent
             if errorlevel 1 (
@@ -175,7 +178,7 @@ if "%HAS_INTERNET%"=="1" (
 
     :: --- PostgreSQL (Central Sync DB) ---
     if not defined PSQL_BIN (
-        echo   [INSTALL] PostgreSQL not found — installing %TARGET_PG_WINGET%...
+        echo   [INSTALL] PostgreSQL not found - installing %TARGET_PG_WINGET%...
         if "%HAS_WINGET%"=="1" (
             winget install -e --id %TARGET_PG_WINGET% --accept-package-agreements --accept-source-agreements --silent
             if errorlevel 1 (
@@ -200,9 +203,9 @@ where node >nul 2>&1 || (
     exit /b 1
 )
 
-:: Auto-enable required PHP extensions (pdo_mysql, pdo_pgsql, pgsql, mbstring, openssl, zip, fileinfo) in php.ini
-echo   Checking PHP extensions ^(pdo_mysql, pdo_pgsql, pgsql, mbstring, zip^)...
-powershell -NoProfile -Command "$ini = (& '%PHP_BIN%' --ini | Select-String 'Loaded Configuration File:' | ForEach-Object { ($_ -split ':\s*',2)[1].Trim() }); if ($ini -and (Test-Path $ini)) { $c = Get-Content $ini -Raw; foreach ($ext in @('pdo_mysql','mysqli','pdo_pgsql','pgsql','mbstring','openssl','fileinfo','zip','intl','gd','curl')) { $c = $c -replace ('(?m)^;\s*extension\s*=\s*' + $ext + '\b'), ('extension=' + $ext); }; Set-Content -Path $ini -Value $c -Encoding ASCII; Write-Output ('  [OK] Enabled PHP extensions in ' + $ini); } else { Write-Output '  [INFO] php.ini not found automatically; using active PHP config.'; }"
+:: Auto-enable required PHP extensions in php.ini (handles XAMPP and standalone PHP)
+echo   Checking PHP extensions (pdo_mysql, pdo_pgsql, pgsql, mbstring, zip)...
+powershell -NoProfile -Command "$php='%PHP_BIN%'; $line = (& $php --ini | Select-String 'Loaded Configuration File:'); $ini = if ($line) { ($line.ToString() -split 'File:\s*', 2)[1].Trim() } else { '' }; if (-not ($ini -and (Test-Path $ini))) { $cand = Join-Path (Split-Path $php) 'php.ini'; if (Test-Path $cand) { $ini = $cand } }; if ($ini -and (Test-Path $ini)) { $c = Get-Content $ini -Raw; foreach ($ext in @('pdo_mysql','mysqli','pdo_pgsql','pgsql','mbstring','openssl','fileinfo','zip','intl','gd','curl')) { $c = $c -replace ('(?m)^;\s*extension\s*=\s*' + $ext + '\b'), ('extension=' + $ext); }; Set-Content -Path $ini -Value $c -Encoding ASCII; Write-Output ('  [OK] Enabled PHP extensions in ' + $ini); } else { Write-Output '  [INFO] php.ini not found automatically; using active PHP config.'; }"
 
 echo   [OK] PHP       : %PHP_BIN%
 if defined MYSQL_BIN (echo   [OK] MySQL CLI : %MYSQL_BIN%) else (echo   [WARN] MySQL CLI not found; local MySQL auto-DB creation skipped.)
@@ -231,7 +234,7 @@ set "VERTICAL=retail"
 if /I "%~1"=="--unattended" goto :skip_prompts
 if /I "%~1"=="-y" goto :skip_prompts
 
-echo [4/9] Database & Branch Configuration ^(press ENTER to accept defaults^):
+echo [4/9] Database and Branch Configuration (press ENTER to accept defaults):
 set /p "MYSQL_HOST=  MySQL Client Host [%MYSQL_HOST%]: "
 set /p "MYSQL_PORT=  MySQL Client Port [%MYSQL_PORT%]: "
 set /p "MYSQL_DB=  MySQL Client Database [%MYSQL_DB%]: "
@@ -252,7 +255,7 @@ echo.
 :skip_prompts
 
 :: ========================================================================
-:: 5. AUTO-START MYSQL & POSTGRESQL SERVICES
+:: 5. AUTO-START MYSQL AND POSTGRESQL SERVICES
 :: ========================================================================
 echo [5/9] Starting MySQL and PostgreSQL services...
 
@@ -272,7 +275,7 @@ echo   [OK] Database service check complete.
 echo.
 
 :: ========================================================================
-:: 6. AUTO-CREATE MYSQL CLIENT DB & POSTGRESQL CENTRAL DB
+:: 6. AUTO-CREATE MYSQL CLIENT DB AND POSTGRESQL CENTRAL DB
 :: ========================================================================
 echo [6/9] Ensuring MySQL and PostgreSQL databases exist...
 
@@ -361,13 +364,13 @@ if exist "backend\.env" (
     echo FRONTEND_URL=http://localhost:4200
     echo SANCTUM_STATEFUL_DOMAINS=localhost:4200,127.0.0.1:4200
 ) > "backend\.env"
-echo   [OK] backend\.env written ^(Profile=%SYSTEM_TIER%^).
+echo   [OK] backend\.env written (Profile=%SYSTEM_TIER%).
 echo.
 
 :: ========================================================================
-:: 8. INSTALL LARAVEL & ANGULAR DEPENDENCIES + MIGRATE BOTH DATABASES
+:: 8. INSTALL LARAVEL AND ANGULAR DEPENDENCIES + MIGRATE BOTH DATABASES
 :: ========================================================================
-echo [8/9] Installing dependencies & running dual-database migrations...
+echo [8/9] Installing dependencies and running dual-database migrations...
 
 pushd backend
 if not exist "vendor\autoload.php" (
@@ -379,7 +382,7 @@ if not exist "vendor\autoload.php" (
             call "%PHP_BIN%" composer.phar install --no-interaction --prefer-dist
         )
     ) else (
-        echo   [WARN] Offline mode and backend\vendor missing — connect once to download PHP packages.
+        echo   [WARN] Offline mode and backend\vendor missing - connect once to download PHP packages.
     )
 )
 
@@ -389,7 +392,7 @@ if exist "vendor\autoload.php" (
         echo   Migrating MySQL Client + PostgreSQL Central and seeding demo workspace...
         call "%PHP_BIN%" artisan pos:migrate --seed
     ) else if "%MYSQL_READY%"=="1" (
-        echo   [FALLBACK] Central PostgreSQL offline — migrating local MySQL Client only ^(outbox sync queued^)...
+        echo   [FALLBACK] Central PostgreSQL offline - migrating local MySQL Client only ^(outbox sync queued^)...
         call "%PHP_BIN%" artisan migrate --database=mysql_client --path=database/migrations/client --force
         call "%PHP_BIN%" artisan db:seed --force
     ) else (
@@ -409,7 +412,7 @@ if not exist "node_modules" (
             call npm install --legacy-peer-deps --no-audit --no-fund
         )
     ) else (
-        echo   [WARN] Offline mode and frontend\node_modules missing — connect once to download npm packages.
+        echo   [WARN] Offline mode and frontend\node_modules missing - connect once to download npm packages.
     )
 )
 popd
@@ -417,18 +420,18 @@ echo   [OK] Build and migration phase complete!
 echo.
 
 :: ========================================================================
-:: 9. LAUNCH LARAVEL API, SYNC WORKER & ANGULAR 19 FRONTEND
+:: 9. LAUNCH LARAVEL API, SYNC WORKER AND ANGULAR 19 FRONTEND
 :: ========================================================================
 echo [9/9] Launching Zyra POS services...
 
 start "Zyra POS - Laravel API (Port 8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve --host=127.0.0.1 --port=8000"
-start "Zyra POS - MySQL->PostgreSQL Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
+start "Zyra POS - MySQL-to-PostgreSQL Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
 start "Zyra POS - Angular 19 Frontend (Port 4200)" cmd /k "set NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB% && cd /d "%~dp0frontend" && npm start"
 
 echo.
 echo ========================================================================
 echo   ZYRA POS DEPLOYED AND RUNNING!
-echo   System Profile : %SYSTEM_TIER% ^(%OS_ARCH%, Win %OS_MAJOR%.%OS_BUILD%, %RAM_GB%GB RAM^)
+echo   System Profile : %SYSTEM_TIER% (%OS_ARCH%, Win %OS_MAJOR%.%OS_BUILD%, %RAM_GB%GB RAM)
 echo   Network Mode   : Online=%HAS_INTERNET%
 echo   Frontend       : http://localhost:4200
 echo   Laravel API    : http://127.0.0.1:8000/api/v1
