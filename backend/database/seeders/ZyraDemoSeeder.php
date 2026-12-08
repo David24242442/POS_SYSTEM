@@ -1,0 +1,239 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Branch;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\Expense;
+use App\Models\FloorUnit;
+use App\Models\Product;
+use App\Models\Sale;
+use App\Models\SaleItem;
+use App\Models\SalePayment;
+use App\Models\Shift;
+use App\Models\User;
+use App\Services\AuditChainService;
+use App\Services\InventoryService;
+use App\Services\Sync\SyncOutboxRecorder;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class ZyraDemoSeeder extends Seeder
+{
+    public function run(): void
+    {
+        if (Branch::count() > 0) {
+            return;
+        }
+
+        $outbox = app(SyncOutboxRecorder::class);
+        $inventory = app(InventoryService::class);
+        $audit = app(AuditChainService::class);
+
+        $branch = Branch::create([
+            'code' => config('pos.branch_code', 'BR-001'),
+            'name' => config('pos.branch_name', 'Zyra Flagship Counter'),
+            'vertical' => config('pos.default_vertical', 'retail'),
+            'currency' => config('pos.currency', 'USD'),
+            'tax_rate' => config('pos.tax_rate', 8.5),
+            'phone' => '+1 (555) 234-8910',
+            'address' => '240 Market Street, Suite 100',
+            'theme_preset' => 'emerald-market',
+        ]);
+
+        $outbox->record('branch', $branch->sync_uuid, 'upsert', $branch->toArray(), $branch->code);
+
+        $owner = User::create([
+            'branch_id' => $branch->id,
+            'name' => 'Hassan Jawad',
+            'email' => 'owner@zyrapos.local',
+            'password' => Hash::make('password123'),
+            'role' => 'owner',
+            'permissions' => ['*'],
+            'manager_pin' => Hash::make('1234'),
+        ]);
+
+        User::create([
+            'branch_id' => $branch->id,
+            'name' => 'Amina Yusuf',
+            'email' => 'cashier@zyrapos.local',
+            'password' => Hash::make('password123'),
+            'role' => 'cashier',
+            'permissions' => ['pos.sell', 'customers.read', 'floor.manage'],
+            'commission_rate' => 2.5,
+        ]);
+
+        Shift::create([
+            'branch_id' => $branch->id,
+            'user_id' => $owner->id,
+            'opening_cash' => 250.00,
+            'expected_cash' => 486.50,
+            'status' => 'open',
+            'opened_at' => now()->subHours(4),
+            'notes' => 'Morning shift drawer verified',
+        ]);
+
+        $catBeverages = Category::create(['branch_id' => $branch->id, 'name' => 'Beverages & Cafe', 'slug' => 'beverages', 'color' => '#10b981', 'sort_order' => 1]);
+        $catApparel = Category::create(['branch_id' => $branch->id, 'name' => 'Apparel & Variants', 'slug' => 'apparel', 'color' => '#3b82f6', 'sort_order' => 2]);
+        $catPharmacy = Category::create(['branch_id' => $branch->id, 'name' => 'Health & Pharmacy', 'slug' => 'pharmacy', 'color' => '#f59e0b', 'sort_order' => 3]);
+        $catElectronics = Category::create(['branch_id' => $branch->id, 'name' => 'Accessories & Tech', 'slug' => 'accessories', 'color' => '#f43f5e', 'sort_order' => 4]);
+
+        $catalog = [
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-ESP-01', 'barcode' => '8901001000011', 'name' => 'Artisan Cold Brew 350ml', 'cost_price' => 1.80, 'selling_price' => 4.95, 'stock_qty' => 42, 'reorder_level' => 12, 'batch_number' => 'CB-2026-11', 'expiry_date' => now()->addDays(18)->format('Y-m-d')],
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-MTC-02', 'barcode' => '8901001000028', 'name' => 'Ceremonial Matcha Latte', 'cost_price' => 2.10, 'selling_price' => 5.75, 'stock_qty' => 8, 'reorder_level' => 10, 'batch_number' => 'MT-2026-12', 'expiry_date' => now()->addDays(12)->format('Y-m-d')],
+            ['category_id' => $catApparel->id, 'sku' => 'APP-TEE-01', 'barcode' => '8901002000018', 'name' => 'Heavyweight Organic Cotton Tee', 'cost_price' => 9.50, 'selling_price' => 28.00, 'stock_qty' => 36, 'reorder_level' => 10],
+            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-VIT-01', 'barcode' => '8901003000015', 'name' => 'Vitamin D3 + K2 Complex (60ct)', 'cost_price' => 8.00, 'selling_price' => 19.50, 'stock_qty' => 6, 'reorder_level' => 12, 'batch_number' => 'LOT-VD-884', 'expiry_date' => now()->addDays(24)->format('Y-m-d')],
+            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-ELC-02', 'barcode' => '8901003000022', 'name' => 'Electrolyte Hydration Pack', 'cost_price' => 4.20, 'selling_price' => 11.90, 'stock_qty' => 29, 'reorder_level' => 8, 'batch_number' => 'LOT-EL-302', 'expiry_date' => now()->addDays(120)->format('Y-m-d')],
+            ['category_id' => $catElectronics->id, 'sku' => 'TEC-USB-01', 'barcode' => '8901004000012', 'name' => 'Braided USB-C 100W Cable 2m', 'cost_price' => 4.50, 'selling_price' => 16.00, 'stock_qty' => 5, 'reorder_level' => 10],
+            ['category_id' => $catElectronics->id, 'sku' => 'TEC-MAG-02', 'barcode' => '8901004000029', 'name' => 'MagSafe Desk Stand Aluminum', 'cost_price' => 14.00, 'selling_price' => 39.00, 'stock_qty' => 19, 'reorder_level' => 6],
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-CRS-03', 'barcode' => '8901001000035', 'name' => 'Butter Almond Croissant', 'cost_price' => 1.50, 'selling_price' => 4.50, 'stock_qty' => 14, 'reorder_level' => 8, 'batch_number' => 'BK-TODAY', 'expiry_date' => now()->addDays(2)->format('Y-m-d')],
+        ];
+
+        $products = [];
+        foreach ($catalog as $row) {
+            $p = Product::create([...$row, 'branch_id' => $branch->id]);
+            $products[] = $p;
+            $outbox->record('product', $p->sync_uuid, 'upsert', [
+                ...$p->toArray(),
+                'category_name' => $p->category?->name,
+                'variants' => [],
+            ], $branch->code);
+        }
+
+        // Generate Colour x Size variant matrix for the Cotton Tee
+        $inventory->generateVariantMatrix($products[2], [
+            'Colour' => ['Obsidian', 'Sand', 'Emerald'],
+            'Size' => ['S', 'M', 'L'],
+        ], 6);
+
+        $cust1 = Customer::create([
+            'branch_id' => $branch->id,
+            'name' => 'Zainab Tariq',
+            'phone' => '+1 555-801-2201',
+            'email' => 'zainab@example.com',
+            'membership_tier' => 'gold',
+            'wallet_balance' => 85.00,
+            'credit_balance' => 42.50,
+            'credit_limit' => 500.00,
+            'loyalty_points' => 420,
+            'total_spent' => 1240.00,
+            'visits_count' => 19,
+        ]);
+
+        $cust2 = Customer::create([
+            'branch_id' => $branch->id,
+            'name' => 'Daniel Mensah',
+            'phone' => '+1 555-801-4490',
+            'email' => 'daniel@example.com',
+            'membership_tier' => 'vip',
+            'wallet_balance' => 150.00,
+            'credit_balance' => 115.00,
+            'credit_limit' => 1000.00,
+            'loyalty_points' => 910,
+            'total_spent' => 2890.00,
+            'visits_count' => 34,
+        ]);
+
+        $outbox->record('customer', $cust1->sync_uuid, 'upsert', $cust1->toArray(), $branch->code);
+        $outbox->record('customer', $cust2->sync_uuid, 'upsert', $cust2->toArray(), $branch->code);
+
+        // Floor Units (adaptive across Restaurant / Salon / Retail)
+        $units = [
+            ['code' => 'T-01', 'name' => 'Window Table 1', 'zone' => 'Main Hall', 'capacity' => 4, 'status' => 'occupied', 'assigned_staff' => 'Amina', 'current_bill' => 46.50, 'occupied_since' => now()->subMinutes(28)],
+            ['code' => 'T-02', 'name' => 'Window Table 2', 'zone' => 'Main Hall', 'capacity' => 2, 'status' => 'available', 'assigned_staff' => null, 'current_bill' => 0, 'occupied_since' => null],
+            ['code' => 'T-03', 'name' => 'Booth 3', 'zone' => 'Main Hall', 'capacity' => 6, 'status' => 'billing', 'assigned_staff' => 'Hassan', 'current_bill' => 118.20, 'occupied_since' => now()->subMinutes(54)],
+            ['code' => 'T-04', 'name' => 'Patio 4', 'zone' => 'Terrace', 'capacity' => 4, 'status' => 'reserved', 'assigned_staff' => 'Amina', 'current_bill' => 0, 'occupied_since' => null],
+            ['code' => 'T-05', 'name' => 'VIP Lounge 5', 'zone' => 'VIP', 'capacity' => 8, 'status' => 'occupied', 'assigned_staff' => 'Hassan', 'current_bill' => 214.00, 'occupied_since' => now()->subMinutes(72)],
+            ['code' => 'T-06', 'name' => 'Counter Bar 6', 'zone' => 'Express', 'capacity' => 2, 'status' => 'cleaning', 'assigned_staff' => null, 'current_bill' => 0, 'occupied_since' => null],
+        ];
+        foreach ($units as $u) {
+            FloorUnit::create([...$u, 'branch_id' => $branch->id]);
+        }
+
+        // Seed sample completed sale
+        $sale = Sale::create([
+            'invoice_no' => 'ZYR-'.now()->format('Ymd').'-00101',
+            'branch_id' => $branch->id,
+            'user_id' => $owner->id,
+            'customer_id' => $cust1->id,
+            'channel' => 'pos',
+            'status' => 'completed',
+            'subtotal' => 76.90,
+            'discount_amount' => 5.00,
+            'tax_amount' => 6.11,
+            'total_amount' => 78.01,
+            'paid_amount' => 80.00,
+            'change_amount' => 1.99,
+            'primary_payment_method' => 'card',
+        ]);
+
+        SaleItem::create([
+            'sale_id' => $sale->id,
+            'product_id' => $products[6]->id,
+            'product_name' => $products[6]->name,
+            'sku' => $products[6]->sku,
+            'quantity' => 1,
+            'unit_price' => 39.00,
+            'cost_price' => 14.00,
+            'line_total' => 39.00,
+        ]);
+
+        SaleItem::create([
+            'sale_id' => $sale->id,
+            'product_id' => $products[3]->id,
+            'product_name' => $products[3]->name,
+            'sku' => $products[3]->sku,
+            'quantity' => 2,
+            'unit_price' => 18.95,
+            'cost_price' => 8.00,
+            'line_total' => 37.90,
+        ]);
+
+        SalePayment::create([
+            'sale_id' => $sale->id,
+            'method' => 'card',
+            'amount' => 80.00,
+            'reference' => 'VISA-4242',
+        ]);
+
+        $sale->load(['items', 'payments', 'customer']);
+        $outbox->record('sale', $sale->sync_uuid, 'append', [
+            'invoice_no' => $sale->invoice_no,
+            'customer_uuid' => $sale->customer?->sync_uuid,
+            'channel' => $sale->channel,
+            'status' => $sale->status,
+            'subtotal' => (float) $sale->subtotal,
+            'discount_amount' => (float) $sale->discount_amount,
+            'tax_amount' => (float) $sale->tax_amount,
+            'total_amount' => (float) $sale->total_amount,
+            'paid_amount' => (float) $sale->paid_amount,
+            'primary_payment_method' => $sale->primary_payment_method,
+            'items' => $sale->items->toArray(),
+            'payments' => $sale->payments->toArray(),
+            'sold_at' => $sale->created_at?->toIso8601String() ?? now()->toIso8601String(),
+        ], $branch->code);
+
+        $expense = Expense::create([
+            'branch_id' => $branch->id,
+            'user_id' => $owner->id,
+            'category' => 'Supplies',
+            'title' => '80mm Thermal Receipt Paper Rolls (Box of 50)',
+            'amount' => 34.00,
+            'payment_method' => 'cash',
+            'incurred_on' => now()->toDateString(),
+        ]);
+
+        $outbox->record('expense', $expense->sync_uuid, 'append', [
+            'category' => $expense->category,
+            'title' => $expense->title,
+            'amount' => (float) $expense->amount,
+            'payment_method' => $expense->payment_method,
+            'incurred_on' => $expense->incurred_on->format('Y-m-d'),
+        ], $branch->code);
+
+        $audit->log($branch->id, 'system.seed', 'branch', $branch->code, [
+            'message' => 'Initial Zyra POS workspace seeded on MySQL client',
+        ], $owner->id, $owner->name);
+    }
+}

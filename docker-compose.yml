@@ -1,0 +1,138 @@
+services:
+  # =========================================================================
+  # CLIENT / BRANCH DATABASE (MySQL 8.0) — Fast local POS & Offline Outbox
+  # =========================================================================
+  mysql_client:
+    image: mysql:8.0
+    container_name: zyra_mysql_client
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: zyra_pos_client
+      MYSQL_USER: zyra_client
+      MYSQL_PASSWORD: zyra_client_secret
+      MYSQL_ROOT_PASSWORD: zyra_root_secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_client_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uzyra_client", "-pzyra_client_secret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # =========================================================================
+  # CENTRAL / HQ DATABASE (PostgreSQL 16) — Multi-Branch Consolidated Sync
+  # =========================================================================
+  pgsql_central:
+    image: postgres:16-alpine
+    container_name: zyra_pgsql_central
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: zyra_pos_central
+      POSTGRES_USER: zyra_central
+      POSTGRES_PASSWORD: zyra_central_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgsql_central_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zyra_central -d zyra_pos_central"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # =========================================================================
+  # LARAVEL 11 API BACKEND — Dual-DB (MySQL Client + PostgreSQL Central)
+  # =========================================================================
+  laravel_api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zyra_laravel_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Zyra POS"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql_client
+      DB_CLIENT_HOST: mysql_client
+      DB_CLIENT_PORT: 3306
+      DB_CLIENT_DATABASE: zyra_pos_client
+      DB_CLIENT_USERNAME: zyra_client
+      DB_CLIENT_PASSWORD: zyra_client_secret
+      DB_CENTRAL_HOST: pgsql_central
+      DB_CENTRAL_PORT: 5432
+      DB_CENTRAL_DATABASE: zyra_pos_central
+      DB_CENTRAL_USERNAME: zyra_central
+      DB_CENTRAL_PASSWORD: zyra_central_secret
+      POS_BRANCH_CODE: BR-001
+      POS_SYNC_ENABLED: "true"
+      POS_SYNC_BATCH_SIZE: 100
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      mysql_client:
+        condition: service_healthy
+      pgsql_central:
+        condition: service_healthy
+    command: >
+      sh -c "
+        if [ ! -f .env ]; then cp .env.example .env; fi &&
+        if [ ! -d vendor ]; then composer install --no-interaction --prefer-dist; fi &&
+        php artisan key:generate --force &&
+        php artisan pos:migrate --seed &&
+        php artisan serve --host=0.0.0.0 --port=8000
+      "
+
+  # =========================================================================
+  # LARAVEL SYNC WORKER — Scheduled MySQL <-> PostgreSQL Synchronization
+  # =========================================================================
+  laravel_sync_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: zyra_sync_worker
+    restart: unless-stopped
+    environment:
+      APP_NAME: "Zyra POS Sync Worker"
+      APP_ENV: local
+      DB_CONNECTION: mysql_client
+      DB_CLIENT_HOST: mysql_client
+      DB_CLIENT_PORT: 3306
+      DB_CLIENT_DATABASE: zyra_pos_client
+      DB_CLIENT_USERNAME: zyra_client
+      DB_CLIENT_PASSWORD: zyra_client_secret
+      DB_CENTRAL_HOST: pgsql_central
+      DB_CENTRAL_PORT: 5432
+      DB_CENTRAL_DATABASE: zyra_pos_central
+      DB_CENTRAL_USERNAME: zyra_central
+      DB_CENTRAL_PASSWORD: zyra_central_secret
+      POS_BRANCH_CODE: BR-001
+      POS_SYNC_ENABLED: "true"
+    volumes:
+      - ./backend:/var/www/html
+    depends_on:
+      - laravel_api
+    command: sh -c "sleep 15 && php artisan schedule:work"
+
+  # =========================================================================
+  # ANGULAR 19 FRONTEND — Zyra POS Web Application
+  # =========================================================================
+  angular_web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: zyra_angular_web
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - laravel_api
+
+volumes:
+  mysql_client_data:
+  pgsql_central_data:

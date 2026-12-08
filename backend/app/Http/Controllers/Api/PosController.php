@@ -1,0 +1,385 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Branch;
+use App\Models\Category;
+use App\Models\Customer;
+use App\Models\CustomerLedgerEntry;
+use App\Models\FloorUnit;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\Sale;
+use App\Models\SaleItem;
+use App\Models\SalePayment;
+use App\Models\Shift;
+use App\Services\AuditChainService;
+use App\Services\InventoryService;
+use App\Services\Sync\SyncOutboxRecorder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class PosController extends Controller
+{
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly AuditChainService $audit,
+        private readonly SyncOutboxRecorder $outbox
+    ) {}
+
+    public function catalog(): JsonResponse
+    {
+        $branch = Branch::first();
+        $branchId = $branch?->id ?? 1;
+
+        return response()->json([
+            'branch' => $branch,
+            'categories' => Category::where('branch_id', $branchId)->orderBy('sort_order')->get(),
+            'products' => Product::with(['category:id,name,color', 'variants'])
+                ->where('branch_id', $branchId)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get(),
+            'customers' => Customer::where('branch_id', $branchId)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function findByBarcode(string $barcode): JsonResponse
+    {
+        $variant = ProductVariant::with('product')->where('barcode', $barcode)->orWhere('sku', $barcode)->first();
+        if ($variant) {
+            return response()->json([
+                'type' => 'variant',
+                'product' => $variant->product,
+                'variant' => $variant,
+            ]);
+        }
+
+        $product = Product::with('variants')->where('barcode', $barcode)->orWhere('sku', $barcode)->first();
+        if (! $product) {
+            return response()->json(['message' => 'Item not found for barcode/SKU.'], 404);
+        }
+
+        return response()->json([
+            'type' => 'product',
+            'product' => $product,
+            'variant' => null,
+        ]);
+    }
+
+    public function checkout(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'customer_id' => ['nullable', 'integer'],
+            'floor_unit_id' => ['nullable', 'integer'],
+            'channel' => ['nullable', 'in:pos,floor,express,online'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:50'],
+            'notes' => ['nullable', 'string', 'max:500'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.product_id' => ['required', 'integer'],
+            'items.*.variant_id' => ['nullable', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
+            'payments' => ['required', 'array', 'min:1'],
+            'payments.*.method' => ['required', 'in:cash,card,mobile,wallet,khata'],
+            'payments.*.amount' => ['required', 'numeric', 'min:0.01'],
+            'payments.*.reference' => ['nullable', 'string', 'max:80'],
+        ]);
+
+        $branch = Branch::firstOrFail();
+        $user = $request->user();
+
+        $sale = DB::connection('mysql_client')->transaction(function () use ($validated, $branch, $user) {
+            $subtotal = 0;
+            $preparedItems = [];
+
+            foreach ($validated['items'] as $row) {
+                $product = Product::findOrFail($row['product_id']);
+                $variant = ! empty($row['variant_id']) ? ProductVariant::find($row['variant_id']) : null;
+                $unitPrice = isset($row['unit_price'])
+                    ? (float) $row['unit_price']
+                    : (float) ($variant ? $variant->selling_price : $product->selling_price);
+                $costPrice = (float) ($variant ? $variant->cost_price : $product->cost_price);
+                $qty = (int) $row['quantity'];
+                $lineTotal = round($unitPrice * $qty, 2);
+                $subtotal += $lineTotal;
+
+                $preparedItems[] = [
+                    'product' => $product,
+                    'variant' => $variant,
+                    'product_name' => $variant ? "{$product->name} ({$variant->label})" : $product->name,
+                    'sku' => $variant ? $variant->sku : $product->sku,
+                    'quantity' => $qty,
+                    'unit_price' => $unitPrice,
+                    'cost_price' => $costPrice,
+                    'line_total' => $lineTotal,
+                ];
+            }
+
+            $discount = round((float) ($validated['discount_amount'] ?? 0), 2);
+            $taxable = max(0, $subtotal - $discount);
+            $taxRate = isset($validated['tax_rate']) ? (float) $validated['tax_rate'] : (float) $branch->tax_rate;
+            $taxAmount = round($taxable * ($taxRate / 100), 2);
+            $totalAmount = round($taxable + $taxAmount, 2);
+
+            $paidAmount = round(collect($validated['payments'])->sum('amount'), 2);
+            $changeAmount = max(0, round($paidAmount - $totalAmount, 2));
+            $primaryMethod = count($validated['payments']) > 1 ? 'split' : $validated['payments'][0]['method'];
+
+            $invoiceNo = sprintf('ZYR-%s-%s', now()->format('Ymd'), Str::upper(Str::random(5)));
+
+            $sale = Sale::create([
+                'invoice_no' => $invoiceNo,
+                'branch_id' => $branch->id,
+                'user_id' => $user?->id,
+                'customer_id' => $validated['customer_id'] ?? null,
+                'floor_unit_id' => $validated['floor_unit_id'] ?? null,
+                'channel' => $validated['channel'] ?? 'pos',
+                'status' => 'completed',
+                'subtotal' => $subtotal,
+                'discount_amount' => $discount,
+                'tax_amount' => $taxAmount,
+                'total_amount' => $totalAmount,
+                'paid_amount' => $paidAmount,
+                'change_amount' => $changeAmount,
+                'primary_payment_method' => $primaryMethod,
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            foreach ($preparedItems as $item) {
+                SaleItem::create([
+                    'sale_id' => $sale->id,
+                    'product_id' => $item['product']->id,
+                    'variant_id' => $item['variant']?->id,
+                    'product_name' => $item['product_name'],
+                    'sku' => $item['sku'],
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'cost_price' => $item['cost_price'],
+                    'line_total' => $item['line_total'],
+                ]);
+
+                if (! $item['product']->is_service) {
+                    $this->inventory->moveStock(
+                        $item['product'],
+                        -$item['quantity'],
+                        'sale',
+                        $item['variant'],
+                        'sale',
+                        $invoiceNo,
+                        $user?->id,
+                        "POS Checkout {$invoiceNo}"
+                    );
+                }
+            }
+
+            $cashReceived = 0;
+            $customer = ! empty($validated['customer_id']) ? Customer::find($validated['customer_id']) : null;
+
+            foreach ($validated['payments'] as $payment) {
+                SalePayment::create([
+                    'sale_id' => $sale->id,
+                    'method' => $payment['method'],
+                    'amount' => $payment['amount'],
+                    'reference' => $payment['reference'] ?? null,
+                ]);
+
+                if ($payment['method'] === 'cash') {
+                    $cashReceived += max(0, (float) $payment['amount'] - $changeAmount);
+                }
+
+                if ($customer && $payment['method'] === 'khata') {
+                    $customer->increment('credit_balance', (float) $payment['amount']);
+                    $customer->increment('version');
+                    CustomerLedgerEntry::create([
+                        'branch_id' => $branch->id,
+                        'customer_id' => $customer->id,
+                        'user_id' => $user?->id,
+                        'entry_type' => 'credit_charge',
+                        'amount' => (float) $payment['amount'],
+                        'balance_after' => (float) $customer->fresh()->credit_balance,
+                        'payment_method' => 'khata',
+                        'reference_no' => $invoiceNo,
+                        'notes' => "Credit sale {$invoiceNo}",
+                    ]);
+                }
+
+                if ($customer && $payment['method'] === 'wallet') {
+                    $newWallet = max(0, (float) $customer->wallet_balance - (float) $payment['amount']);
+                    $customer->update(['wallet_balance' => $newWallet, 'version' => $customer->version + 1]);
+                    CustomerLedgerEntry::create([
+                        'branch_id' => $branch->id,
+                        'customer_id' => $customer->id,
+                        'user_id' => $user?->id,
+                        'entry_type' => 'wallet_spend',
+                        'amount' => -(float) $payment['amount'],
+                        'balance_after' => $newWallet,
+                        'payment_method' => 'wallet',
+                        'reference_no' => $invoiceNo,
+                        'notes' => "Wallet spend on {$invoiceNo}",
+                    ]);
+                }
+            }
+
+            if ($customer) {
+                $earnedPoints = (int) floor($totalAmount / 10);
+                $customer->update([
+                    'total_spent' => (float) $customer->total_spent + $totalAmount,
+                    'visits_count' => $customer->visits_count + 1,
+                    'loyalty_points' => $customer->loyalty_points + $earnedPoints,
+                    'version' => $customer->version + 1,
+                ]);
+
+                $this->outbox->record('customer', $customer->sync_uuid, 'upsert', $customer->fresh()->toArray(), $branch->code);
+            }
+
+            if ($cashReceived > 0) {
+                $shift = Shift::where('branch_id', $branch->id)->where('status', 'open')->latest()->first();
+                if ($shift) {
+                    $shift->increment('expected_cash', $cashReceived);
+                }
+            }
+
+            if (! empty($validated['floor_unit_id'])) {
+                FloorUnit::where('id', $validated['floor_unit_id'])->update([
+                    'status' => 'available',
+                    'current_bill' => 0,
+                    'occupied_since' => null,
+                ]);
+            }
+
+            $sale->load(['items', 'payments', 'customer', 'branch']);
+
+            // Enqueue transactional outbox event for PostgreSQL Central Sync
+            $this->outbox->record('sale', $sale->sync_uuid, 'append', [
+                'invoice_no' => $sale->invoice_no,
+                'customer_uuid' => $sale->customer?->sync_uuid,
+                'channel' => $sale->channel,
+                'status' => $sale->status,
+                'subtotal' => (float) $sale->subtotal,
+                'discount_amount' => (float) $sale->discount_amount,
+                'tax_amount' => (float) $sale->tax_amount,
+                'total_amount' => (float) $sale->total_amount,
+                'paid_amount' => (float) $sale->paid_amount,
+                'primary_payment_method' => $sale->primary_payment_method,
+                'items' => $sale->items->toArray(),
+                'payments' => $sale->payments->toArray(),
+                'sold_at' => $sale->created_at?->toIso8601String() ?? now()->toIso8601String(),
+                'created_at' => $sale->created_at?->toIso8601String() ?? now()->toIso8601String(),
+            ], $branch->code);
+
+            $this->audit->log(
+                $branch->id,
+                'pos.checkout',
+                'sale',
+                $sale->invoice_no,
+                ['total' => (float) $sale->total_amount, 'method' => $sale->primary_payment_method],
+                $user?->id,
+                $user?->name ?? 'Cashier'
+            );
+
+            return $sale;
+        });
+
+        return response()->json([
+            'message' => 'Sale completed and queued for central PostgreSQL sync.',
+            'sale' => $sale,
+        ], 201);
+    }
+
+    public function sales(): JsonResponse
+    {
+        return response()->json([
+            'sales' => Sale::with(['items', 'payments', 'customer:id,name,phone'])
+                ->latest()
+                ->limit(50)
+                ->get(),
+        ]);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        return response()->json([
+            'sale' => Sale::with(['items', 'payments', 'customer', 'branch'])->findOrFail($id),
+        ]);
+    }
+
+    /**
+     * Atomic refund: reverses stock counts cleanly so inventory never drifts, logs hash-chained audit & sync outbox.
+     */
+    public function refund(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $sale = Sale::with(['items', 'payments', 'branch', 'customer'])->findOrFail($id);
+        if ($sale->status === 'refunded') {
+            return response()->json(['message' => 'Sale has already been refunded.'], 422);
+        }
+
+        $user = $request->user();
+
+        DB::connection('mysql_client')->transaction(function () use ($sale, $validated, $user) {
+            $sale->update([
+                'status' => 'refunded',
+                'refunded_at' => now(),
+                'refund_reason' => $validated['reason'],
+                'synced_to_central' => false,
+            ]);
+
+            foreach ($sale->items as $item) {
+                $product = Product::find($item->product_id);
+                $variant = $item->variant_id ? ProductVariant::find($item->variant_id) : null;
+                if ($product && ! $product->is_service) {
+                    $this->inventory->moveStock(
+                        $product,
+                        +$item->quantity,
+                        'refund_reversal',
+                        $variant,
+                        'sale_refund',
+                        $sale->invoice_no,
+                        $user?->id,
+                        "Atomic refund reversal: {$validated['reason']}"
+                    );
+                }
+            }
+
+            $this->outbox->record('sale', $sale->sync_uuid, 'upsert', [
+                'invoice_no' => $sale->invoice_no,
+                'customer_uuid' => $sale->customer?->sync_uuid,
+                'channel' => $sale->channel,
+                'status' => 'refunded',
+                'subtotal' => (float) $sale->subtotal,
+                'discount_amount' => (float) $sale->discount_amount,
+                'tax_amount' => (float) $sale->tax_amount,
+                'total_amount' => (float) $sale->total_amount,
+                'paid_amount' => (float) $sale->paid_amount,
+                'primary_payment_method' => $sale->primary_payment_method,
+                'items' => $sale->items->toArray(),
+                'payments' => $sale->payments->toArray(),
+                'sold_at' => $sale->created_at?->toIso8601String(),
+                'refunded_at' => now()->toIso8601String(),
+            ], $sale->branch?->code);
+
+            $this->audit->log(
+                $sale->branch_id,
+                'pos.refund',
+                'sale',
+                $sale->invoice_no,
+                ['reason' => $validated['reason'], 'amount' => (float) $sale->total_amount],
+                $user?->id,
+                $user?->name ?? 'Manager'
+            );
+        });
+
+        return response()->json([
+            'message' => 'Sale refunded and stock atomically reversed.',
+            'sale' => $sale->fresh(['items', 'payments']),
+        ]);
+    }
+}
