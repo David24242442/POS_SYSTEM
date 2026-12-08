@@ -1,0 +1,7 @@
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+    .sub { font-size: 0.8rem; color: var(--text-secondary); }
+    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .preset-card { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--bg-border); background: #ffffff; color: var(--text-primary); font-weight: 600; cursor: pointer; &.active { border-color: rgb(var(--brand-600)); background: rgb(var(--brand-50)); } .dot { width: 16px; height: 16px; border-radius: 50%; } }
+    .vertical-list { display: flex; flex-direction: column; gap: 10px; }
+    .vertical-card { display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--bg-border); background: #ffffff; color: var(--text-primary); cursor: pointer; &.active { border-color: rgb(var(--brand-600)); background: rgb(var(--brand-50)); } }
+    .form-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:12px; label { display:flex; flex-direction:column; gap:5px; font-size:0.8rem; font-weight:600; color:var(--text-secondary); } }

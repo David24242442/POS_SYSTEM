@@ -1,0 +1,56 @@
+    <div class="page-header">
+      <div>
+        <h1>{{ theme.verticalMeta().floorLabel }}</h1>
+        <p>Live status board with per-{{ theme.verticalMeta().unitSingular | lowercase }} timers and one-tap billing.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="badge badge-success">Available</span>
+        <span class="badge badge-brand">Occupied</span>
+        <span class="badge badge-warning">Billing</span>
+        <span class="badge badge-neutral">Reserved / Cleaning</span>
+      </div>
+    </div>
+
+    <div class="floor-grid">
+      @for (u of units(); track u.id) {
+        <div class="card card-interactive unit-card" [attr.data-status]="u.status">
+          <div class="unit-head">
+            <div>
+              <span class="code">{{ u.code }}</span>
+              <h3>{{ u.name }}</h3>
+            </div>
+            <span class="badge" [ngClass]="statusClass(u.status)">{{ u.status | uppercase }}</span>
+          </div>
+
+          <div class="unit-meta">
+            <span>Zone: <strong>{{ u.zone }}</strong></span>
+            <span>Seats: <strong>{{ u.capacity }}</strong></span>
+            @if (u.assigned_staff) {
+              <span>Staff: <strong>{{ u.assigned_staff }}</strong></span>
+            }
+          </div>
+
+          <div class="unit-bill">
+            <div>
+              <small>Active Bill</small>
+              <strong class="tabular">${{ u.current_bill | number:'1.2-2' }}</strong>
+            </div>
+            <div style="text-align:right;">
+              <small>Elapsed</small>
+              <strong class="tabular">{{ elapsedMinutes(u.occupied_since) }}</strong>
+            </div>
+          </div>
+
+          <div class="unit-actions">
+            @if (u.status === 'available' || u.status === 'reserved') {
+              <button class="btn btn-primary btn-sm" (click)="setStatus(u, 'occupied')">Seat / Check-in</button>
+            } @else if (u.status === 'occupied') {
+              <button class="btn btn-secondary btn-sm" (click)="setStatus(u, 'billing')">Request Bill</button>
+              <a routerLink="/pos" class="btn btn-primary btn-sm">Settle POS</a>
+            } @else {
+              <button class="btn btn-secondary btn-sm" (click)="setStatus(u, 'available')">Mark Ready</button>
+            }
+          </div>
+        </div>
+      }
+    </div>

@@ -1,0 +1,14 @@
+    .receipt-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
+    .format-tabs { display: flex; gap: 5px; }
+    .receipt-sheet {
+      background: #ffffff; color: #18181b; border-radius: 12px; padding: 24px;
+      border: 1px dashed #ddd6fe; margin: 0 auto;
+      &.thermal80 { max-width: 330px; padding: 18px; font-size: 0.82rem; }
+      &.thermal58 { max-width: 250px; padding: 14px; font-size: 0.76rem; }
+    }
+    .sheet-head { text-align: center; h2 { color: rgb(var(--brand-700)); font-size: 1.2rem; } p { margin: 2px 0; color: #64748b; font-size: 0.76rem; } .mono { font-family: monospace; } }
+    .divider { border-top: 1px dashed #ddd6fe; margin: 12px 0; }
+    .line-table { width: 100%; border-collapse: collapse; th, td { padding: 5px 0; font-size: 0.8rem; } th { color: #64748b; text-align: left; } .right { text-align: right; } small { color: #64748b; font-size: 0.7rem; } }
+    .totals { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; > div { display: flex; justify-content: space-between; } .grand { font-weight: 700; font-size: 1.05rem; margin-top: 4px; color: rgb(var(--brand-700)); } }
+    .footer-note { text-align: center; font-size: 0.73rem; color: #64748b; margin: 0; }
+    .escpos-box { margin-top:14px; padding:12px; border-radius:10px; background:rgb(var(--brand-50)); border:1px solid var(--bg-border); pre { margin:0; font-size:0.72rem; overflow-x:auto; white-space:pre-wrap; } }

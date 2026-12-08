@@ -1,0 +1,44 @@
+    @if (open) {
+      <div class="drawer-backdrop" (click)="close.emit()"></div>
+      <aside class="drawer" role="dialog" aria-label="Zyra Command Assistant">
+        <header class="drawer-header">
+          <div>
+            <span class="badge badge-brand">Built-in · $0 API Cost</span>
+            <h3>Zyra Command</h3>
+            <p>Ask &amp; act on your MySQL data in English or Roman Urdu</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" (click)="close.emit()">✕</button>
+        </header>
+
+        <div class="quick-chips">
+          @for (chip of suggestions; track chip) {
+            <button class="chip" (click)="send(chip)">{{ chip }}</button>
+          }
+        </div>
+
+        <div class="messages">
+          @for (msg of messages(); track $index) {
+            <div class="msg" [class.user]="msg.role === 'user'">
+              <div class="bubble">{{ msg.text }}</div>
+              @if (msg.meta) {
+                <span class="meta">{{ msg.meta }}</span>
+              }
+            </div>
+          }
+          @if (loading()) {
+            <div class="msg"><div class="bubble muted">Querying local MySQL engine…</div></div>
+          }
+        </div>
+
+        <form class="composer" (ngSubmit)="submit()">
+          <input
+            class="input"
+            [(ngModel)]="prompt"
+            name="prompt"
+            placeholder="e.g. aaj ki sales dikhao · add expense 25 Ice"
+            autocomplete="off"
+          />
+          <button class="btn btn-primary" type="submit" [disabled]="loading() || !prompt.trim()">Run</button>
+        </form>
+      </aside>
+    }

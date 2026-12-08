@@ -1,0 +1,4 @@
+    .filter-bar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:18px; label { display:flex; flex-direction:column; gap:4px; font-size:0.78rem; font-weight:600; color:var(--text-secondary); } }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+    .sub { font-size: 0.76rem; color: var(--text-secondary); }
+    .mono { font-family: monospace; font-size: 0.75rem; color: var(--text-muted); }

@@ -1,0 +1,250 @@
+    <!-- Top Multi-Tab Strip (Posnic Held Orders + Easy-POS Service Invoice + Quick Role Switcher) -->
+    <div class="pos-topbar">
+      <div class="tab-bar" style="margin-bottom:0;">
+        <button class="tab-btn" [class.active]="mode() === 'counter'" (click)="mode.set('counter')">Counter POS</button>
+        <button class="tab-btn" [class.active]="mode() === 'held'" (click)="mode.set('held')">
+          Held / Parked Orders ({{ heldCarts().length }})
+        </button>
+      </div>
+      <div class="role-switcher">
+        <span class="badge badge-neutral">Active Till Role:</span>
+        @for (r of roles; track r) {
+          <button class="btn btn-sm" [class.btn-primary]="activeRole() === r" [class.btn-secondary]="activeRole() !== r" (click)="activeRole.set(r)">
+            {{ r | titlecase }}
+          </button>
+        }
+        <button class="btn btn-soft btn-sm" (click)="showServiceModal.set(true)">+ Service Line</button>
+      </div>
+    </div>
+
+    @if (mode() === 'held') {
+      <div class="card">
+        <div class="cart-head" style="margin-bottom:14px;">
+          <div>
+            <h3>Held / Parked Carts</h3>
+            <small>Persisted in MySQL client (offline-resilient Posnic / Easy-POS till recovery)</small>
+          </div>
+          <button class="btn btn-secondary btn-sm" (click)="mode.set('counter')">Back to Counter</button>
+        </div>
+        @if (heldCarts().length === 0) {
+          <p style="color:var(--text-secondary);font-size:0.88rem;">No parked orders right now. Click "Hold Cart" on the POS counter to park an order.</p>
+        } @else {
+          <div class="held-grid">
+            @for (h of heldCarts(); track h.id) {
+              <div class="card held-card">
+                <div class="prod-top">
+                  <strong>{{ h.reference_label }}</strong>
+                  <span class="badge badge-brand tabular">${{ h.estimated_total | number:'1.2-2' }}</span>
+                </div>
+                <small style="color:var(--text-secondary);">{{ h.items_json.length }} items · {{ h.created_at | date:'short' }}</small>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <button class="btn btn-primary btn-sm" (click)="resumeHeld(h)">Resume Cart</button>
+                  <button class="btn btn-secondary btn-sm" (click)="removeHeld(h.id)">Delete</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="pos-layout">
+        <!-- Left: Catalog & Barcode Scanner -->
+        <section class="catalog-pane">
+          <div class="search-row">
+            <input
+              class="input"
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="scanOrSearch()"
+              placeholder="Scan barcode / SKU or search products (Enter to add)..."
+            />
+            <button class="btn btn-secondary" (click)="scanOrSearch()">Scan</button>
+          </div>
+
+          <div class="cat-pills">
+            <button class="pill" [class.active]="selectedCategory() === null" (click)="selectedCategory.set(null)">All Items</button>
+            @for (cat of categories(); track cat.id) {
+              <button class="pill" [class.active]="selectedCategory() === cat.id" (click)="selectedCategory.set(cat.id)">
+                <span class="swatch" [style.background]="cat.color"></span>
+                {{ cat.name }}
+              </button>
+            }
+          </div>
+
+          <div class="product-grid">
+            @for (p of filteredProducts(); track p.id) {
+              <div class="card card-interactive prod-card" (click)="handleProductClick(p)">
+                <div class="prod-top">
+                  <span class="sku">{{ p.sku }}</span>
+                  <span class="badge" [class.badge-danger]="p.stock_qty <= p.reorder_level" [class.badge-success]="p.stock_qty > p.reorder_level">
+                    {{ p.stock_qty }} {{ p.unit }}
+                  </span>
+                </div>
+                <div class="prod-name">{{ p.name }}</div>
+                <div class="prod-bottom">
+                  <strong class="price tabular">${{ p.selling_price | number:'1.2-2' }}</strong>
+                  @if (p.has_variants) {
+                    <span class="badge badge-brand">{{ p.variants?.length || 0 }} variants</span>
+                  } @else if (p.batch_number) {
+                    <span class="badge badge-neutral">{{ p.batch_number }}</span>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Right: Active Cart with Per-Item Discount, Hold Cart & Split Tender -->
+        <aside class="card cart-pane">
+          <div class="cart-head">
+            <div>
+              <h3>Active Cart</h3>
+              <small>Per-item discounts · Split tender · MySQL → PG</small>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-soft btn-sm" (click)="parkCurrentCart()" [disabled]="cart().length === 0">Hold</button>
+              <button class="btn btn-secondary btn-sm" (click)="clearCart()" [disabled]="cart().length === 0">Clear</button>
+            </div>
+          </div>
+
+          <div class="customer-picker">
+            <label>Customer (Loyalty / Wallet / Khata)</label>
+            <select class="select" [(ngModel)]="selectedCustomerId">
+              <option [ngValue]="null">Walk-in Customer</option>
+              @for (c of customers(); track c.id) {
+                <option [ngValue]="c.id">{{ c.name }} (Wallet ${{ c.wallet_balance | number:'1.2-2' }} · Khata ${{ c.credit_balance | number:'1.2-2' }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="cart-items">
+            @if (cart().length === 0) {
+              <div class="empty-cart">Tap any product, scan a barcode, or click "+ Service Line" to bill.</div>
+            }
+            @for (item of cart(); track $index) {
+              <div class="cart-row">
+                <div class="item-info">
+                  <strong>{{ item.custom_name || item.product?.name }}</strong>
+                  <small>{{ item.variant ? item.variant.label : (item.product?.sku || 'SVC-CUSTOM') }} · ${{ item.unit_price | number:'1.2-2' }}</small>
+                  <div class="item-disc-row">
+                    <span>Item Disc $</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      class="mini-disc tabular"
+                      [ngModel]="item.discount_amount || 0"
+                      (ngModelChange)="updateItemDiscount($index, $event)"
+                    />
+                  </div>
+                </div>
+                <div class="qty-ctrl">
+                  <button (click)="updateQty($index, -1)">−</button>
+                  <span class="tabular">{{ item.quantity }}</span>
+                  <button (click)="updateQty($index, 1)">+</button>
+                </div>
+                <div class="line-total tabular">${{ lineNet(item) | number:'1.2-2' }}</div>
+              </div>
+            }
+          </div>
+
+          <div class="cart-summary">
+            <div class="sum-row"><span>Subtotal</span><span class="tabular">${{ subtotal() | number:'1.2-2' }}</span></div>
+            @if (itemDiscountTotal() > 0) {
+              <div class="sum-row"><span>Item Discounts</span><span class="tabular">-${{ itemDiscountTotal() | number:'1.2-2' }}</span></div>
+            }
+            <div class="sum-row">
+              <span>Cart Discount ($)</span>
+              <input class="input discount-input tabular" type="number" min="0" [(ngModel)]="discountAmount" />
+            </div>
+            <div class="sum-row"><span>Tax ({{ taxRate }}%)</span><span class="tabular">${{ taxAmount() | number:'1.2-2' }}</span></div>
+            <div class="sum-row grand"><span>Total Due</span><span class="tabular">${{ grandTotal() | number:'1.2-2' }}</span></div>
+
+            <!-- Single or Multi-Tender Split Payment (SimplePOS feature) -->
+            <div class="split-toggle">
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:600;color:var(--text-secondary);cursor:pointer;">
+                <input type="checkbox" [checked]="splitMode()" (change)="toggleSplitMode()" />
+                Split Payment (Multiple Methods)
+              </label>
+            </div>
+
+            @if (!splitMode()) {
+              <div class="pay-methods">
+                @for (m of paymentMethods; track m.key) {
+                  <button class="method-btn" [class.active]="selectedMethod() === m.key" (click)="selectedMethod.set(m.key)">
+                    {{ m.label }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <div class="split-box">
+                @for (sp of splitPayments(); track $index) {
+                  <div class="split-row">
+                    <select class="select" [(ngModel)]="sp.method">
+                      @for (m of paymentMethods; track m.key) {
+                        <option [value]="m.key">{{ m.label }}</option>
+                      }
+                    </select>
+                    <input class="input tabular" type="number" step="0.01" min="0" [(ngModel)]="sp.amount" />
+                    <button class="btn btn-secondary btn-sm" (click)="removeSplit($index)" [disabled]="splitPayments().length <= 1">✕</button>
+                  </div>
+                }
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;">
+                  <button class="btn btn-soft btn-sm" (click)="addSplit()">+ Add Payment Line</button>
+                  <span class="tabular">Split Sum: <strong>${{ splitSum() | number:'1.2-2' }}</strong></span>
+                </div>
+              </div>
+            }
+
+            <button class="btn btn-primary charge-btn" [disabled]="cart().length === 0 || charging()" (click)="completeSale()">
+              {{ charging() ? 'Processing…' : 'Charge $' + (grandTotal() | number:'1.2-2') }}
+            </button>
+          </div>
+        </aside>
+      </div>
+    }
+
+    <!-- Variant Picker Modal -->
+    @if (variantPickerProduct(); as vp) {
+      <div class="modal-backdrop" (click)="variantPickerProduct.set(null)">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <h3>Select Variant — {{ vp.name }}</h3>
+          <p style="color:var(--text-secondary);font-size:0.85rem;margin:4px 0 16px;">Each variant tracks its own SKU, price and stock.</p>
+          <div class="variant-grid">
+            @for (v of vp.variants ?? []; track v.id) {
+              <button class="card card-interactive variant-tile" (click)="addToCart(vp, v); variantPickerProduct.set(null)">
+                <strong>{{ v.label }}</strong>
+                <small>{{ v.sku }}</small>
+                <div class="v-foot">
+                  <span class="tabular">${{ v.selling_price | number:'1.2-2' }}</span>
+                  <span class="badge badge-neutral">{{ v.stock_qty }} left</span>
+                </div>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Custom Service Line Modal (mailmug/laravel-easy-pos invoice mode) -->
+    @if (showServiceModal()) {
+      <div class="modal-backdrop" (click)="showServiceModal.set(false)">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <h3>Add Custom Service / Non-Stock Line</h3>
+          <p style="color:var(--text-secondary);font-size:0.83rem;margin:4px 0 14px;">Bill services, repair fees, or custom labor directly on a POS invoice.</p>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Service Description
+              <input class="input" [(ngModel)]="serviceDraft.name" placeholder="e.g. Express Delivery / Device Repair" />
+            </label>
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Price ($)
+              <input class="input" type="number" step="0.01" min="0" [(ngModel)]="serviceDraft.price" />
+            </label>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+              <button class="btn btn-secondary" (click)="showServiceModal.set(false)">Cancel</button>
+              <button class="btn btn-primary" (click)="addServiceLine()">Add to Cart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <zyra-receipt-modal [sale]="completedSale()" (close)="completedSale.set(null)"></zyra-receipt-modal>
