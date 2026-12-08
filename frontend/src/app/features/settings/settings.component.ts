@@ -17,19 +17,20 @@ export class SettingsComponent implements OnInit {
 
   readonly savedMsg = signal<string>('');
   storeSettings: Record<string, string> = {
-    store_name: 'Zyra Flagship Counter',
+    store_name: 'ADOM Flagship Store',
     currency_symbol: '$',
     printer_width: '80mm',
     language: 'en',
-    receipt_header: 'ZYRA POS · OFFICIAL RECEIPT',
-    receipt_footer: 'Thank you for shopping with us!',
+    receipt_header: 'ADOM POS · OFFICIAL RECEIPT',
+    receipt_footer: 'Thank you for shopping with ADOM!',
   };
 
   readonly presets: Array<{ key: BrandPreset; label: string; hex: string }> = [
-    { key: 'zyra-purple', label: 'Zyra White & Light Purple', hex: '#7c3aed' },
-    { key: 'indigo-soft', label: 'Soft Indigo', hex: '#4f46e5' },
-    { key: 'orchid-rose', label: 'Orchid Lavender', hex: '#a21caf' },
-    { key: 'emerald-market', label: 'Emerald Accent', hex: '#059669' },
+    { key: 'adom-brand', label: 'ADOM Deep Navy', hex: '#0D2137' },
+    { key: 'emerald-market', label: 'ADOM Teal', hex: '#157A75' },
+    { key: 'orchid-rose', label: 'ADOM Terracotta', hex: '#C94B2A' },
+    { key: 'adom-gold', label: 'ADOM Amber Gold', hex: '#E9AB2D' },
+    { key: 'indigo-soft', label: 'Royal Indigo', hex: '#4F46E5' },
   ];
 
   readonly verticalList = Object.values(VERTICAL_CATALOG);

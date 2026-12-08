@@ -1,5 +1,5 @@
 export type VerticalKey = 'retail' | 'restaurant' | 'pharmacy' | 'salon';
-export type BrandPreset = 'zyra-purple' | 'indigo-soft' | 'orchid-rose' | 'emerald-market';
+export type BrandPreset = 'adom-brand' | 'zyra-purple' | 'indigo-soft' | 'orchid-rose' | 'emerald-market' | 'adom-gold';
 
 export interface Branch {
   id: number;
@@ -171,8 +171,9 @@ export interface StockTransfer {
 export interface StaffMember {
   id: number;
   name: string;
+  username?: string;
   email: string;
-  role: 'owner' | 'manager' | 'cashier' | 'pharmacist' | 'accountant';
+  role: 'owner' | 'manager' | 'cashier' | 'inventory' | 'pharmacist' | 'accountant';
   permissions: string[];
   commission_rate: number;
   is_active: boolean;

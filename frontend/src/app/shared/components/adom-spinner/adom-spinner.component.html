@@ -1,0 +1,13 @@
+<div class="adom-spinner-wrap" [class.inline-mode]="inline">
+  <img
+    src="/assets/adom-mark.png"
+    alt="Loading"
+    class="adom-spin-logo"
+    [class.sz-sm]="size === 'sm'"
+    [class.sz-md]="size === 'md'"
+    [class.sz-lg]="size === 'lg'"
+  />
+  @if (label) {
+    <span class="adom-spin-label">{{ label }}</span>
+  }
+</div>

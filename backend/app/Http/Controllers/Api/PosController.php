@@ -37,21 +37,37 @@ class PosController extends Controller
         private readonly SimplePdfGenerator $pdf
     ) {}
 
-    public function catalog(): JsonResponse
+    public function catalog(Request $request): JsonResponse
     {
         $branch = Branch::first();
         $branchId = $branch?->id ?? 1;
+
+        $productQuery = Product::with(['category:id,name,color', 'variants'])
+            ->where('branch_id', $branchId)
+            ->where('is_active', true);
+
+        if ($search = trim((string) $request->query('search', ''))) {
+            $productQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('sku', 'like', "%{$search}%")
+                    ->orWhere('barcode', 'like', "%{$search}%");
+            });
+        }
+
+        if ($catId = $request->query('category_id')) {
+            $productQuery->where('category_id', (int) $catId);
+        }
+
+        $totalProducts = (clone $productQuery)->count();
+        $limit = min(200, max(20, (int) $request->query('limit', 60)));
 
         return response()->json([
             'branch' => $branch,
             'settings' => Setting::getMap($branchId),
             'categories' => Category::where('branch_id', $branchId)->orderBy('sort_order')->get(),
-            'products' => Product::with(['category:id,name,color', 'variants'])
-                ->where('branch_id', $branchId)
-                ->where('is_active', true)
-                ->orderBy('name')
-                ->get(),
-            'customers' => Customer::where('branch_id', $branchId)->orderBy('name')->get(),
+            'products' => $productQuery->orderBy('id')->limit($limit)->get(),
+            'total_products' => $totalProducts,
+            'customers' => Customer::where('branch_id', $branchId)->orderBy('name')->limit(200)->get(),
             'held_carts' => HeldCart::with('customer:id,name')->where('branch_id', $branchId)->latest()->get(),
         ]);
     }

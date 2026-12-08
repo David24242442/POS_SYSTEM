@@ -5,25 +5,21 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 20% 20%, rgba(21, 122, 117, 0.14), transparent 48%),
-    radial-gradient(circle at 80% 25%, rgba(233, 171, 45, 0.16), transparent 46%),
-    radial-gradient(circle at 50% 85%, rgba(201, 75, 42, 0.12), transparent 50%),
-    rgba(245, 247, 251, 0.96);
-  backdrop-filter: blur(14px);
-  animation: splashIn 0.25s ease-out;
+  background: rgba(245, 247, 251, 0.52);
+  backdrop-filter: blur(8px);
+  animation: splashIn 0.18s ease-out;
 }
 
 .adom-splash-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 24px 32px;
 }
 
 .adom-orbit-stage {
   position: relative;
-  width: 140px;
-  height: 140px;
+  width: 120px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -42,38 +38,27 @@
 }
 
 .ring-teal {
-  inset: 10px;
+  inset: 9px;
   border: 2.5px solid transparent;
   border-bottom-color: #157a75;
   border-left-color: rgba(201, 75, 42, 0.65);
 }
 
 .adom-mark-img {
-  width: 90px;
-  height: 90px;
+  width: 74px;
+  height: 74px;
   object-fit: contain;
-  filter: drop-shadow(0 10px 22px rgba(13, 33, 55, 0.18));
+  filter: drop-shadow(0 10px 22px rgba(13, 33, 55, 0.24));
 }
 
-.progress-track {
-  width: 180px;
-  height: 5px;
-  border-radius: 9999px;
-  background: rgba(13, 33, 55, 0.08);
-  overflow: hidden;
+.adom-page-spin {
+  animation: pageLogoSpin 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
-.progress-bar {
-  width: 45%;
-  height: 100%;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #0d2137, #157a75, #e9ab2d, #c94b2a);
-  animation: progressSweep 1.15s ease-in-out infinite;
-}
-
-@keyframes progressSweep {
-  0% { transform: translateX(-110%); }
-  100% { transform: translateX(260%); }
+@keyframes pageLogoSpin {
+  0% { transform: rotate(0deg) scale(0.95); }
+  50% { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(0.95); }
 }
 
 @keyframes splashIn {

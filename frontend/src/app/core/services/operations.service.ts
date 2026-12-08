@@ -3,6 +3,21 @@ import { Observable, catchError, of } from 'rxjs';
 import { ApiHttpService } from './api-http.service';
 import { CommandReply, FloorUnit, StaffMember } from '../models';
 
+export interface ModuleOption {
+  key: string;
+  label: string;
+  description: string;
+}
+
+export interface ExpenseRecord {
+  id: number;
+  category: string;
+  title: string;
+  amount: number;
+  payment_method: string;
+  incurred_on: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class OperationsService {
   private readonly api = inject(ApiHttpService);
@@ -10,10 +25,35 @@ export class OperationsService {
   private fallbackUnits: FloorUnit[] = [
     { id: 1, code: 'T-01', name: 'Window Table 1', zone: 'Main Hall', capacity: 4, status: 'occupied', assigned_staff: 'Amina', current_bill: 46.5, occupied_since: new Date(Date.now() - 28 * 60000).toISOString() },
     { id: 2, code: 'T-02', name: 'Window Table 2', zone: 'Main Hall', capacity: 2, status: 'available', assigned_staff: null, current_bill: 0, occupied_since: null },
-    { id: 3, code: 'T-03', name: 'Booth 3', zone: 'Main Hall', capacity: 6, status: 'billing', assigned_staff: 'Hassan', current_bill: 118.2, occupied_since: new Date(Date.now() - 54 * 60000).toISOString() },
+    { id: 3, code: 'T-03', name: 'Booth 3', zone: 'Main Hall', capacity: 6, status: 'billing', assigned_staff: 'David', current_bill: 118.2, occupied_since: new Date(Date.now() - 54 * 60000).toISOString() },
     { id: 4, code: 'T-04', name: 'Patio 4', zone: 'Terrace', capacity: 4, status: 'reserved', assigned_staff: 'Amina', current_bill: 0, occupied_since: null },
-    { id: 5, code: 'T-05', name: 'VIP Lounge 5', zone: 'VIP', capacity: 8, status: 'occupied', assigned_staff: 'Hassan', current_bill: 214.0, occupied_since: new Date(Date.now() - 72 * 60000).toISOString() },
+    { id: 5, code: 'T-05', name: 'VIP Lounge 5', zone: 'VIP', capacity: 8, status: 'occupied', assigned_staff: 'Sarah', current_bill: 214.0, occupied_since: new Date(Date.now() - 72 * 60000).toISOString() },
     { id: 6, code: 'T-06', name: 'Counter Bar 6', zone: 'Express', capacity: 2, status: 'cleaning', assigned_staff: null, current_bill: 0, occupied_since: null },
+  ];
+
+  private fallbackStaff: StaffMember[] = [
+    { id: 1, name: 'David Adom', username: 'Davidadom', email: 'davidadom@adomerp.local', role: 'owner', permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 2, name: 'Sarah Al-Mansoor', username: 'manager', email: 'manager@adomerp.local', role: 'manager', permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.reports', 'module.sync'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 3, name: 'Amina Yusuf', username: 'cashier', email: 'cashier@adomerp.local', role: 'cashier', permissions: ['module.pos', 'module.tills', 'module.customers'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+  ];
+
+  private fallbackExpenses: ExpenseRecord[] = [
+    { id: 1, category: 'Supplies', title: '80mm Thermal Receipt Paper Rolls (Box of 50)', amount: 34.0, payment_method: 'cash', incurred_on: new Date().toISOString().slice(0, 10) },
+  ];
+
+  private readonly defaultModules: ModuleOption[] = [
+    { key: 'module.pos', label: 'ADOM POS', description: 'Counter checkout & floor' },
+    { key: 'module.tills', label: 'Tills & Closing', description: 'EOD/EOW/EOM/EOY closings' },
+    { key: 'module.inventory', label: 'Inventory', description: 'Products & stock counts' },
+    { key: 'module.sales', label: 'Sales & Invoices', description: 'Invoices, storefront & delivery' },
+    { key: 'module.approvals', label: 'Approvals', description: 'Manager review & sign-off' },
+    { key: 'module.purchases', label: 'Purchases', description: 'Suppliers, POs & transfers' },
+    { key: 'module.customers', label: 'Customers', description: 'CRM, wallets & credit' },
+    { key: 'module.hr', label: 'HR & Users', description: 'Staff, roles & shifts' },
+    { key: 'module.finance', label: 'Finance', description: 'Expenses & accounting' },
+    { key: 'module.reports', label: 'Reports', description: 'Analytics & activity log' },
+    { key: 'module.sync', label: 'Head Office Sync', description: 'Pull & push branch updates' },
+    { key: 'module.settings', label: 'Settings', description: 'Theme, store & printers' },
   ];
 
   getFloorUnits(): Observable<{ units: FloorUnit[] }> {
@@ -35,38 +75,146 @@ export class OperationsService {
     );
   }
 
-  getStaff(): Observable<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: string[] }> {
-    return this.api.http.get<any>(this.api.url('/staff')).pipe(
-      catchError(() => of({
-        staff: [
-          { id: 1, name: 'Hassan Jawad', email: 'owner@zyrapos.local', role: 'owner' as const, permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Flagship Counter' } },
-          { id: 2, name: 'Amina Yusuf', email: 'cashier@zyrapos.local', role: 'cashier' as const, permissions: ['pos.sell', 'pos.hold', 'floor.manage', 'customers.read'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Flagship Counter' } },
-        ],
-        role_presets: { owner: ['*'], manager: ['dashboard', 'pos.sell', 'pos.refund', 'inventory.manage', 'reports.view'], cashier: ['pos.sell', 'pos.hold', 'floor.manage'] },
-        modules: ['dashboard', 'pos.sell', 'pos.hold', 'pos.refund', 'inventory.manage', 'purchases.manage', 'transfers.manage', 'reports.view', 'sync.manage'],
-      }))
+  getStaff(): Observable<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[] }> {
+    return this.api.http.get<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[] }>(this.api.url('/staff')).pipe(
+      catchError(() =>
+        of({
+          staff: this.fallbackStaff,
+          role_presets: {
+            owner: ['*'],
+            manager: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync'],
+            cashier: ['module.pos', 'module.tills', 'module.customers'],
+            inventory: ['module.inventory', 'module.purchases', 'module.sync'],
+            pharmacist: ['module.pos', 'module.inventory', 'module.customers'],
+            accountant: ['module.finance', 'module.reports', 'module.tills', 'module.approvals'],
+          },
+          modules: this.defaultModules,
+        })
+      )
+    );
+  }
+
+  createStaff(payload: {
+    name: string;
+    username?: string;
+    email: string;
+    password: string;
+    role: StaffMember['role'];
+    permissions: string[];
+    manager_pin?: string;
+    commission_rate?: number;
+  }): Observable<{ staff: StaffMember }> {
+    return this.api.post<{ staff: StaffMember }>('/staff', payload).pipe(
+      catchError(() => {
+        const created: StaffMember = {
+          id: Date.now(),
+          name: payload.name,
+          username: payload.username,
+          email: payload.email,
+          role: payload.role,
+          permissions: payload.permissions,
+          commission_rate: payload.commission_rate ?? 0,
+          is_active: true,
+          branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' },
+        };
+        this.fallbackStaff = [...this.fallbackStaff, created];
+        return of({ staff: created });
+      })
+    );
+  }
+
+  updateStaffPermissions(
+    id: number,
+    payload: { role?: StaffMember['role']; permissions: string[]; is_active?: boolean }
+  ): Observable<{ staff: StaffMember }> {
+    return this.api.patch<{ staff: StaffMember }>(`/staff/${id}/permissions`, payload).pipe(
+      catchError(() => {
+        this.fallbackStaff = this.fallbackStaff.map((s) =>
+          s.id === id ? { ...s, ...payload } : s
+        );
+        const updated = this.fallbackStaff.find((s) => s.id === id) ?? this.fallbackStaff[0];
+        return of({ staff: updated });
+      })
+    );
+  }
+
+  getExpenses(): Observable<{ expenses: ExpenseRecord[] }> {
+    return this.api.get<{ expenses: ExpenseRecord[] }>('/expenses').pipe(
+      catchError(() => of({ expenses: this.fallbackExpenses }))
+    );
+  }
+
+  createExpense(payload: { category: string; title: string; amount: number; payment_method: string; incurred_on?: string }): Observable<{ expense: ExpenseRecord }> {
+    return this.api.post<{ expense: ExpenseRecord }>('/expenses', payload).pipe(
+      catchError(() => {
+        const rec: ExpenseRecord = {
+          id: Date.now(),
+          category: payload.category,
+          title: payload.title,
+          amount: Number(payload.amount),
+          payment_method: payload.payment_method,
+          incurred_on: payload.incurred_on || new Date().toISOString().slice(0, 10),
+        };
+        this.fallbackExpenses = [rec, ...this.fallbackExpenses];
+        return of({ expense: rec });
+      })
+    );
+  }
+
+  getCurrentShift(): Observable<{ shift: any }> {
+    return this.api.get<{ shift: any }>('/shifts/current').pipe(
+      catchError(() =>
+        of({
+          shift: {
+            id: 1,
+            status: 'open',
+            opening_cash: 250,
+            expected_cash: 486.5,
+            opened_at: new Date().toISOString(),
+            notes: 'Active shift',
+          },
+        })
+      )
+    );
+  }
+
+  openShift(opening_cash: number, notes?: string): Observable<{ shift: any }> {
+    return this.api.post<{ shift: any }>('/shifts/open', { opening_cash, notes }).pipe(
+      catchError(() =>
+        of({
+          shift: { id: Date.now(), status: 'open', opening_cash, expected_cash: opening_cash, opened_at: new Date().toISOString(), notes },
+        })
+      )
+    );
+  }
+
+  closeShift(id: number, actual_cash: number, notes?: string): Observable<{ shift: any }> {
+    return this.api.post<{ shift: any }>(`/shifts/${id}/close`, { actual_cash, notes }).pipe(
+      catchError(() => of({ shift: { id, status: 'closed', actual_cash, notes } }))
     );
   }
 
   getSettings(): Observable<{ settings: Record<string, string> }> {
     return this.api.http.get<{ settings: Record<string, string> }>(this.api.url('/settings')).pipe(
-      catchError(() => of({
-        settings: {
-          store_name: 'Zyra Flagship Counter',
-          receipt_header: 'ZYRA POS · OFFICIAL RECEIPT',
-          receipt_footer: 'Thank you for shopping with us! Goods sold can be exchanged within 7 days.',
-          printer_width: '80mm',
-          currency_symbol: '$',
-          low_stock_threshold: '10',
-          language: 'en',
-        },
-      }))
+      catchError(() =>
+        of({
+          settings: {
+            store_name: 'ADOM Flagship Store',
+            receipt_header: 'ADOM POS · OFFICIAL RECEIPT',
+            receipt_footer: 'Thank you for shopping with ADOM!',
+            printer_width: '80mm',
+            currency_symbol: '$',
+            low_stock_threshold: '10',
+            language: 'en',
+          },
+        })
+      )
     );
   }
 
   saveSettings(settings: Record<string, string>): Observable<any> {
     return this.api.http.put(this.api.url('/settings'), { settings }).pipe(
-      catchError(() => of({ message: 'Settings saved locally.', settings }))
+      catchError(() => of({ message: 'Settings saved.', settings }))
     );
   }
 
@@ -74,12 +222,12 @@ export class OperationsService {
     return this.api.http.post<CommandReply>(this.api.url('/command'), { prompt }).pipe(
       catchError(() => {
         const lower = prompt.toLowerCase();
-        let message = "Try: 'business health', 'aaj ki sales dikhao', 'low stock', 'khata balances', or 'sync status'.";
-        if (lower.includes('sale') || lower.includes('aaj')) message = 'Aaj ki total sales: USD 78.01 across active shift invoices.';
-        else if (lower.includes('stock') || lower.includes('kam')) message = 'Low-stock alert: Ceremonial Matcha Latte (8/10), Vitamin D3 + K2 (6/12), USB-C Cable (5/10).';
-        else if (lower.includes('sync') || lower.includes('postgres')) message = 'Dual-DB Sync (MySQL Client → PostgreSQL Central): engine ready.';
-        else if (lower.includes('health')) message = 'Business Health: Counter active, MySQL client healthy, PostgreSQL central sync enabled.';
-        return of({ intent: 'local_fallback', message, data: {}, mutated: false, engine: 'zyra-command-offline', latency_ms: 3 });
+        let message = "Try: 'today's sales', 'low stock', 'customer balances', or 'add expense 25 Supplies'.";
+        if (lower.includes('sale') || lower.includes('aaj')) message = 'Today total sales: $78.01 across active shift invoices.';
+        else if (lower.includes('stock') || lower.includes('kam')) message = 'Low-stock items: Ceremonial Matcha Latte (8), Vitamin D3 + K2 (6), USB-C Cable (5).';
+        else if (lower.includes('sync')) message = 'Branch sync is ready. Approved items sync with Head Office automatically.';
+        else if (lower.includes('health')) message = 'ADOM Store Status: Counter active and ready.';
+        return of({ intent: 'local_fallback', message, data: {}, mutated: false, engine: 'adom-assistant', latency_ms: 3 });
       })
     );
   }

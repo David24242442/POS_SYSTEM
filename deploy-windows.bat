@@ -446,10 +446,12 @@ if exist "vendor\autoload.php" (
     if "%MYSQL_READY%"=="1" if "%PG_READY%"=="1" (
         echo   Running dual-database migrations ^(MySQL Client + PostgreSQL Central^)...
         call "%PHP_BIN%" artisan pos:migrate --seed
+        call "%PHP_BIN%" artisan pos:seed-10k --count=10000
     ) else if "%MYSQL_READY%"=="1" (
         echo   [FALLBACK] Central PostgreSQL not reachable - migrating local MySQL Client only...
         call "%PHP_BIN%" artisan migrate --database=mysql_client --path=database/migrations/client --force
         call "%PHP_BIN%" artisan db:seed --force
+        call "%PHP_BIN%" artisan pos:seed-10k --count=10000
     )
 )
 popd

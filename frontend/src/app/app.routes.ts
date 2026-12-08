@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, moduleGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'erp', pathMatch: 'full' },
@@ -16,98 +16,98 @@ export const routes: Routes = [
     loadComponent: () => import('./features/auth/register/register.component').then((m) => m.RegisterComponent),
   },
 
-  // Protected Master ERP Launcher & Governance Modules
+  // Master ERP Launcher Home (Default Landing — No Sidebar)
   {
     path: 'erp',
     canActivate: [authGuard],
     loadComponent: () => import('./features/erp-hub/erp-hub.component').then((m) => m.ErpHubComponent),
   },
+
+  // Module-Scoped & Role-Guarded Routes
+  {
+    path: 'pos',
+    canActivate: [moduleGuard('pos')],
+    loadComponent: () => import('./features/pos-terminal/pos-terminal.component').then((m) => m.PosTerminalComponent),
+  },
+  {
+    path: 'floor',
+    canActivate: [moduleGuard('pos')],
+    loadComponent: () => import('./features/floor-terminal/floor-terminal.component').then((m) => m.FloorTerminalComponent),
+  },
   {
     path: 'approvals',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('approvals')],
     loadComponent: () => import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
   },
   {
     path: 'tills',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('tills')],
     loadComponent: () => import('./features/tills/tills.component').then((m) => m.TillsComponent),
   },
-
-  // Protected ERP Operational Tabs (including Zyra POS)
   {
     path: 'dashboard',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('sales')],
     loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
   {
-    path: 'pos',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/pos-terminal/pos-terminal.component').then((m) => m.PosTerminalComponent),
-  },
-  {
     path: 'invoices',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('sales')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'invoices' },
   },
   {
-    path: 'floor',
-    canActivate: [authGuard],
-    loadComponent: () => import('./features/floor-terminal/floor-terminal.component').then((m) => m.FloorTerminalComponent),
-  },
-  {
     path: 'online-store',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('sales')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'online-store' },
   },
   {
     path: 'delivery',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('sales')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'delivery' },
   },
   {
     path: 'inventory',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('inventory')],
     loadComponent: () => import('./features/inventory/inventory.component').then((m) => m.InventoryComponent),
   },
   {
     path: 'purchases',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('purchases')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'purchases' },
   },
   {
     path: 'customers',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('customers')],
     loadComponent: () => import('./features/customers/customers.component').then((m) => m.CustomersComponent),
   },
   {
     path: 'staff-hr',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('hr')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'staff-hr' },
   },
   {
     path: 'accounting',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('finance')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'accounting' },
   },
   {
     path: 'reports',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('reports')],
     loadComponent: () => import('./features/reports/reports.component').then((m) => m.ReportsComponent),
   },
   {
     path: 'sync',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('sync')],
     loadComponent: () => import('./features/sync-center/sync-center.component').then((m) => m.SyncCenterComponent),
   },
   {
     path: 'settings',
-    canActivate: [authGuard],
+    canActivate: [moduleGuard('settings')],
     loadComponent: () => import('./features/settings/settings.component').then((m) => m.SettingsComponent),
   },
   { path: '**', redirectTo: 'erp' },

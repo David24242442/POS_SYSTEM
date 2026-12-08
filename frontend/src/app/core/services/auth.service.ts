@@ -173,6 +173,33 @@ export class AuthService {
     return perms.includes('*') || perms.includes(permission);
   }
 
+  canAccessModule(moduleKey: string): boolean {
+    const user = this._user();
+    if (!user) return false;
+    if (user.role === 'owner') return true;
+    const perms = user.permissions ?? [];
+    if (perms.includes('*') || perms.includes(`module.${moduleKey}`)) return true;
+
+    // Backward-compatible mapping for older granular permission strings
+    const legacyMap: Record<string, string[]> = {
+      pos: ['pos.sell', 'pos.hold', 'floor.manage'],
+      tills: ['closings.submit', 'closings.approve', 'pos.sell'],
+      inventory: ['inventory.manage', 'inventory.expiry'],
+      sales: ['pos.sell', 'pos.refund', 'dashboard'],
+      approvals: ['approvals.review', 'closings.approve'],
+      purchases: ['purchases.manage', 'transfers.manage'],
+      customers: ['customers.read', 'customers.manage'],
+      hr: ['staff.manage'],
+      finance: ['accounting.manage'],
+      reports: ['reports.view', 'reports.read', 'audit.verify'],
+      sync: ['sync.push', 'sync.manage', 'sync.view'],
+      settings: ['settings.manage'],
+    };
+
+    const allowedLegacy = legacyMap[moduleKey] ?? [];
+    return allowedLegacy.some((p) => perms.includes(p));
+  }
+
   hasRole(roles: UserRole[]): boolean {
     const r = this._user()?.role;
     return r ? roles.includes(r) : false;

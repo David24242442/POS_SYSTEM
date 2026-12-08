@@ -61,6 +61,7 @@ Route::prefix('v1')->group(function () {
         // Inventory & Variant Matrix
         Route::get('/products', [ProductController::class, 'index']);
         Route::post('/products', [ProductController::class, 'store']);
+        Route::post('/products/seed-10k', [ProductController::class, 'seedTenThousand']);
         Route::put('/products/{id}', [ProductController::class, 'update']);
         Route::delete('/products/{id}', [ProductController::class, 'destroy']);
         Route::post('/products/{id}/variants/matrix', [ProductController::class, 'generateVariantMatrix']);

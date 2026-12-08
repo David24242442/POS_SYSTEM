@@ -4,42 +4,46 @@
     <div class="flex items-center gap-4">
       <img src="/assets/adom-mark.png" alt="ADOM" class="w-14 h-14 object-contain shrink-0 adom-logo-float" />
       <div>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-[#0D2137] tracking-tight">ADOM ERP</h1>
-        <p class="text-sm text-slate-500 mt-0.5">Choose a module to get started.</p>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-brand-600 tracking-tight">ADOM ERP</h1>
+        <p class="text-sm text-slate-500 mt-0.5">Select a module to open its workspace.</p>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
-      <a
-        routerLink="/approvals"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#157A75]/10 hover:bg-[#157A75]/20 border border-[#157A75]/25 text-[#157A75] text-sm font-bold transition"
-      >
-        <span>✔ Approvals</span>
-        @if (approvals.pendingCount() > 0) {
-          <span class="px-2 py-0.5 rounded-full bg-[#C94B2A] text-white text-xs">{{ approvals.pendingCount() }}</span>
-        }
-      </a>
-      <a
-        routerLink="/pos"
-        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D2137] hover:bg-[#157A75] text-white text-sm font-bold shadow-md transition"
-      >
-        <span>▣ Open ADOM POS</span>
-      </a>
+      @if (auth.canAccessModule('approvals')) {
+        <a
+          routerLink="/approvals"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 text-sm font-bold transition"
+        >
+          <span>✔ Approvals</span>
+          @if (approvals.pendingCount() > 0) {
+            <span class="px-2 py-0.5 rounded-full bg-[#C94B2A] text-white text-xs">{{ approvals.pendingCount() }}</span>
+          }
+        </a>
+      }
+      @if (auth.canAccessModule('pos')) {
+        <a
+          routerLink="/pos"
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md transition"
+        >
+          <span>▣ Open ADOM POS</span>
+        </a>
+      }
     </div>
   </div>
 
-  <!-- 4x4 ERP Module Grid + Right Action Rail -->
+  <!-- Module Grid (Only Enabled Modules for Logged-in User) + Control Rail -->
   <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
     <div class="xl:col-span-9">
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-        @for (tile of tiles; track tile.key) {
+        @for (tile of allowedModules(); track tile.key) {
           <a
-            [routerLink]="tile.route"
-            class="group relative rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between min-h-[138px]"
+            [routerLink]="tile.entryRoute"
+            class="group relative rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between min-h-[140px]"
             [class]="
               tile.featured
-                ? 'bg-gradient-to-br from-[#0D2137] via-[#133252] to-[#157A75] text-white border-[#0D2137] shadow-lg hover:-translate-y-1'
-                : 'bg-white/95 backdrop-blur-sm border-slate-200/80 hover:border-[#157A75] hover:shadow-md hover:-translate-y-0.5 text-[#0D2137]'
+                ? 'bg-gradient-to-br from-brand-600 via-brand-700 to-brand-500 text-white border-brand-600 shadow-lg hover:-translate-y-1'
+                : 'bg-white/95 backdrop-blur-sm border-slate-200/80 hover:border-brand-500 hover:shadow-md hover:-translate-y-0.5 text-slate-900'
             "
           >
             <div class="flex items-start justify-between">
@@ -70,11 +74,11 @@
             <div class="mt-4">
               <div
                 class="font-extrabold text-sm tracking-wide"
-                [class]="tile.featured ? 'text-white' : 'text-[#0D2137] group-hover:text-[#157A75]'"
+                [class]="tile.featured ? 'text-white' : 'text-slate-900 group-hover:text-brand-600'"
               >
                 {{ tile.title }}
               </div>
-              <div class="text-xs mt-0.5" [class]="tile.featured ? 'text-slate-200' : 'text-slate-500'">
+              <div class="text-xs mt-0.5" [class]="tile.featured ? 'text-white/80' : 'text-slate-500'">
                 {{ tile.subtitle }}
               </div>
             </div>
@@ -87,12 +91,12 @@
     <div class="xl:col-span-3 space-y-4">
       <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 p-5 shadow-sm">
         <div class="flex items-center gap-3 mb-4">
-          <div class="w-11 h-11 rounded-full bg-[#0D2137] text-[#E9AB2D] font-extrabold flex items-center justify-center text-base">
+          <div class="w-11 h-11 rounded-full bg-brand-600 text-[#E9AB2D] font-extrabold flex items-center justify-center text-base">
             {{ (auth.user()?.name || 'A').slice(0, 1).toUpperCase() }}
           </div>
           <div class="min-w-0">
-            <div class="font-bold text-[#0D2137] truncate">{{ auth.user()?.name || 'User' }}</div>
-            <div class="text-xs text-[#157A75] font-semibold">{{ auth.roleLabel() }} · {{ auth.branch().code }}</div>
+            <div class="font-bold text-slate-900 truncate">{{ auth.user()?.name || 'User' }}</div>
+            <div class="text-xs text-brand-500 font-semibold">{{ auth.roleLabel() }} · {{ auth.branch().code }}</div>
           </div>
         </div>
 
@@ -100,7 +104,7 @@
           <button
             type="button"
             (click)="showPasswordModal.set(true)"
-            class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-[#157A75]/10 hover:border-[#157A75]/30 text-[#0D2137] text-xs font-bold uppercase tracking-wider transition flex items-center justify-between"
+            class="w-full py-2.5 px-4 rounded-xl border border-slate-200 bg-brand-50/50 hover:bg-brand-100 text-brand-700 text-xs font-bold uppercase tracking-wider transition flex items-center justify-between"
           >
             <span>Change Password</span>
             <span>→</span>
@@ -125,17 +129,14 @@
         </div>
       </div>
 
-      <!-- Simple 3-Step Approval Summary -->
       <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 p-5 shadow-sm">
         <div class="flex items-center gap-2 mb-2.5">
-          <span class="w-2 h-2 rounded-full bg-[#E9AB2D]"></span>
-          <span class="text-xs font-extrabold uppercase tracking-wider text-[#0D2137]">Approval Flow</span>
+          <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Your Access</span>
         </div>
-        <ol class="text-xs text-slate-600 space-y-1.5 list-decimal list-inside">
-          <li>Record stock or sales at branch.</li>
-          <li>Submit for manager review.</li>
-          <li>Approved records sync to Head Office.</li>
-        </ol>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          {{ allowedModules().length }} module{{ allowedModules().length === 1 ? '' : 's' }} enabled for your role. Click any module to open only its workspace.
+        </p>
       </div>
     </div>
   </div>
@@ -145,11 +146,11 @@
 @if (showPasswordModal()) {
   <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4" (click)="showPasswordModal.set(false)">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-extrabold text-[#0D2137]">Change Password</h3>
+      <h3 class="text-lg font-extrabold text-slate-900">Change Password</h3>
       <p class="text-xs text-slate-500 mt-1 mb-4">Update your account password.</p>
 
       @if (passwordFeedback()) {
-        <div class="mb-3 p-3 rounded-xl bg-[#157A75]/10 border border-[#157A75]/25 text-[#157A75] text-xs font-semibold">
+        <div class="mb-3 p-3 rounded-xl bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold">
           {{ passwordFeedback() }}
         </div>
       }
@@ -173,7 +174,7 @@
         <button type="button" (click)="showPasswordModal.set(false)" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">
           Cancel
         </button>
-        <button type="button" (click)="submitChangePassword()" class="px-4 py-2 rounded-xl bg-[#0D2137] hover:bg-[#157A75] text-white text-sm font-bold">
+        <button type="button" (click)="submitChangePassword()" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">
           Update
         </button>
       </div>

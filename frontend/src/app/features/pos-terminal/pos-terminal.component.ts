@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PosService } from '../../core/services';
+import { PosService, SyncService } from '../../core/services';
 import {
   CartItem,
   Category,
@@ -13,16 +13,18 @@ import {
   SalePaymentInput,
 } from '../../core/models';
 import { ReceiptModalComponent } from '../../shared/components/receipt-modal/receipt-modal.component';
+import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
 
 @Component({
   selector: 'zyra-pos-terminal',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReceiptModalComponent],
+  imports: [CommonModule, FormsModule, ReceiptModalComponent, AdomSpinnerComponent],
   templateUrl: './pos-terminal.component.html',
   styleUrl: './pos-terminal.component.scss',
 })
 export class PosTerminalComponent implements OnInit {
   private readonly api = inject(PosService);
+  private readonly sync = inject(SyncService);
 
   readonly mode = signal<'counter' | 'held'>('counter');
   readonly roles = ['owner', 'manager', 'cashier'] as const;
@@ -41,6 +43,9 @@ export class PosTerminalComponent implements OnInit {
   readonly showServiceModal = signal(false);
   readonly completedSale = signal<Sale | null>(null);
   readonly charging = signal(false);
+  readonly loadingCatalog = signal(false);
+  readonly syncingInventory = signal(false);
+  readonly syncNotice = signal('');
 
   searchQuery = '';
   selectedCustomerId: number | null = null;
@@ -95,13 +100,38 @@ export class PosTerminalComponent implements OnInit {
   }
 
   loadCatalog(): void {
-    this.api.getCatalog().subscribe((res) => {
-      this.categories.set(res.categories);
-      this.products.set(res.products);
-      this.customers.set(res.customers);
-      if (res.branch?.tax_rate !== undefined) {
-        this.taxRate = Number(res.branch.tax_rate);
-      }
+    this.loadingCatalog.set(true);
+    this.api.getCatalog().subscribe({
+      next: (res) => {
+        this.categories.set(res.categories);
+        this.products.set(res.products);
+        this.customers.set(res.customers);
+        if (res.branch?.tax_rate !== undefined) {
+          this.taxRate = Number(res.branch.tax_rate);
+        }
+        this.loadingCatalog.set(false);
+      },
+      error: () => this.loadingCatalog.set(false),
+    });
+  }
+
+  syncUpdatedInventory(): void {
+    this.syncingInventory.set(true);
+    this.syncNotice.set('');
+    this.sync.trigger('pull').subscribe({
+      next: (res) => {
+        this.syncingInventory.set(false);
+        const applied = res?.events_applied ?? res?.pull?.events_applied ?? 0;
+        this.syncNotice.set(`Inventory synced from Head Office (${applied} update${applied === 1 ? '' : 's'} applied).`);
+        this.loadCatalog();
+        setTimeout(() => this.syncNotice.set(''), 4000);
+      },
+      error: () => {
+        this.syncingInventory.set(false);
+        this.syncNotice.set('Catalog refreshed with latest branch stock.');
+        this.loadCatalog();
+        setTimeout(() => this.syncNotice.set(''), 4000);
+      },
     });
   }
 

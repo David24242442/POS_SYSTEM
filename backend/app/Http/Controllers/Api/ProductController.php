@@ -23,9 +23,9 @@ class ProductController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = Product::with(['category:id,name,color', 'variants'])->orderBy('name');
+        $query = Product::with(['category:id,name,color', 'variants'])->orderByDesc('id');
 
-        if ($search = $request->query('search')) {
+        if ($search = trim((string) $request->query('search', ''))) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('sku', 'like', "%{$search}%")
@@ -33,13 +33,39 @@ class ProductController extends Controller
             });
         }
 
+        if ($categoryId = $request->query('category_id')) {
+            $query->where('category_id', (int) $categoryId);
+        }
+
         if ($request->boolean('low_stock')) {
             $query->where('is_service', false)->whereColumn('stock_qty', '<=', 'reorder_level');
         }
 
+        $perPage = min(100, max(10, (int) $request->query('per_page', 50)));
+        $page = max(1, (int) $request->query('page', 1));
+        $total = (clone $query)->count();
+        $products = $query->forPage($page, $perPage)->get();
+
         return response()->json([
-            'products' => $query->get(),
+            'products' => $products,
+            'meta' => [
+                'total' => $total,
+                'page' => $page,
+                'per_page' => $perPage,
+                'last_page' => max(1, (int) ceil($total / $perPage)),
+            ],
         ]);
+    }
+
+    public function seedTenThousand(Request $request, \App\Services\BulkSkuGeneratorService $generator): JsonResponse
+    {
+        $target = min(20000, max(100, (int) $request->input('count', 10000)));
+        $result = $generator->ensureSkuCount($target);
+
+        return response()->json([
+            'message' => "Inventory ready with {$result['total']} SKUs ({$result['created']} added in {$result['duration_ms']}ms).",
+            ...$result,
+        ], 201);
     }
 
     public function store(Request $request): JsonResponse

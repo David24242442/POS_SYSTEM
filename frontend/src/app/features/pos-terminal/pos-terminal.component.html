@@ -13,9 +13,22 @@
             {{ r | titlecase }}
           </button>
         }
+        <button class="btn btn-secondary btn-sm" [disabled]="syncingInventory()" (click)="syncUpdatedInventory()">
+          @if (syncingInventory()) {
+            <adom-spinner size="sm" [inline]="true" label="Syncing…"></adom-spinner>
+          } @else {
+            ↓ Sync Inventory
+          }
+        </button>
         <button class="btn btn-soft btn-sm" (click)="showServiceModal.set(true)">+ Service Line</button>
       </div>
     </div>
+
+    @if (syncNotice()) {
+      <div class="mb-3 p-3 rounded-xl bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold">
+        ✓ {{ syncNotice() }}
+      </div>
+    }
 
     @if (mode() === 'held') {
       <div class="card">
@@ -70,6 +83,11 @@
             }
           </div>
 
+          @if (loadingCatalog()) {
+            <div class="card">
+              <adom-spinner size="md" label="Loading catalog…"></adom-spinner>
+            </div>
+          } @else {
           <div class="product-grid">
             @for (p of filteredProducts(); track p.id) {
               <div class="card card-interactive prod-card" (click)="handleProductClick(p)">
@@ -91,6 +109,7 @@
               </div>
             }
           </div>
+          }
         </section>
 
         <!-- Right: Active Cart -->

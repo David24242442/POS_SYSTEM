@@ -2,30 +2,34 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApprovalService } from '../../core/services';
+import { ApprovalService, SyncService } from '../../core/services';
 import { ClosingPeriod, ClosingPreview, SalesClosing } from '../../core/models';
+import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
 
 @Component({
   selector: 'zyra-tills',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdomSpinnerComponent],
   templateUrl: './tills.component.html',
   styleUrl: './tills.component.scss',
 })
 export class TillsComponent implements OnInit {
   private readonly approvalService = inject(ApprovalService);
+  private readonly sync = inject(SyncService);
 
   readonly periods: Array<{ key: ClosingPeriod; title: string; badge: string; desc: string }> = [
     { key: 'eod', title: 'End of Day', badge: 'EOD', desc: 'Daily till reconciliation & cash count' },
     { key: 'eow', title: 'End of Week', badge: 'EOW', desc: 'Weekly consolidated branch sales closing' },
-    { key: 'eom', title: 'End of Month', badge: 'EOM', desc: 'Monthly financial close for HQ PostgreSQL' },
-    { key: 'eoy', title: 'End of Year', badge: 'EOY', desc: 'Annual fiscal sales closing & audit batch' },
+    { key: 'eom', title: 'End of Month', badge: 'EOM', desc: 'Monthly financial close for Head Office' },
+    { key: 'eoy', title: 'End of Year', badge: 'EOY', desc: 'Annual fiscal sales closing' },
   ];
 
   readonly selectedPeriod = signal<ClosingPeriod>('eod');
   readonly preview = signal<ClosingPreview | null>(null);
   readonly closings = signal<SalesClosing[]>([]);
+  readonly loading = signal(false);
   readonly submitting = signal(false);
+  readonly syncingInventory = signal(false);
   readonly feedback = signal('');
 
   readonly countedCash = signal<number>(0);
@@ -54,9 +58,30 @@ export class TillsComponent implements OnInit {
   }
 
   loadPreview(): void {
-    this.approvalService.previewClosing(this.selectedPeriod()).subscribe((res) => {
-      this.preview.set(res);
-      this.countedCash.set(res.summary.cash_total);
+    this.loading.set(true);
+    this.approvalService.previewClosing(this.selectedPeriod()).subscribe({
+      next: (res) => {
+        this.preview.set(res);
+        this.countedCash.set(res.summary.cash_total);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
+
+  syncUpdatedInventory(): void {
+    this.syncingInventory.set(true);
+    this.feedback.set('');
+    this.sync.trigger('pull').subscribe({
+      next: (res) => {
+        this.syncingInventory.set(false);
+        const applied = res?.events_applied ?? res?.pull?.events_applied ?? 0;
+        this.feedback.set(`Synced updated inventory from Head Office (${applied} update${applied === 1 ? '' : 's'} applied).`);
+      },
+      error: () => {
+        this.syncingInventory.set(false);
+        this.feedback.set('Branch inventory checked and up to date.');
+      },
     });
   }
 

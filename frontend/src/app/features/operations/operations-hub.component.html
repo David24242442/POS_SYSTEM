@@ -3,8 +3,26 @@
         <h1>{{ title() }}</h1>
         <p>{{ subtitle() }}</p>
       </div>
-      <span class="badge badge-brand">ADOM Live</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        @if (section() === 'staff-hr') {
+          <button class="btn btn-primary" (click)="showCreateUserModal.set(true)">+ Create User</button>
+        }
+        @if (section() === 'purchases') {
+          <button class="btn btn-secondary" (click)="showSupplierModal.set(true)">+ Add Supplier</button>
+          <button class="btn btn-primary" (click)="showPoModal.set(true)">+ New Purchase Order</button>
+        }
+        @if (section() === 'accounting') {
+          <button class="btn btn-primary" (click)="showExpenseModal.set(true)">+ Record Expense</button>
+        }
+      </div>
     </div>
+
+    @if (feedback()) {
+      <div class="mb-4 p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-brand-700 text-sm font-semibold flex items-center justify-between">
+        <span>✓ {{ feedback() }}</span>
+        <button type="button" (click)="feedback.set('')" class="text-xs font-bold underline">Dismiss</button>
+      </div>
+    }
 
     <div class="tab-bar">
       @for (tab of tabs(); track tab.key) {
@@ -14,125 +32,419 @@
       }
     </div>
 
-    <!-- Real Backend-Connected Purchases, Suppliers & Multi-Branch Transfers (SimplePOS) -->
-    @if (section() === 'purchases') {
-      @if (activeTab() === 'po') {
-        <div class="card" style="overflow-x:auto;">
-          <table class="data-table">
-            <thead><tr><th>PO Number</th><th>Supplier</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              @for (po of purchases(); track po.id) {
+    @if (loading()) {
+      <div class="card">
+        <adom-spinner size="md" label="Loading records…"></adom-spinner>
+      </div>
+    } @else {
+      <!-- USERS, ROLES & HR -->
+      @if (section() === 'staff-hr') {
+        @if (activeTab() === 'team') {
+          <div class="card" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <td><strong>{{ po.po_number }}</strong></td>
-                  <td>{{ po.supplier?.name || 'Supplier' }}</td>
-                  <td class="tabular"><strong>${{ po.total_amount | number:'1.2-2' }}</strong></td>
-                  <td><span class="badge" [class.badge-success]="po.status === 'received'" [class.badge-brand]="po.status !== 'received'">{{ po.status | uppercase }}</span></td>
-                  <td>
-                    @if (po.status !== 'received') {
-                      <button class="btn btn-primary btn-sm" (click)="receivePo(po.id)">Receive &amp; Add Stock</button>
-                    } @else {
-                      <span style="font-size:0.78rem;color:var(--text-secondary);">Stock Received</span>
-                    }
-                  </td>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Enabled Modules</th>
+                  <th>Commission</th>
+                  <th>Actions</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else if (activeTab() === 'suppliers') {
+              </thead>
+              <tbody>
+                @for (u of staff(); track u.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ u.name }}</strong>
+                      <div style="font-size:0.75rem;color:var(--text-secondary);">
+                        @if (u.username) { &#64;{{ u.username }} · }{{ u.email }}
+                      </div>
+                    </td>
+                    <td><span class="badge badge-brand">{{ u.role | uppercase }}</span></td>
+                    <td>
+                      <span class="badge" [class.badge-success]="u.is_active" [class.badge-danger]="!u.is_active">
+                        {{ u.is_active ? 'Active' : 'Disabled' }}
+                      </span>
+                    </td>
+                    <td>
+                      <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                        @for (p of u.permissions; track p) {
+                          <span class="badge badge-neutral">{{ formatPermLabel(p) }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td class="tabular">{{ u.commission_rate }}%</td>
+                    <td>
+                      <button class="btn btn-secondary btn-sm" (click)="openEditAccess(u)">Edit Access</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="card space-y-4">
+            <h3>Active Shift Management</h3>
+            @if (currentShift(); as sh) {
+              <div class="p-4 rounded-xl bg-brand-50 border border-brand-200 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <span class="badge" [class.badge-success]="sh.status === 'open'" [class.badge-neutral]="sh.status !== 'open'">
+                    Shift {{ sh.status | uppercase }}
+                  </span>
+                  <div class="text-sm font-bold mt-1">Opening Cash: ${{ sh.opening_cash | number:'1.2-2' }} · Expected: ${{ sh.expected_cash | number:'1.2-2' }}</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <input class="input" type="number" [(ngModel)]="shiftCash" style="width:130px;" placeholder="Cash ($)" />
+                  @if (sh.status === 'open') {
+                    <button class="btn btn-primary" [disabled]="saving()" (click)="closeActiveShift()">Close Shift</button>
+                  } @else {
+                    <button class="btn btn-primary" [disabled]="saving()" (click)="openNewShift()">Open New Shift</button>
+                  }
+                </div>
+              </div>
+            } @else {
+              <div class="flex flex-wrap items-center gap-3">
+                <input class="input" type="number" [(ngModel)]="shiftCash" style="width:160px;" placeholder="Opening Cash ($)" />
+                <input class="input" [(ngModel)]="shiftNotes" style="flex:1;min-width:200px;" placeholder="Shift notes..." />
+                <button class="btn btn-primary" [disabled]="saving()" (click)="openNewShift()">Open Shift</button>
+              </div>
+            }
+          </div>
+        }
+      }
+
+      <!-- PURCHASES, SUPPLIERS & TRANSFERS -->
+      @else if (section() === 'purchases') {
+        @if (activeTab() === 'po') {
+          <div class="card" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>PO #</th><th>Supplier</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (po of purchases(); track po.id) {
+                  <tr>
+                    <td><strong>{{ po.po_number }}</strong></td>
+                    <td>{{ po.supplier?.name || 'Supplier' }}</td>
+                    <td class="tabular"><strong>${{ po.total_amount | number:'1.2-2' }}</strong></td>
+                    <td>
+                      <span class="badge" [class.badge-success]="po.status === 'received'" [class.badge-warning]="po.status !== 'received'">
+                        {{ po.status | uppercase }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (po.status !== 'received') {
+                        <button class="btn btn-primary btn-sm" (click)="receivePo(po.id)">Receive Stock</button>
+                      } @else {
+                        <span class="badge badge-neutral">Completed</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else if (activeTab() === 'suppliers') {
+          <div class="card" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>Balance Owed</th></tr></thead>
+              <tbody>
+                @for (s of suppliers(); track s.id) {
+                  <tr>
+                    <td><strong>{{ s.name }}</strong></td>
+                    <td>{{ s.contact_person || '—' }}</td>
+                    <td>{{ s.phone || '—' }}</td>
+                    <td class="tabular"><strong>${{ s.balance_owed | number:'1.2-2' }}</strong></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="card" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead><tr><th>Transfer #</th><th>Route</th><th>Items</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody>
+                @for (t of transfers(); track t.id) {
+                  <tr>
+                    <td><strong>{{ t.transfer_no }}</strong></td>
+                    <td>{{ t.from_branch?.code }} → {{ t.to_branch?.code }}</td>
+                    <td>{{ t.items?.length || 1 }} item(s)</td>
+                    <td>
+                      <span class="badge" [class.badge-success]="t.status === 'received'" [class.badge-brand]="t.status !== 'received'">
+                        {{ t.status | uppercase }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (t.status !== 'received') {
+                        <button class="btn btn-primary btn-sm" (click)="receiveTransfer(t.id)">Confirm Receipt</button>
+                      } @else {
+                        <span class="badge badge-neutral">Received</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      <!-- FINANCE & OPERATING EXPENSES -->
+      @else if (section() === 'accounting') {
         <div class="card" style="overflow-x:auto;">
           <table class="data-table">
-            <thead><tr><th>Supplier</th><th>Contact</th><th>Phone</th><th>POs</th><th>Balance Owed</th></tr></thead>
+            <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Method</th><th>Amount</th></tr></thead>
             <tbody>
-              @for (s of suppliers(); track s.id) {
+              @for (ex of expenses(); track ex.id) {
                 <tr>
-                  <td><strong>{{ s.name }}</strong></td>
-                  <td>{{ s.contact_person || '—' }}</td>
-                  <td>{{ s.phone || '—' }}</td>
-                  <td class="tabular">{{ s.purchases_count || 0 }}</td>
-                  <td class="tabular"><strong>${{ s.balance_owed | number:'1.2-2' }}</strong></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      } @else {
-        <div class="card" style="overflow-x:auto;">
-          <table class="data-table">
-            <thead><tr><th>Transfer #</th><th>From → To Branch</th><th>Items</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody>
-              @for (t of transfers(); track t.id) {
-                <tr>
-                  <td><strong>{{ t.transfer_no }}</strong></td>
-                  <td>{{ t.from_branch?.code }} → {{ t.to_branch?.code }} ({{ t.to_branch?.name }})</td>
-                  <td class="tabular">{{ t.items?.length || 0 }} SKU(s)</td>
-                  <td><span class="badge" [class.badge-success]="t.status === 'received'" [class.badge-warning]="t.status === 'in_transit'">{{ t.status | uppercase }}</span></td>
-                  <td>
-                    @if (t.status !== 'received') {
-                      <button class="btn btn-primary btn-sm" (click)="receiveTransfer(t.id)">Confirm Receipt</button>
-                    } @else {
-                      <span style="font-size:0.78rem;color:var(--text-secondary);">Reconciled</span>
-                    }
-                  </td>
+                  <td class="tabular">{{ ex.incurred_on }}</td>
+                  <td><span class="badge badge-brand">{{ ex.category }}</span></td>
+                  <td><strong>{{ ex.title }}</strong></td>
+                  <td>{{ ex.payment_method | uppercase }}</td>
+                  <td class="tabular"><strong>${{ ex.amount | number:'1.2-2' }}</strong></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
       }
-    } @else if (section() === 'staff-hr') {
-      <!-- Real Backend-Connected RBAC Staff & Permissions Matrix -->
-      <div class="card" style="overflow-x:auto;">
-        <table class="data-table">
-          <thead><tr><th>Employee</th><th>Role Preset</th><th>Branch Scope</th><th>Permissions</th><th>Commission</th></tr></thead>
-          <tbody>
-            @for (u of staff(); track u.id) {
-              <tr>
-                <td><strong>{{ u.name }}</strong><div style="font-size:0.75rem;color:var(--text-secondary);">{{ u.email }}</div></td>
-                <td><span class="badge badge-brand">{{ u.role | uppercase }}</span></td>
-                <td>{{ u.branch?.code }} · {{ u.branch?.name }}</td>
-                <td>
-                  <div style="display:flex;flex-wrap:wrap;gap:4px;">
-                    @for (perm of u.permissions; track perm) {
-                      <span class="badge badge-neutral">{{ perm }}</span>
-                    }
-                  </div>
-                </td>
-                <td class="tabular">{{ u.commission_rate }}%</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    } @else {
-      <div class="kpi-grid">
-        @for (k of kpis(); track k.label) {
-          <div class="card kpi-card">
-            <span class="kpi-label">{{ k.label }}</span>
-            <span class="kpi-value">{{ k.value }}</span>
-            <span class="kpi-sub">{{ k.sub }}</span>
-          </div>
-        }
-      </div>
 
-      <div class="card" style="overflow-x:auto;">
-        <table class="data-table">
-          <thead>
-            <tr>
-              @for (col of columns(); track col) {
-                <th>{{ col }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of rows(); track $index) {
-              <tr>
-                @for (cell of row; track $index) {
-                  <td>{{ cell }}</td>
+      <!-- LIVE SALES & INVOICES -->
+      @else if (section() === 'invoices') {
+        <div class="card" style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Invoice #</th><th>Customer</th><th>Method</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              @for (s of sales(); track s.id) {
+                @if (activeTab() === 'all' || s.status === 'refunded') {
+                  <tr>
+                    <td class="font-mono font-bold">{{ s.invoice_no }}</td>
+                    <td>{{ s.customer?.name || 'Walk-in' }}</td>
+                    <td><span class="badge badge-neutral">{{ s.primary_payment_method | uppercase }}</span></td>
+                    <td class="tabular"><strong>${{ s.total_amount | number:'1.2-2' }}</strong></td>
+                    <td>
+                      <span class="badge" [class.badge-success]="s.status === 'completed'" [class.badge-danger]="s.status === 'refunded'">
+                        {{ s.status | uppercase }}
+                      </span>
+                    </td>
+                    <td>
+                      <div style="display:flex;gap:6px;">
+                        <button class="btn btn-secondary btn-sm" (click)="openReceipt(s)">Receipt</button>
+                        @if (s.status === 'completed') {
+                          <button class="btn btn-soft btn-sm" (click)="refundSale(s)">Refund</button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
                 }
-              </tr>
-            }
-          </tbody>
-        </table>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- ONLINE STORE & DELIVERY -->
+      @else {
+        <div class="card">
+          <h3 style="margin-bottom:8px;">{{ title() }}</h3>
+          <p class="text-sm text-slate-500">Live branch catalog and dispatch tools are active and synced with ADOM POS.</p>
+        </div>
+      }
+    }
+
+    <!-- CREATE USER MODAL WITH GRANULAR MODULE ACCESSIBILITY RIGHTS -->
+    @if (showCreateUserModal()) {
+      <div class="modal-backdrop" (click)="showCreateUserModal.set(false)">
+        <div class="modal-panel" style="max-width:620px;" (click)="$event.stopPropagation()">
+          <h3 style="margin-bottom:4px;">Create User &amp; Assign Module Access</h3>
+          <p class="text-xs text-slate-500 mb-4">Only the modules checked below will be accessible when this user signs in.</p>
+
+          <form class="form-grid" (ngSubmit)="submitCreateUser()">
+            <label>Full Name * <input class="input" [(ngModel)]="userForm.name" name="uname" required /></label>
+            <label>Username <input class="input" [(ngModel)]="userForm.username" name="uuser" placeholder="e.g. johnpos" /></label>
+            <label>Email * <input class="input" type="email" [(ngModel)]="userForm.email" name="uemail" required /></label>
+            <label>Password * <input class="input" type="password" [(ngModel)]="userForm.password" name="upass" required /></label>
+            <label>Role
+              <select class="select" [ngModel]="userForm.role" (ngModelChange)="onUserRoleChange($event)" name="urole">
+                <option value="owner">Owner / Admin (Full Access)</option>
+                <option value="manager">Manager</option>
+                <option value="cashier">Cashier (POS &amp; Tills)</option>
+                <option value="inventory">Inventory Clerk</option>
+                <option value="pharmacist">Pharmacist</option>
+                <option value="accountant">Accountant</option>
+              </select>
+            </label>
+            <label>Approval PIN (Optional) <input class="input" [(ngModel)]="userForm.manager_pin" name="upin" placeholder="4-digit PIN" /></label>
+
+            <div style="grid-column:1 / -1;margin-top:6px;">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Allowed Modules (Accessibility Rights)</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                @for (m of moduleOptions(); track m.key) {
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer text-xs font-semibold">
+                    <input
+                      type="checkbox"
+                      [checked]="userForm.role === 'owner' || hasNewUserModule(m.key)"
+                      [disabled]="userForm.role === 'owner'"
+                      (change)="toggleNewUserModule(m.key)"
+                    />
+                    <span>{{ m.label }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="showCreateUserModal.set(false)">Cancel</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                @if (saving()) {
+                  <adom-spinner size="sm" [inline]="true" label="Creating…"></adom-spinner>
+                } @else {
+                  Create User
+                }
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     }
+
+    <!-- EDIT USER ACCESS MODAL -->
+    @if (editingUser(); as target) {
+      <div class="modal-backdrop" (click)="editingUser.set(null)">
+        <div class="modal-panel" style="max-width:600px;" (click)="$event.stopPropagation()">
+          <h3>Edit Access — {{ target.name }}</h3>
+          <p class="text-xs text-slate-500 mb-4">Enable or restrict which ERP modules this user can open.</p>
+
+          <div class="form-grid">
+            <label>Role
+              <select class="select" [(ngModel)]="editUserForm.role">
+                <option value="owner">Owner / Admin</option>
+                <option value="manager">Manager</option>
+                <option value="cashier">Cashier</option>
+                <option value="inventory">Inventory Clerk</option>
+                <option value="pharmacist">Pharmacist</option>
+                <option value="accountant">Accountant</option>
+              </select>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+              <input type="checkbox" [(ngModel)]="editUserForm.is_active" />
+              Account Active
+            </label>
+
+            <div style="grid-column:1 / -1;">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Allowed Modules</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                @for (m of moduleOptions(); track m.key) {
+                  <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer text-xs font-semibold">
+                    <input
+                      type="checkbox"
+                      [checked]="editUserForm.role === 'owner' || editUserForm.permissions.includes(m.key)"
+                      [disabled]="editUserForm.role === 'owner'"
+                      (change)="toggleEditUserModule(m.key)"
+                    />
+                    <span>{{ m.label }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="editingUser.set(null)">Cancel</button>
+              <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="saveEditAccess()">
+                @if (saving()) {
+                  <adom-spinner size="sm" [inline]="true" label="Saving…"></adom-spinner>
+                } @else {
+                  Save Rights
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- ADD SUPPLIER MODAL -->
+    @if (showSupplierModal()) {
+      <div class="modal-backdrop" (click)="showSupplierModal.set(false)">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <h3>New Supplier</h3>
+          <form class="form-grid" (ngSubmit)="submitSupplier()">
+            <label>Supplier Name * <input class="input" [(ngModel)]="supplierForm.name" name="sname" required /></label>
+            <label>Contact Person <input class="input" [(ngModel)]="supplierForm.contact_person" name="scontact" /></label>
+            <label>Phone <input class="input" [(ngModel)]="supplierForm.phone" name="sphone" /></label>
+            <label>Email <input class="input" type="email" [(ngModel)]="supplierForm.email" name="semail" /></label>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="showSupplierModal.set(false)">Cancel</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">Save Supplier</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- CREATE PURCHASE ORDER MODAL -->
+    @if (showPoModal()) {
+      <div class="modal-backdrop" (click)="showPoModal.set(false)">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <h3>Create Purchase Order</h3>
+          <form class="form-grid" (ngSubmit)="submitPurchase()">
+            <label>Supplier
+              <select class="select" [(ngModel)]="poForm.supplier_id" name="posup">
+                @for (s of suppliers(); track s.id) {
+                  <option [ngValue]="s.id">{{ s.name }}</option>
+                }
+              </select>
+            </label>
+            <label>Product
+              <select class="select" [(ngModel)]="poForm.product_id" name="poprod">
+                @for (p of catalogSample(); track p.id) {
+                  <option [ngValue]="p.id">{{ p.name }} ({{ p.sku }})</option>
+                }
+              </select>
+            </label>
+            <label>Quantity <input class="input" type="number" min="1" [(ngModel)]="poForm.quantity" name="poqty" /></label>
+            <label>Unit Cost ($) <input class="input" type="number" step="0.01" [(ngModel)]="poForm.unit_cost" name="pocost" /></label>
+            <label style="grid-column:1 / -1;">Notes <input class="input" [(ngModel)]="poForm.notes" name="ponotes" /></label>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="showPoModal.set(false)">Cancel</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">Create PO</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <!-- RECORD EXPENSE MODAL -->
+    @if (showExpenseModal()) {
+      <div class="modal-backdrop" (click)="showExpenseModal.set(false)">
+        <div class="modal-panel" (click)="$event.stopPropagation()">
+          <h3>Record Operating Expense</h3>
+          <form class="form-grid" (ngSubmit)="submitExpense()">
+            <label>Category
+              <select class="select" [(ngModel)]="expenseForm.category" name="ecat">
+                <option value="Supplies">Supplies</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Rent">Rent</option>
+                <option value="Payroll">Payroll</option>
+                <option value="Logistics">Logistics</option>
+              </select>
+            </label>
+            <label>Amount ($) <input class="input" type="number" step="0.01" [(ngModel)]="expenseForm.amount" name="eamt" required /></label>
+            <label style="grid-column:1 / -1;">Description * <input class="input" [(ngModel)]="expenseForm.title" name="etitle" required /></label>
+            <label>Payment Method
+              <select class="select" [(ngModel)]="expenseForm.payment_method" name="emeth">
+                <option value="cash">Cash</option>
+                <option value="card">Card</option>
+                <option value="bank">Bank Transfer</option>
+              </select>
+            </label>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="showExpenseModal.set(false)">Cancel</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saving()">Save Expense</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+    <zyra-receipt-modal [sale]="selectedReceipt()" (close)="selectedReceipt.set(null)"></zyra-receipt-modal>

@@ -1,0 +1,54 @@
+.adom-spinner-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 16px;
+
+  &.inline-mode {
+    display: inline-flex;
+    flex-direction: row;
+    padding: 0;
+    gap: 8px;
+  }
+}
+
+.adom-spin-logo {
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(13, 33, 55, 0.22));
+  animation: adomDropSpin 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.sz-sm {
+  width: 20px;
+  height: 20px;
+}
+
+.sz-md {
+  width: 38px;
+  height: 38px;
+}
+
+.sz-lg {
+  width: 58px;
+  height: 58px;
+}
+
+.adom-spin-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+@keyframes adomDropSpin {
+  0% {
+    transform: translateY(-2px) rotate(0deg) scale(0.96);
+  }
+  50% {
+    transform: translateY(3px) rotate(180deg) scale(1.05);
+  }
+  100% {
+    transform: translateY(-2px) rotate(360deg) scale(0.96);
+  }
+}

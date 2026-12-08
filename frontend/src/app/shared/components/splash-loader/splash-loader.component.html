@@ -4,20 +4,13 @@
       <div class="adom-orbit-stage">
         <span class="orbit-ring ring-gold adom-logo-spin"></span>
         <span class="orbit-ring ring-teal adom-logo-spin-reverse"></span>
-        <img src="/assets/adom-mark.png" alt="ADOM Logo" class="adom-mark-img adom-logo-pulse" />
+        <img src="/assets/adom-mark.png" alt="ADOM" class="adom-mark-img adom-page-spin" />
       </div>
-
-      <div class="text-center mt-5">
-        <div class="text-3xl font-black tracking-[0.18em] text-[#0D2137]">ADOM</div>
-        <div class="text-xs font-bold tracking-[0.22em] text-[#157A75] uppercase mt-1">
-          ERP &amp; POS Systems
+      @if (message) {
+        <div class="text-xs font-bold tracking-[0.18em] uppercase text-brand-600 mt-4">
+          {{ message }}
         </div>
-      </div>
-
-      <div class="progress-track mt-6">
-        <div class="progress-bar"></div>
-      </div>
-      <div class="text-xs text-slate-500 font-medium mt-3">{{ message }}</div>
+      }
     </div>
   </div>
 }

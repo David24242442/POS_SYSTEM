@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApprovalService, AuthService } from '../../core/services';
 import { ApprovalRequest, ApprovalSummary } from '../../core/models';
+import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
 
 @Component({
   selector: 'zyra-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdomSpinnerComponent],
   templateUrl: './approvals.component.html',
   styleUrl: './approvals.component.scss',
 })
@@ -19,6 +20,7 @@ export class ApprovalsComponent implements OnInit {
   readonly filterTabs: ReadonlyArray<'pending' | 'approved' | 'rejected' | 'all'> = ['pending', 'approved', 'rejected', 'all'];
   readonly filter = signal<'pending' | 'approved' | 'rejected' | 'all'>('pending');
   readonly items = signal<ApprovalRequest[]>([]);
+  readonly loading = signal<boolean>(false);
   readonly summary = signal<ApprovalSummary>({
     pending: 0,
     approved: 0,
@@ -44,9 +46,14 @@ export class ApprovalsComponent implements OnInit {
   }
 
   load(): void {
-    this.approvalService.getApprovals(this.filter()).subscribe((res) => {
-      this.items.set(res.approvals);
-      this.summary.set(res.summary);
+    this.loading.set(true);
+    this.approvalService.getApprovals(this.filter()).subscribe({
+      next: (res) => {
+        this.items.set(res.approvals);
+        this.summary.set(res.summary);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
     });
   }
 

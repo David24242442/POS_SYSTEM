@@ -1,100 +1,149 @@
 <adom-interactive-bg [intensity]="isAuthPage() ? 'auth' : 'subtle'"></adom-interactive-bg>
-<adom-splash-loader [visible]="showSplash()" [message]="bootSplash() ? 'Starting ADOM…' : auth.splashMessage()"></adom-splash-loader>
+<adom-splash-loader
+  [visible]="showSplash()"
+  [message]="bootSplash() ? 'ADOM' : (auth.splashLoading() ? auth.splashMessage() : '')"
+></adom-splash-loader>
 
 @if (isAuthPage()) {
   <router-outlet></router-outlet>
+} @else if (isErpHome()) {
+  <!-- Full-Screen ERP Home (No Sidebar — User Selects a Module to Enter) -->
+  <div class="erp-home-shell relative z-10 min-h-screen flex flex-col">
+    <header class="topbar">
+      <div class="topbar-left">
+        <a routerLink="/erp" class="flex items-center gap-2.5 no-underline">
+          <img src="/assets/adom-mark.png" alt="ADOM" class="w-9 h-9 object-contain" />
+          <div>
+            <div class="font-heading font-black text-base tracking-[0.14em] text-brand-600 leading-none">ADOM</div>
+            <div class="text-[10px] font-bold text-brand-500 uppercase tracking-widest mt-0.5">ERP &amp; POS Systems</div>
+          </div>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <span class="badge badge-brand">{{ auth.roleLabel() }}</span>
+        <span class="branch-tag">{{ auth.branch().code }} · {{ auth.branch().name }}</span>
+        <button
+          type="button"
+          (click)="signOut()"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-bold transition"
+        >
+          ⏻ Sign Out
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area flex-1">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
 } @else {
-  <div class="app-shell relative z-10">
-    <!-- ADOM ERP & POS Sidebar -->
-    <aside class="sidebar" [class.mobile-open]="mobileMenu()">
-      <a routerLink="/erp" class="brand-lockup group" style="text-decoration:none;color:inherit;">
-        <img src="/assets/adom-mark.png" alt="ADOM" class="w-10 h-10 object-contain transition-transform duration-500 group-hover:rotate-90" />
-        <div>
-          <div class="brand-name tracking-[0.12em]">ADOM</div>
-          <div class="brand-sub">ERP &amp; POS Systems</div>
-        </div>
-      </a>
+  <!-- Module-Scoped Workspace: Only Active Module's Tabs & Collapsible Sidebar -->
+  <div class="app-shell relative z-10" [class.sidebar-collapsed]="sidebarCollapsed()">
+    <aside class="sidebar" [class.mobile-open]="mobileMenu()" [class.collapsed]="sidebarCollapsed()">
+      <div class="sidebar-top-row">
+        <a routerLink="/erp" class="brand-lockup group" style="text-decoration:none;color:inherit;" [title]="'ADOM ERP Home'">
+          <img src="/assets/adom-mark.png" alt="ADOM" class="w-9 h-9 object-contain shrink-0 transition-transform duration-500 group-hover:rotate-90" />
+          @if (!sidebarCollapsed()) {
+            <div class="min-w-0">
+              <div class="brand-name tracking-[0.12em]">ADOM</div>
+              <div class="brand-sub truncate">{{ activeModule()?.title || 'Workspace' }}</div>
+            </div>
+          }
+        </a>
+
+        <button
+          type="button"
+          class="collapse-icon-btn"
+          (click)="toggleSidebarCollapse()"
+          [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        >
+          {{ sidebarCollapsed() ? '»' : '«' }}
+        </button>
+      </div>
 
       <nav class="nav-list">
-        <div class="nav-section">Workspace</div>
-        <a routerLink="/erp" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>❖</span> ERP Home</a>
-        <a routerLink="/approvals" routerLinkActive="active" (click)="mobileMenu.set(false)">
-          <span>✔</span> Approvals
-          @if (approvals.pendingCount() > 0) {
-            <span class="badge badge-warning" style="margin-left:auto;">{{ approvals.pendingCount() }}</span>
+        <a routerLink="/erp" class="back-erp-link" (click)="mobileMenu.set(false)" title="Back to ERP Modules">
+          <span>❖</span>
+          @if (!sidebarCollapsed()) {
+            <span>All Modules</span>
           }
         </a>
-        <a routerLink="/tills" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◷</span> Tills &amp; Closing</a>
-        <a routerLink="/dashboard" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◫</span> Overview</a>
-        <button class="nav-btn" (click)="commandOpen.set(true); mobileMenu.set(false)"><span>✦</span> Quick Assistant</button>
 
-        <div class="nav-section">Sales &amp; POS</div>
-        <a routerLink="/pos" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▣</span> ADOM POS</a>
-        <a routerLink="/invoices" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▤</span> Invoices</a>
-        <a routerLink="/floor" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⊞</span> {{ theme.verticalMeta().floorLabel }}</a>
-        <a routerLink="/online-store" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◈</span> Online Store</a>
-        <a routerLink="/delivery" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>➤</span> Delivery</a>
-
-        <div class="nav-section">Inventory</div>
-        <a routerLink="/inventory" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◧</span> Inventory</a>
-        <a routerLink="/purchases" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⬒</span> Purchases</a>
-
-        <div class="nav-section">People</div>
-        <a routerLink="/customers" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◎</span> Customers</a>
-        <a routerLink="/staff-hr" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◉</span> HR &amp; Users</a>
-
-        <div class="nav-section">Finance &amp; Office</div>
-        <a routerLink="/accounting" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◩</span> Finance</a>
-        <a routerLink="/reports" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▥</span> Reports</a>
-        <a routerLink="/sync" routerLinkActive="active" (click)="mobileMenu.set(false)">
-          <span>⇄</span> Head Office Sync
-          @if (sync.pendingOutboxCount() > 0) {
-            <span class="badge badge-warning" style="margin-left:auto;">{{ sync.pendingOutboxCount() }}</span>
+        @if (activeModule(); as mod) {
+          @if (!sidebarCollapsed()) {
+            <div class="nav-section">{{ mod.title }}</div>
           }
-        </a>
-        <a routerLink="/settings" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⚙</span> Settings</a>
+          @for (tab of mod.tabs; track tab.route) {
+            <a
+              [routerLink]="tab.route"
+              routerLinkActive="active"
+              (click)="mobileMenu.set(false)"
+              [title]="tab.label"
+            >
+              <span>{{ tab.icon }}</span>
+              @if (!sidebarCollapsed()) {
+                <span>{{ tab.label }}</span>
+                @if (tab.badgeType === 'approvals' && approvals.pendingCount() > 0) {
+                  <span class="badge badge-warning" style="margin-left:auto;">{{ approvals.pendingCount() }}</span>
+                }
+                @if (tab.badgeType === 'sync' && sync.pendingOutboxCount() > 0) {
+                  <span class="badge badge-warning" style="margin-left:auto;">{{ sync.pendingOutboxCount() }}</span>
+                }
+              }
+            </a>
+          }
+        }
       </nav>
 
       <div class="sidebar-footer">
-        <div class="db-pill">
+        <div class="db-pill" [title]="auth.branch().name">
           <span class="dot" [class.online]="api.apiOnline()"></span>
-          <div>
-            <strong>{{ auth.branch().name }}</strong>
-            <small>{{ api.apiOnline() ? 'Connected · Live' : 'Offline Mode' }}</small>
-          </div>
+          @if (!sidebarCollapsed()) {
+            <div class="min-w-0">
+              <strong>{{ auth.branch().name }}</strong>
+              <small>{{ api.apiOnline() ? 'Connected · Live' : 'Offline Mode' }}</small>
+            </div>
+          }
         </div>
       </div>
     </aside>
 
-    <!-- Main Column -->
+    <!-- Main Module Content Column -->
     <div class="main-col">
       <header class="topbar">
         <div class="topbar-left">
           <button class="btn btn-secondary btn-sm mobile-toggle" (click)="mobileMenu.set(!mobileMenu())">☰</button>
-          <span class="badge badge-brand">{{ auth.roleLabel() }}</span>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm desktop-collapse-btn"
+            (click)="toggleSidebarCollapse()"
+            [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+          >
+            {{ sidebarCollapsed() ? '☰' : '◧' }}
+          </button>
+          <a routerLink="/erp" class="btn btn-soft btn-sm" style="text-decoration:none;">← ERP</a>
+          <span class="badge badge-brand">{{ activeModule()?.title || auth.roleLabel() }}</span>
           <span class="branch-tag">{{ auth.branch().code }} · {{ auth.branch().name }}</span>
         </div>
 
-        <!-- Top Quick-Access Tab Strip -->
-        <div class="top-tabs">
-          <a routerLink="/erp" routerLinkActive="active">ERP Home</a>
-          <a routerLink="/pos" routerLinkActive="active">ADOM POS</a>
-          <a routerLink="/approvals" routerLinkActive="active">Approvals</a>
-          <a routerLink="/tills" routerLinkActive="active">Tills</a>
-          <a routerLink="/inventory" routerLinkActive="active">Inventory</a>
-          <a routerLink="/staff-hr" routerLinkActive="active">HR</a>
-          <a routerLink="/sync" routerLinkActive="active">Sync</a>
-        </div>
+        <!-- Module-Only Relative Tabs in Topbar -->
+        @if (activeModule(); as mod) {
+          @if (mod.tabs.length > 1) {
+            <div class="top-tabs">
+              @for (tab of mod.tabs; track tab.route) {
+                <a [routerLink]="tab.route" routerLinkActive="active">{{ tab.shortLabel }}</a>
+              }
+            </div>
+          }
+        }
 
-        <div class="topbar-right" style="display:flex;align-items:center;gap:8px;">
-          <button class="command-trigger" (click)="commandOpen.set(true)">
-            <span>✦ Assistant</span>
-            <kbd>Ctrl K</kbd>
-          </button>
+        <div class="topbar-right">
+          <span class="text-xs font-bold text-slate-600 hidden sm:inline">{{ auth.user()?.name }}</span>
           <button
             type="button"
             (click)="signOut()"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-[#0D2137] text-xs font-bold transition"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-bold transition"
             title="Sign Out"
           >
             ⏻ Sign Out
@@ -107,6 +156,20 @@
       </main>
     </div>
   </div>
+}
+
+<!-- Floating AI Assistant Button (Bottom-Right Corner across Entire App) -->
+@if (!isAuthPage()) {
+  <button
+    type="button"
+    class="floating-ai-fab"
+    (click)="commandOpen.set(true)"
+    title="ADOM AI Assistant (Ctrl+K)"
+    aria-label="Open ADOM AI Assistant"
+  >
+    <span class="fab-ping"></span>
+    <span class="fab-icon">✦</span>
+  </button>
 
   <zyra-command-drawer [open]="commandOpen()" (close)="commandOpen.set(false)"></zyra-command-drawer>
 }
