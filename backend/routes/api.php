@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function () {
 
         // Manager Approval Queue (gates ALL MySQL Client -> PostgreSQL Central syncs)
         Route::get('/approvals', [ApprovalController::class, 'index']);
+        Route::get('/approvals/{id}', [ApprovalController::class, 'show']);
         Route::post('/approvals/inventory/{productId}/submit', [ApprovalController::class, 'submitInventory']);
         Route::post('/approvals/{id}/approve', [ApprovalController::class, 'approve']);
         Route::post('/approvals/{id}/reject', [ApprovalController::class, 'reject']);

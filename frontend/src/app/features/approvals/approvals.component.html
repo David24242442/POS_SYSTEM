@@ -4,7 +4,7 @@
     <div>
       <h1 class="text-2xl font-extrabold text-[#0D2137]">Manager Approvals</h1>
       <p class="text-sm text-slate-500 mt-0.5">
-        Verify stock updates and period sales closings before syncing to Head Office.
+        Inspect full item details, submitter designation &amp; shift, and verify before syncing to Head Office.
       </p>
     </div>
 
@@ -18,10 +18,10 @@
           class="w-20 px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono font-bold text-[#0D2137]"
         />
       </div>
-      <a routerLink="/tills" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0D2137] text-xs font-bold">
+      <a routerLink="/tills" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0D2137] text-xs font-bold no-underline">
         ◷ Tills &amp; Closing
       </a>
-      <a routerLink="/inventory" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition">
+      <a routerLink="/inventory" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition no-underline">
         ◧ Inventory
       </a>
     </div>
@@ -88,9 +88,9 @@
   } @else {
     <div class="space-y-4">
       @for (item of items(); track item.id) {
-        <div class="bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm p-5 transition hover:border-[#157A75]/50">
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm p-5 transition hover:border-brand-500/60">
           <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-            <div class="space-y-2 flex-1">
+            <div class="space-y-2.5 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span
                   class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
@@ -122,13 +122,32 @@
                 }
               </div>
 
-              <h3 class="text-lg font-extrabold text-[#0D2137]">{{ item.title }}</h3>
-              <div class="text-xs text-slate-500">
-                Submitted by <strong class="text-slate-700">{{ item.submitted_by_name }}</strong>
-                · {{ item.created_at | date: 'medium' }}
+              <h3
+                class="text-lg font-extrabold text-[#0D2137] cursor-pointer hover:text-brand-600 transition"
+                (click)="openDetails(item)"
+              >
+                {{ item.title }}
+              </h3>
+
+              <!-- Submitter Identity: Name + Designation + Assigned Shift -->
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span>
+                  Submitted by <strong class="text-slate-900">{{ item.submitted_by_name }}</strong>
+                </span>
+                @if (item.submitted_by_designation) {
+                  <span class="px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 font-bold text-[11px]">
+                    {{ item.submitted_by_designation }}
+                  </span>
+                }
+                @if (item.submitted_by_shift) {
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px]">
+                    {{ formatShift(item.submitted_by_shift) }}
+                  </span>
+                }
+                <span class="text-slate-400">· {{ item.created_at | date: 'medium' }}</span>
               </div>
 
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-2">
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-1">
                 @for (entry of getSummaryEntries(item); track entry.label) {
                   <div class="bg-[#F5F7FB] rounded-xl px-3 py-2 border border-slate-200/60">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ entry.label }}</div>
@@ -139,17 +158,25 @@
 
               @if (item.review_notes) {
                 <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600 mt-2">
-                  <strong>Note ({{ item.reviewed_by_name }}):</strong> {{ item.review_notes }}
+                  <strong>Manager Note ({{ item.reviewed_by_name }}):</strong> {{ item.review_notes }}
                 </div>
               }
             </div>
 
-            @if (item.status === 'pending') {
-              <div class="flex flex-col gap-2 min-w-[220px]">
+            <div class="flex flex-col gap-2 min-w-[230px]">
+              <button
+                type="button"
+                (click)="openDetails(item)"
+                class="w-full py-2.5 px-4 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-extrabold transition"
+              >
+                🔍 Inspect Full Details
+              </button>
+
+              @if (item.status === 'pending') {
                 <input
                   type="text"
                   [(ngModel)]="reviewNotes"
-                  placeholder="Optional note..."
+                  placeholder="Optional manager note..."
                   class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50/50 focus:bg-white"
                 />
                 <button
@@ -158,7 +185,11 @@
                   (click)="approve(item)"
                   class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition disabled:opacity-50"
                 >
-                  {{ busyId() === item.id ? 'Approving…' : '✔ Approve & Sync' }}
+                  @if (busyId() === item.id) {
+                    <adom-spinner size="sm" [inline]="true" label="Approving…"></adom-spinner>
+                  } @else {
+                    ✔ Approve &amp; Sync
+                  }
                 </button>
                 <button
                   type="button"
@@ -168,8 +199,8 @@
                 >
                   ✕ Reject
                 </button>
-              </div>
-            }
+              }
+            </div>
           </div>
         </div>
       }
@@ -177,12 +208,337 @@
   }
 </div>
 
+<!-- FULL DETAIL MANAGER INSPECTION MODAL -->
+@if (inspectingItem(); as target) {
+  <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" (click)="closeDetails()">
+    <div
+      class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-slate-50/80">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase bg-brand-600 text-white">
+              {{ target.entity_type === 'sales_closing' ? 'Sales Closing · ' + (target.period_type || 'EOD').toUpperCase() : 'Inventory Submission' }}
+            </span>
+            <span class="font-mono text-xs font-bold text-slate-600">{{ target.reference_no }}</span>
+          </div>
+          <h3 class="text-lg font-extrabold text-[#0D2137]">{{ target.title }}</h3>
+        </div>
+        <button
+          type="button"
+          (click)="closeDetails()"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-600"
+        >
+          ✕ Close
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        @if (detailLoading()) {
+          <div class="py-10">
+            <adom-spinner size="md" label="Loading full submission details…"></adom-spinner>
+          </div>
+        } @else {
+          @if (detailData(); as d) {
+          <!-- Submitter Profile Card -->
+          <div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full bg-brand-600 text-[#E9AB2D] font-extrabold flex items-center justify-center text-base">
+                {{ (d.submitter.name || 'S').slice(0, 1).toUpperCase() }}
+              </div>
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Submitted By</div>
+                <div class="font-extrabold text-slate-900 text-sm">
+                  {{ d.submitter.name }}
+                  <span class="font-normal text-slate-500">
+                    @if (d.submitter.username) { (&#64;{{ d.submitter.username }}) }
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span class="px-2 py-0.5 rounded-full bg-white border border-brand-200 text-brand-700 text-[11px] font-bold">
+                    {{ d.submitter.designation }}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
+                    {{ formatShift(d.submitter.assigned_shift) }}
+                  </span>
+                  @if (d.submitter.role) {
+                    <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold uppercase">
+                      {{ d.submitter.role }}
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="text-right text-xs text-slate-500">
+              <div><strong>Submitted:</strong> {{ d.approval.created_at | date: 'medium' }}</div>
+              @if (d.approval.branch?.name) {
+                <div><strong>Branch:</strong> {{ d.approval.branch?.code }} · {{ d.approval.branch?.name }}</div>
+              }
+            </div>
+          </div>
+
+          <!-- INVENTORY FULL SPECIFICATION & STOCK MOVEMENTS -->
+          @if (d.product; as prod) {
+            <div class="space-y-4">
+              <div>
+                <h4 class="text-sm font-extrabold text-[#0D2137] mb-2.5">Product Specifications &amp; Valuation</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Product Name</div>
+                    <div class="text-sm font-extrabold text-slate-900 mt-0.5">{{ prod.name }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">SKU / Barcode</div>
+                    <div class="text-xs font-mono font-bold text-slate-800 mt-0.5">{{ prod.sku }}</div>
+                    @if (prod.barcode) {
+                      <div class="text-[11px] text-slate-500 font-mono">{{ prod.barcode }}</div>
+                    }
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Category / Unit</div>
+                    <div class="text-sm font-bold text-slate-800 mt-0.5">{{ prod.category || 'General' }} · {{ prod.unit || 'pcs' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Stock / Reorder</div>
+                    <div class="text-sm font-extrabold text-[#157A75] mt-0.5 tabular-nums">{{ prod.stock_qty }} in stock</div>
+                    <div class="text-[11px] text-slate-500">Reorder at {{ prod.reorder_level }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Cost Price</div>
+                    <div class="text-sm font-extrabold text-slate-900 mt-0.5 tabular-nums">${{ prod.cost_price | number:'1.2-2' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Selling Price</div>
+                    <div class="text-sm font-extrabold text-brand-600 mt-0.5 tabular-nums">${{ prod.selling_price | number:'1.2-2' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Profit Margin</div>
+                    <div class="text-sm font-extrabold text-[#157A75] mt-0.5 tabular-nums">{{ profitMargin(prod.cost_price, prod.selling_price) }}%</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Batch / Expiry</div>
+                    <div class="text-xs font-bold text-slate-800 mt-0.5">{{ prod.batch_number || '—' }}</div>
+                    @if (prod.expiry_date) {
+                      <div class="text-[11px] text-slate-500">Exp: {{ prod.expiry_date }}</div>
+                    }
+                  </div>
+                </div>
+              </div>
+
+              @if (prod.variants && prod.variants.length > 0) {
+                <div>
+                  <h4 class="text-sm font-extrabold text-[#0D2137] mb-2">Variants ({{ prod.variants.length }})</h4>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="data-table">
+                      <thead>
+                        <tr><th>SKU</th><th>Variant</th><th>Cost</th><th>Price</th><th>Stock</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (v of prod.variants; track v.id) {
+                          <tr>
+                            <td class="font-mono text-xs">{{ v.sku }}</td>
+                            <td><strong>{{ v.label }}</strong></td>
+                            <td class="tabular">${{ v.cost_price | number:'1.2-2' }}</td>
+                            <td class="tabular">${{ v.selling_price | number:'1.2-2' }}</td>
+                            <td class="tabular font-bold">{{ v.stock_qty }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+
+              @if (d.stock_movements && d.stock_movements.length > 0) {
+                <div>
+                  <h4 class="text-sm font-extrabold text-[#0D2137] mb-2">Stock Movement History</h4>
+                  <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="data-table">
+                      <thead>
+                        <tr><th>Type</th><th>Before</th><th>Change</th><th>After</th><th>Notes</th><th>Date</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (m of d.stock_movements; track m.id) {
+                          <tr>
+                            <td><span class="badge badge-neutral">{{ m.type | uppercase }}</span></td>
+                            <td class="tabular">{{ m.stock_before }}</td>
+                            <td class="tabular font-bold" [class.text-emerald-700]="m.quantity_delta >= 0" [class.text-rose-700]="m.quantity_delta < 0">
+                              {{ m.quantity_delta >= 0 ? '+' : '' }}{{ m.quantity_delta }}
+                            </td>
+                            <td class="tabular font-bold">{{ m.stock_after }}</td>
+                            <td class="text-xs text-slate-600">{{ m.notes || '—' }}</td>
+                            <td class="text-xs text-slate-500">{{ m.created_at | date: 'short' }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <!-- SALES CLOSING FULL RECONCILIATION & EVERY ITEMIZED INVOICE -->
+          @if (d.closing; as cls) {
+            <div class="space-y-4">
+              <div>
+                <h4 class="text-sm font-extrabold text-[#0D2137] mb-2.5">Tender &amp; Drawer Reconciliation</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Period Range</div>
+                    <div class="text-xs font-extrabold text-slate-900 mt-0.5">{{ cls.period_start }} → {{ cls.period_end }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Total Invoices</div>
+                    <div class="text-lg font-extrabold text-slate-900 tabular-nums">{{ cls.invoice_count }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-brand-50 border border-brand-200">
+                    <div class="text-[10px] font-bold uppercase text-brand-700">Gross Sales</div>
+                    <div class="text-lg font-extrabold text-brand-700 tabular-nums">${{ cls.gross_sales | number:'1.2-2' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl border" [class]="cls.cash_variance === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'">
+                    <div class="text-[10px] font-bold uppercase text-slate-500">Cash Variance</div>
+                    <div class="text-lg font-extrabold tabular-nums" [class]="cls.cash_variance === 0 ? 'text-emerald-700' : 'text-rose-700'">
+                      ${{ cls.cash_variance | number:'1.2-2' }}
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Expected Cash</div>
+                    <div class="text-sm font-extrabold text-slate-800 tabular-nums">${{ cls.cash_total | number:'1.2-2' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Counted Cash</div>
+                    <div class="text-sm font-extrabold text-slate-800 tabular-nums">${{ cls.counted_cash | number:'1.2-2' }}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Card / Mobile</div>
+                    <div class="text-xs font-extrabold text-slate-800 tabular-nums">
+                      Card ${{ cls.card_total | number:'1.2-2' }} · Mobile ${{ cls.mobile_total | number:'1.2-2' }}
+                    </div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Credit / Khata</div>
+                    <div class="text-sm font-extrabold text-slate-800 tabular-nums">${{ cls.khata_total | number:'1.2-2' }}</div>
+                  </div>
+                </div>
+                @if (cls.notes) {
+                  <div class="mt-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                    <strong>Cashier Notes:</strong> {{ cls.notes }}
+                  </div>
+                }
+              </div>
+
+              <!-- Every Included Invoice & Sold Item -->
+              <div>
+                <h4 class="text-sm font-extrabold text-[#0D2137] mb-2">
+                  Included Invoices &amp; Sold Items ({{ d.invoices?.length || 0 }})
+                </h4>
+                @if (!d.invoices || d.invoices.length === 0) {
+                  <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                    No itemized invoice rows attached to this historical summary.
+                  </div>
+                } @else {
+                  <div class="space-y-3">
+                    @for (inv of d.invoices; track inv.id) {
+                      <div class="rounded-xl border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div class="flex items-center gap-2">
+                            <strong class="font-mono text-[#0D2137]">{{ inv.invoice_no }}</strong>
+                            <span class="text-slate-500">· {{ inv.customer_name }}</span>
+                            <span class="badge badge-neutral">{{ inv.primary_payment_method | uppercase }}</span>
+                          </div>
+                          <div class="flex items-center gap-3">
+                            <span class="text-slate-500">{{ inv.created_at | date: 'short' }}</span>
+                            <strong class="text-brand-700 tabular-nums text-sm">${{ inv.total_amount | number:'1.2-2' }}</strong>
+                          </div>
+                        </div>
+                        @if (inv.items && inv.items.length > 0) {
+                          <div class="overflow-x-auto">
+                            <table class="data-table">
+                              <thead>
+                                <tr><th>Item</th><th>SKU</th><th>Qty</th><th>Unit Price</th><th>Discount</th><th>Line Total</th></tr>
+                              </thead>
+                              <tbody>
+                                @for (line of inv.items; track line.sku + line.product_name) {
+                                  <tr>
+                                    <td><strong>{{ line.product_name }}</strong></td>
+                                    <td class="font-mono text-xs text-slate-500">{{ line.sku }}</td>
+                                    <td class="tabular">{{ line.quantity }}</td>
+                                    <td class="tabular">${{ line.unit_price | number:'1.2-2' }}</td>
+                                    <td class="tabular">${{ line.discount_amount | number:'1.2-2' }}</td>
+                                    <td class="tabular font-bold">${{ line.line_total | number:'1.2-2' }}</td>
+                                  </tr>
+                                }
+                              </tbody>
+                            </table>
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          }
+        }
+      </div>
+
+      <!-- Manager Action Footer inside Inspection Modal -->
+      @if (target.status === 'pending') {
+        <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2 flex-1">
+            <input
+              type="password"
+              [(ngModel)]="managerPin"
+              placeholder="PIN"
+              class="w-24 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-mono font-bold"
+            />
+            <input
+              type="text"
+              [(ngModel)]="reviewNotes"
+              placeholder="Manager verification notes..."
+              class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              [disabled]="busyId() === target.id"
+              (click)="openReject(target)"
+              class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold"
+            >
+              ✕ Reject
+            </button>
+            <button
+              type="button"
+              [disabled]="busyId() === target.id"
+              (click)="approve(target)"
+              class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm"
+            >
+              @if (busyId() === target.id) {
+                <adom-spinner size="sm" [inline]="true" label="Approving…"></adom-spinner>
+              } @else {
+                ✔ Approve &amp; Sync Now
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- REJECT MODAL -->
 @if (rejectingItem(); as target) {
   <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4" (click)="rejectingItem.set(null)">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6" (click)="$event.stopPropagation()">
       <h3 class="text-lg font-extrabold text-[#0D2137]">Reject Request</h3>
       <p class="text-xs text-slate-500 mt-1 mb-4">
-        Provide a reason for returning <strong>{{ target.reference_no }}</strong>.
+        Provide a reason for returning <strong>{{ target.reference_no }}</strong> to {{ target.submitted_by_name }}.
       </p>
       <textarea
         rows="3"

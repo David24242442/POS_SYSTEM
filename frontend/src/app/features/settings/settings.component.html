@@ -1,7 +1,53 @@
     <div class="page-header">
       <div>
-        <h1>Settings</h1>
-        <p>Customize store details, receipts, printers, and appearance.</p>
+        <h1>Settings &amp; Account</h1>
+        <p>Manage your user account, security, store theme, receipts, and printers.</p>
+      </div>
+    </div>
+
+    <!-- USER ACCOUNT, PASSWORD, SWITCH USER & SIGN OUT -->
+    <div class="card" style="margin-bottom:18px;">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-brand-600 text-[#E9AB2D] font-extrabold flex items-center justify-center text-xl shadow-sm shrink-0">
+            {{ (auth.user()?.name || 'A').slice(0, 1).toUpperCase() }}
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 style="margin:0;">{{ auth.user()?.name || 'User' }}</h3>
+              <span class="badge badge-brand">{{ auth.user()?.designation || auth.roleLabel() }}</span>
+              <span class="badge badge-warning">{{ auth.shiftLabel() }}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1">
+              @if (auth.user()?.username) { &#64;{{ auth.user()?.username }} · }{{ auth.user()?.email }} · {{ auth.branch().code }} ({{ auth.branch().name }})
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            (click)="openPasswordModal()"
+            class="px-4 py-2.5 rounded-xl border border-brand-200 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold uppercase tracking-wider transition"
+          >
+            🔑 Change Password
+          </button>
+
+          <a
+            routerLink="/login"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold uppercase tracking-wider transition no-underline"
+          >
+            ⇄ Switch User
+          </a>
+
+          <button
+            type="button"
+            (click)="signOut()"
+            class="px-4 py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider transition"
+          >
+            ⏻ Sign Out
+          </button>
+        </div>
       </div>
     </div>
 
@@ -68,3 +114,50 @@
         <label style="grid-column:1 / -1;">Receipt Footer <input class="input" [(ngModel)]="storeSettings['receipt_footer']" /></label>
       </div>
     </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    @if (showPasswordModal()) {
+      <div class="modal-backdrop" (click)="showPasswordModal.set(false)">
+        <div class="modal-panel" style="max-width:440px;" (click)="$event.stopPropagation()">
+          <h3 style="margin-bottom:4px;">Change Password</h3>
+          <p class="text-xs text-slate-500 mb-4">Update the password for {{ auth.user()?.name }}.</p>
+
+          @if (passwordError()) {
+            <div class="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+              ⚠ {{ passwordError() }}
+            </div>
+          }
+          @if (passwordFeedback()) {
+            <div class="mb-3 p-3 rounded-xl bg-[#157A75]/10 border border-[#157A75]/35 text-[#0D2137] text-xs font-bold">
+              ✓ {{ passwordFeedback() }}
+            </div>
+          }
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Current Password</label>
+              <input type="password" [(ngModel)]="currentPassword" class="input" placeholder="Enter current password" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">New Password</label>
+              <input type="password" [(ngModel)]="newPassword" class="input" placeholder="Min. 6 characters" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Confirm New Password</label>
+              <input type="password" [(ngModel)]="confirmPassword" class="input" placeholder="Re-enter new password" />
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" [disabled]="savingPassword()" (click)="showPasswordModal.set(false)">Cancel</button>
+            <button type="button" class="btn btn-primary" [disabled]="savingPassword()" (click)="submitChangePassword()">
+              @if (savingPassword()) {
+                <adom-spinner size="sm" [inline]="true" label="Updating…"></adom-spinner>
+              } @else {
+                Update Password
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }

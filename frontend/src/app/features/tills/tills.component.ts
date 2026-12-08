@@ -2,7 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ApprovalService, SyncService } from '../../core/services';
+import { ApprovalService, AuthService, SyncService } from '../../core/services';
 import { ClosingPeriod, ClosingPreview, SalesClosing } from '../../core/models';
 import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
 
@@ -16,6 +16,7 @@ import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-
 export class TillsComponent implements OnInit {
   private readonly approvalService = inject(ApprovalService);
   private readonly sync = inject(SyncService);
+  readonly auth = inject(AuthService);
 
   readonly periods: Array<{ key: ClosingPeriod; title: string; badge: string; desc: string }> = [
     { key: 'eod', title: 'End of Day', badge: 'EOD', desc: 'Daily till reconciliation & cash count' },

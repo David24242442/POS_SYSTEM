@@ -90,7 +90,14 @@ class ProductController extends Controller
         unset($validated['submit_for_approval']);
 
         $branch = Branch::firstOrFail();
-        $user = $request->user();
+        $user = $request->user()
+            ?? ($request->header('X-Adom-User-Id') ? \App\Models\User::find((int) $request->header('X-Adom-User-Id')) : null)
+            ?? ($request->header('X-Adom-User-Email') ? \App\Models\User::where('email', $request->header('X-Adom-User-Email'))->first() : null)
+            ?? \App\Models\User::first();
+
+        $submitterName = $user?->name ?? 'Branch Staff';
+        $submitterDesignation = $user?->designation ?: ucfirst($user?->role ?? 'Staff');
+        $submitterShift = $user?->assigned_shift ?: 'morning';
 
         $product = Product::create([
             ...$validated,
@@ -112,6 +119,7 @@ class ProductController extends Controller
                 'title' => "Inventory Approval: {$product->name} ({$product->sku})",
                 'summary_json' => [
                     'sku' => $product->sku,
+                    'barcode' => $product->barcode,
                     'name' => $product->name,
                     'stock_qty' => (int) $product->stock_qty,
                     'cost_price' => (float) $product->cost_price,
@@ -119,7 +127,9 @@ class ProductController extends Controller
                 ],
                 'status' => 'pending',
                 'submitted_by' => $user?->id,
-                'submitted_by_name' => $user?->name ?? 'Terminal User',
+                'submitted_by_name' => $submitterName,
+                'submitted_by_designation' => $submitterDesignation,
+                'submitted_by_shift' => $submitterShift,
             ]);
             $approvalRequestId = $approval->id;
         }
@@ -135,7 +145,9 @@ class ProductController extends Controller
             'name' => $product->name,
             'price' => (float) $product->selling_price,
             'approval_status' => $product->approval_status,
-        ], $user?->id, $user?->name ?? 'Terminal User');
+            'designation' => $submitterDesignation,
+            'shift' => $submitterShift,
+        ], $user?->id, $submitterName);
 
         return response()->json(['product' => $product->load(['category', 'variants'])], 201);
     }

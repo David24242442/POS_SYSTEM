@@ -92,7 +92,15 @@ class ClosingController extends Controller
         ]);
 
         $branch = Branch::firstOrFail();
-        $user = $request->user();
+        $user = $request->user()
+            ?? ($request->header('X-Adom-User-Id') ? \App\Models\User::find((int) $request->header('X-Adom-User-Id')) : null)
+            ?? ($request->header('X-Adom-User-Email') ? \App\Models\User::where('email', $request->header('X-Adom-User-Email'))->first() : null)
+            ?? \App\Models\User::first();
+
+        $submitterName = $user?->name ?? 'Branch Staff';
+        $submitterDesignation = $user?->designation ?: ucfirst($user?->role ?? 'Staff');
+        $submitterShift = $user?->assigned_shift ?: 'morning';
+
         $period = $validated['period_type'];
         [$start, $end] = $this->resolvePeriodRange($period);
 
@@ -114,7 +122,8 @@ class ClosingController extends Controller
         $closingNo = sprintf('CLS-%s-%s-%s', strtoupper($period), now()->format('Ymd'), Str::upper(Str::random(4)));
 
         $result = DB::connection('mysql_client')->transaction(function () use (
-            $branch, $user, $period, $start, $end, $sales, $totals, $countedCash, $variance, $closingNo, $validated
+            $branch, $user, $period, $start, $end, $sales, $totals, $countedCash, $variance, $closingNo, $validated,
+            $submitterName, $submitterDesignation, $submitterShift
         ) {
             $closing = SalesClosing::create([
                 'closing_no' => $closingNo,
@@ -160,10 +169,11 @@ class ClosingController extends Controller
                 ],
                 'status' => 'pending',
                 'submitted_by' => $user?->id,
-                'submitted_by_name' => $user?->name ?? 'Cashier',
+                'submitted_by_name' => $submitterName,
+                'submitted_by_designation' => $submitterDesignation,
+                'submitted_by_shift' => $submitterShift,
             ]);
 
-            // Attach sales to this closing & link their pending MySQL outbox events to this ApprovalRequest
             Sale::whereIn('id', $sales->pluck('id'))->update([
                 'sales_closing_id' => $closing->id,
                 'approval_status' => 'pending_approval',
@@ -182,7 +192,9 @@ class ClosingController extends Controller
                 'invoice_count' => $totals['invoice_count'],
                 'gross_sales' => $totals['gross_sales'],
                 'cash_variance' => $variance,
-            ], $user?->id, $user?->name ?? 'Cashier');
+                'designation' => $submitterDesignation,
+                'shift' => $submitterShift,
+            ], $user?->id, $submitterName);
 
             return ['closing' => $closing, 'approval' => $approval];
         });

@@ -49,39 +49,62 @@ class StaffController extends Controller
     public function index(): JsonResponse
     {
         return response()->json([
-            'staff' => User::with('branch:id,code,name')->orderBy('name')->get(),
+            'staff' => User::with('branch:id,code,name')->orderByDesc('id')->get(),
             'role_presets' => self::ROLE_PRESETS,
             'modules' => self::MODULE_CATALOG,
+            'shifts' => [
+                ['key' => 'morning', 'label' => 'Morning Shift (07:00 – 15:00)'],
+                ['key' => 'afternoon', 'label' => 'Afternoon Shift (15:00 – 23:00)'],
+                ['key' => 'full_day', 'label' => 'Full Day / Rotating'],
+            ],
         ]);
     }
 
     public function store(Request $request): JsonResponse
     {
         $hasUsername = Schema::connection('mysql_client')->hasColumn('users', 'username');
+        $hasDesignation = Schema::connection('mysql_client')->hasColumn('users', 'designation');
+        $hasShift = Schema::connection('mysql_client')->hasColumn('users', 'assigned_shift');
 
-        $rules = [
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'max:80'],
-            'email' => ['required', 'email', 'unique:mysql_client.users,email'],
+            'email' => ['nullable', 'email', 'max:255'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:owner,manager,cashier,inventory,pharmacist,accountant'],
+            'designation' => ['required', 'string', 'max:120'],
+            'assigned_shift' => ['required', 'in:morning,afternoon,full_day'],
             'branch_id' => ['nullable', 'integer', 'exists:mysql_client.branches,id'],
             'permissions' => ['nullable', 'array'],
             'manager_pin' => ['nullable', 'string', 'min:4', 'max:8'],
             'commission_rate' => ['nullable', 'numeric', 'min:0', 'max:50'],
-        ];
-
-        $validated = $request->validate($rules);
+        ]);
 
         $branchId = $validated['branch_id'] ?? Branch::firstOrFail()->id;
         $perms = ! empty($validated['permissions'])
             ? array_values(array_unique($validated['permissions']))
             : (self::ROLE_PRESETS[$validated['role']] ?? ['module.pos']);
 
+        $slug = Str::slug($validated['username'] ?: $validated['name'], '');
+        if ($slug === '') {
+            $slug = 'user'.random_int(100, 999);
+        }
+
+        // Auto-generate a unique email if admin left email blank
+        $email = trim((string) ($validated['email'] ?? ''));
+        if ($email === '') {
+            $email = strtolower($slug).'@adomerp.local';
+            while (User::where('email', $email)->exists()) {
+                $email = strtolower($slug).random_int(10, 999).'@adomerp.local';
+            }
+        } elseif (User::where('email', $email)->exists()) {
+            return response()->json(['message' => 'A user with this email already exists.'], 422);
+        }
+
         $data = [
             'branch_id' => $branchId,
             'name' => $validated['name'],
-            'email' => $validated['email'],
+            'email' => $email,
             'password' => Hash::make($validated['password']),
             'role' => $validated['role'],
             'permissions' => $perms,
@@ -91,13 +114,17 @@ class StaffController extends Controller
         ];
 
         if ($hasUsername) {
-            $candidate = trim((string) ($validated['username'] ?? Str::slug($validated['name'], '')));
-            if ($candidate !== '') {
-                if (User::where('username', $candidate)->exists()) {
-                    $candidate .= random_int(10, 99);
-                }
-                $data['username'] = $candidate;
+            $candidate = trim((string) ($validated['username'] ?: $slug));
+            while (User::where('username', $candidate)->exists()) {
+                $candidate .= random_int(10, 99);
             }
+            $data['username'] = $candidate;
+        }
+        if ($hasDesignation) {
+            $data['designation'] = trim($validated['designation']);
+        }
+        if ($hasShift) {
+            $data['assigned_shift'] = $validated['assigned_shift'];
         }
 
         $staff = User::create($data);
@@ -105,10 +132,15 @@ class StaffController extends Controller
         $this->audit->log($branchId, 'staff.create', 'user', (string) $staff->id, [
             'name' => $staff->name,
             'role' => $staff->role,
+            'designation' => $validated['designation'],
+            'shift' => $validated['assigned_shift'],
             'modules' => $perms,
         ], $request->user()?->id, $request->user()?->name ?? 'Administrator');
 
-        return response()->json(['staff' => $staff->load('branch:id,code,name')], 201);
+        return response()->json([
+            'message' => "User \"{$staff->name}\" ({$validated['designation']}) created successfully.",
+            'staff' => $staff->load('branch:id,code,name'),
+        ], 201);
     }
 
     public function updatePermissions(Request $request, int $id): JsonResponse
@@ -116,6 +148,8 @@ class StaffController extends Controller
         $staff = User::findOrFail($id);
         $validated = $request->validate([
             'role' => ['sometimes', 'in:owner,manager,cashier,inventory,pharmacist,accountant'],
+            'designation' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'assigned_shift' => ['sometimes', 'in:morning,afternoon,full_day'],
             'permissions' => ['required', 'array'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -124,9 +158,14 @@ class StaffController extends Controller
 
         $this->audit->log($staff->branch_id, 'staff.update_permissions', 'user', (string) $staff->id, [
             'role' => $staff->role,
+            'designation' => $staff->designation,
+            'shift' => $staff->assigned_shift,
             'permissions_count' => count($validated['permissions']),
         ], $request->user()?->id, $request->user()?->name ?? 'Administrator');
 
-        return response()->json(['staff' => $staff->fresh('branch:id,code,name')]);
+        return response()->json([
+            'message' => "Updated access and shift for {$staff->name}.",
+            'staff' => $staff->fresh('branch:id,code,name'),
+        ]);
     }
 }

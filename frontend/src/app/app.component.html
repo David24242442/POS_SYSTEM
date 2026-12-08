@@ -21,15 +21,15 @@
       </div>
 
       <div class="topbar-right">
-        <span class="badge badge-brand">{{ auth.roleLabel() }}</span>
+        <span class="badge badge-brand">{{ auth.user()?.designation || auth.roleLabel() }}</span>
         <span class="branch-tag">{{ auth.branch().code }} · {{ auth.branch().name }}</span>
-        <button
-          type="button"
-          (click)="signOut()"
-          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-bold transition"
+        <a
+          routerLink="/settings"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-700 text-xs font-bold transition no-underline"
+          title="Account, Change Password, Switch User &amp; Sign Out"
         >
-          ⏻ Sign Out
-        </button>
+          ⚙ {{ auth.user()?.name || 'Account' }}
+        </a>
       </div>
     </header>
 
@@ -139,15 +139,13 @@
         }
 
         <div class="topbar-right">
-          <span class="text-xs font-bold text-slate-600 hidden sm:inline">{{ auth.user()?.name }}</span>
-          <button
-            type="button"
-            (click)="signOut()"
-            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-700 text-xs font-bold transition"
-            title="Sign Out"
+          <a
+            routerLink="/settings"
+            class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 text-slate-700 text-xs font-bold transition no-underline"
+            title="Open Settings (Change Password, Switch User &amp; Sign Out)"
           >
-            ⏻ Sign Out
-          </button>
+            ⚙ {{ auth.user()?.name || 'Settings' }}
+          </a>
         </div>
       </header>
 

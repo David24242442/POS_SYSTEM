@@ -2,8 +2,10 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, catchError, of, tap } from 'rxjs';
 import { ApiHttpService } from './api-http.service';
 import {
+  ApprovalDetailResponse,
   ApprovalRequest,
   ApprovalSummary,
+  AuthUser,
   ClosingPeriod,
   ClosingPreview,
   SalesClosing,
@@ -14,6 +16,23 @@ export class ApprovalService {
   private readonly api = inject(ApiHttpService);
 
   readonly pendingCount = signal<number>(2);
+
+  private readActiveUser(): { name: string; designation: string; shift: string } {
+    try {
+      const raw = localStorage.getItem('zyra_user');
+      if (raw) {
+        const u = JSON.parse(raw) as AuthUser;
+        return {
+          name: u.name || 'Staff Member',
+          designation: u.designation || (u.role ? u.role.charAt(0).toUpperCase() + u.role.slice(1) : 'Staff'),
+          shift: u.assigned_shift || 'morning',
+        };
+      }
+    } catch {
+      // ignore
+    }
+    return { name: 'David Adom', designation: 'Managing Director', shift: 'full_day' };
+  }
 
   private demoApprovals: ApprovalRequest[] = [
     {
@@ -31,10 +50,12 @@ export class ApprovalService {
         stock_qty: 19,
         cost_price: 14.0,
         selling_price: 39.0,
-        notes: 'Stock verified at terminal — awaiting Manager approval before PostgreSQL Central sync.',
+        notes: 'Stock verified at counter — awaiting Manager approval before Head Office sync.',
       },
       status: 'pending',
       submitted_by_name: 'Amina Yusuf',
+      submitted_by_designation: 'Senior Cashier',
+      submitted_by_shift: 'morning',
       synced_to_central: false,
       created_at: new Date().toISOString(),
     },
@@ -61,6 +82,8 @@ export class ApprovalService {
       },
       status: 'pending',
       submitted_by_name: 'Amina Yusuf',
+      submitted_by_designation: 'Senior Cashier',
+      submitted_by_shift: 'morning',
       synced_to_central: false,
       created_at: new Date().toISOString(),
     },
@@ -84,7 +107,7 @@ export class ApprovalService {
       counted_cash: 285.0,
       cash_variance: 0.0,
       status: 'pending_approval',
-      notes: 'Balanced drawer submitted to Manager for Central PostgreSQL sync.',
+      notes: 'Balanced drawer submitted to Manager for verification.',
       synced_to_central: false,
       created_at: new Date().toISOString(),
     },
@@ -117,12 +140,100 @@ export class ApprovalService {
       );
   }
 
+  getApprovalDetails(id: number): Observable<ApprovalDetailResponse> {
+    return this.api.get<ApprovalDetailResponse>(`/approvals/${id}`).pipe(
+      catchError(() => {
+        const found = this.demoApprovals.find((a) => a.id === id) ?? this.demoApprovals[0];
+        const s = (found.summary_json || {}) as Record<string, any>;
+        const base: ApprovalDetailResponse = {
+          approval: found,
+          submitter: {
+            id: found.submitted_by ?? 3,
+            name: found.submitted_by_name,
+            designation: found.submitted_by_designation || 'Senior Cashier',
+            assigned_shift: found.submitted_by_shift || 'morning',
+          },
+        };
+
+        if (found.entity_type === 'inventory') {
+          base.product = {
+            id: found.entity_id,
+            sku: String(s['sku'] || found.reference_no),
+            barcode: '8901004000029',
+            name: String(s['name'] || found.title),
+            category: String(s['category'] || 'General'),
+            unit: 'pcs',
+            cost_price: Number(s['cost_price'] || 14),
+            selling_price: Number(s['selling_price'] || 39),
+            stock_qty: Number(s['stock_qty'] || 19),
+            reorder_level: 6,
+            approval_status: found.status === 'approved' ? 'approved' : 'pending_approval',
+            variants: [],
+          };
+          base.stock_movements = [
+            {
+              id: 1,
+              type: 'stock_in',
+              quantity_delta: Number(s['stock_qty'] || 19),
+              stock_before: 0,
+              stock_after: Number(s['stock_qty'] || 19),
+              notes: String(s['notes'] || 'Submitted for manager verification.'),
+              created_at: found.created_at,
+            },
+          ];
+        } else if (found.entity_type === 'sales_closing') {
+          base.closing = {
+            id: found.entity_id,
+            closing_no: String(s['closing_no'] || found.reference_no),
+            period_type: (found.period_type || 'eod') as ClosingPeriod,
+            period_start: String(s['period_start'] || new Date().toISOString().slice(0, 10)),
+            period_end: String(s['period_end'] || new Date().toISOString().slice(0, 10)),
+            invoice_count: Number(s['invoice_count'] || 5),
+            gross_sales: Number(s['gross_sales'] || 318.4),
+            cash_total: Number(s['cash_total'] || 145),
+            card_total: Number(s['card_total'] || 128.4),
+            mobile_total: Number(s['mobile_total'] || 25),
+            khata_total: Number(s['khata_total'] || 20),
+            counted_cash: Number(s['counted_cash'] || 145),
+            cash_variance: Number(s['cash_variance'] || 0),
+            status: found.status === 'approved' ? 'approved' : 'pending_approval',
+            notes: 'End-of-period drawer count verified by cashier.',
+            created_at: found.created_at,
+          };
+          base.invoices = [
+            {
+              id: 101,
+              invoice_no: 'ADOM-TODAY-00101',
+              customer_name: 'Zainab Tariq',
+              subtotal: 76.9,
+              discount_amount: 5.0,
+              tax_amount: 6.11,
+              total_amount: 78.01,
+              paid_amount: 80.0,
+              primary_payment_method: 'card',
+              status: 'completed',
+              created_at: found.created_at,
+              items: [
+                { product_name: 'MagSafe Desk Stand Aluminum', sku: 'TEC-MAG-02', quantity: 1, unit_price: 39.0, discount_amount: 0, line_total: 39.0 },
+                { product_name: 'Vitamin D3 + K2 Complex (60ct)', sku: 'PHR-VIT-01', quantity: 2, unit_price: 18.95, discount_amount: 0, line_total: 37.9 },
+              ],
+              payments: [{ method: 'card', amount: 80.0, reference: 'VISA-4242' }],
+            },
+          ];
+        }
+
+        return of(base);
+      })
+    );
+  }
+
   submitInventory(productId: number, notes?: string): Observable<{ message: string; approval: ApprovalRequest }> {
     return this.api
       .post<{ message: string; approval: ApprovalRequest }>(`/approvals/inventory/${productId}/submit`, { notes })
       .pipe(
         tap(() => this.pendingCount.update((c) => c + 1)),
         catchError(() => {
+          const actor = this.readActiveUser();
           const created: ApprovalRequest = {
             id: Date.now(),
             sync_uuid: `apr-inv-${Date.now()}`,
@@ -131,16 +242,18 @@ export class ApprovalService {
             entity_id: productId,
             reference_no: `SKU-${productId}`,
             title: `Inventory Approval Request (#${productId})`,
-            summary_json: { notes: notes || 'Submitted from terminal.' },
+            summary_json: { notes: notes || 'Submitted for manager review.' },
             status: 'pending' as const,
-            submitted_by_name: 'Terminal User',
+            submitted_by_name: actor.name,
+            submitted_by_designation: actor.designation,
+            submitted_by_shift: actor.shift,
             synced_to_central: false,
             created_at: new Date().toISOString(),
           };
           this.demoApprovals = [created, ...this.demoApprovals];
           this.pendingCount.update((c) => c + 1);
           return of({
-            message: 'Inventory sent to Manager Approval Queue (offline terminal mode).',
+            message: 'Inventory sent to Manager Approval Queue.',
             approval: created,
           });
         })
@@ -160,12 +273,13 @@ export class ApprovalService {
       .pipe(
         tap(() => this.pendingCount.update((c) => Math.max(0, c - 1))),
         catchError(() => {
+          const actor = this.readActiveUser();
           this.demoApprovals = this.demoApprovals.map((a) =>
             a.id === id
               ? {
                   ...a,
                   status: 'approved' as const,
-                  reviewed_by_name: 'Sarah Al-Mansoor (Manager)',
+                  reviewed_by_name: `${actor.name} (${actor.designation})`,
                   review_notes: reviewNotes || 'Verified & approved.',
                   reviewed_at: new Date().toISOString(),
                   synced_to_central: true,
@@ -175,7 +289,7 @@ export class ApprovalService {
           const updated = this.demoApprovals.find((a) => a.id === id) ?? this.demoApprovals[0];
           this.pendingCount.set(this.demoApprovals.filter((a) => a.status === 'pending').length);
           return of({
-            message: 'Approved and synced immediately to PostgreSQL Central.',
+            message: 'Approved and synced immediately to Head Office.',
             approval: updated,
           });
         })
@@ -195,12 +309,13 @@ export class ApprovalService {
       .pipe(
         tap(() => this.pendingCount.update((c) => Math.max(0, c - 1))),
         catchError(() => {
+          const actor = this.readActiveUser();
           this.demoApprovals = this.demoApprovals.map((a) =>
             a.id === id
               ? {
                   ...a,
                   status: 'rejected' as const,
-                  reviewed_by_name: 'Sarah Al-Mansoor (Manager)',
+                  reviewed_by_name: `${actor.name} (${actor.designation})`,
                   review_notes: reviewNotes,
                   reviewed_at: new Date().toISOString(),
                   synced_to_central: false,
@@ -210,7 +325,7 @@ export class ApprovalService {
           const updated = this.demoApprovals.find((a) => a.id === id) ?? this.demoApprovals[0];
           this.pendingCount.set(this.demoApprovals.filter((a) => a.status === 'pending').length);
           return of({
-            message: 'Submission rejected and blocked from PostgreSQL Central sync.',
+            message: 'Submission rejected and returned for correction.',
             approval: updated,
           });
         })
@@ -281,11 +396,11 @@ export class ApprovalService {
             khata_total: 20.0,
           },
           invoices: [
-            { id: 101, invoice_no: 'ZYR-TODAY-001', total_amount: 78.01, payment_method: 'card', created_at: new Date().toISOString() },
-            { id: 102, invoice_no: 'ZYR-TODAY-002', total_amount: 145.0, payment_method: 'cash', created_at: new Date().toISOString() },
-            { id: 103, invoice_no: 'ZYR-TODAY-003', total_amount: 50.39, payment_method: 'card', created_at: new Date().toISOString() },
-            { id: 104, invoice_no: 'ZYR-TODAY-004', total_amount: 25.0, payment_method: 'mobile', created_at: new Date().toISOString() },
-            { id: 105, invoice_no: 'ZYR-TODAY-005', total_amount: 20.0, payment_method: 'khata', created_at: new Date().toISOString() },
+            { id: 101, invoice_no: 'ADOM-TODAY-001', total_amount: 78.01, payment_method: 'card', created_at: new Date().toISOString() },
+            { id: 102, invoice_no: 'ADOM-TODAY-002', total_amount: 145.0, payment_method: 'cash', created_at: new Date().toISOString() },
+            { id: 103, invoice_no: 'ADOM-TODAY-003', total_amount: 50.39, payment_method: 'card', created_at: new Date().toISOString() },
+            { id: 104, invoice_no: 'ADOM-TODAY-004', total_amount: 25.0, payment_method: 'mobile', created_at: new Date().toISOString() },
+            { id: 105, invoice_no: 'ADOM-TODAY-005', total_amount: 20.0, payment_method: 'khata', created_at: new Date().toISOString() },
           ],
         });
       })
@@ -306,6 +421,7 @@ export class ApprovalService {
       .pipe(
         tap(() => this.pendingCount.update((c) => c + 1)),
         catchError(() => {
+          const actor = this.readActiveUser();
           const closingNo = `CLS-${periodType.toUpperCase()}-${Date.now().toString().slice(-4)}`;
           const newClosing: SalesClosing = {
             id: Date.now(),
@@ -346,7 +462,9 @@ export class ApprovalService {
               cash_variance: newClosing.cash_variance,
             },
             status: 'pending' as const,
-            submitted_by_name: 'Terminal User',
+            submitted_by_name: actor.name,
+            submitted_by_designation: actor.designation,
+            submitted_by_shift: actor.shift,
             synced_to_central: false,
             created_at: new Date().toISOString(),
           };
@@ -354,7 +472,7 @@ export class ApprovalService {
           this.demoApprovals = [newApproval, ...this.demoApprovals];
           this.pendingCount.update((c) => c + 1);
           return of({
-            message: `${periodType.toUpperCase()} closing submitted to Manager for verification & Central PostgreSQL sync.`,
+            message: `${periodType.toUpperCase()} closing submitted to Manager for verification.`,
             closing: newClosing,
             approval: newApproval,
           });

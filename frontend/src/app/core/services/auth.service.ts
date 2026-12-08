@@ -24,6 +24,8 @@ const BUILTIN_ACCOUNTS: Record<'owner' | 'manager' | 'cashier', AuthUser> = {
     username: 'Davidadom',
     email: 'davidadom@adomerp.local',
     role: 'owner',
+    designation: 'Managing Director',
+    assigned_shift: 'full_day',
     permissions: ['*'],
     branch: DEFAULT_BRANCH,
   },
@@ -34,7 +36,9 @@ const BUILTIN_ACCOUNTS: Record<'owner' | 'manager' | 'cashier', AuthUser> = {
     username: 'manager',
     email: 'manager@adomerp.local',
     role: 'manager',
-    permissions: ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
+    designation: 'Branch Manager',
+    assigned_shift: 'morning',
+    permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync', 'module.settings'],
     branch: DEFAULT_BRANCH,
   },
   cashier: {
@@ -44,7 +48,9 @@ const BUILTIN_ACCOUNTS: Record<'owner' | 'manager' | 'cashier', AuthUser> = {
     username: 'cashier',
     email: 'cashier@adomerp.local',
     role: 'cashier',
-    permissions: ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
+    designation: 'Senior Cashier',
+    assigned_shift: 'morning',
+    permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'],
     branch: DEFAULT_BRANCH,
   },
 };
@@ -76,6 +82,12 @@ export class AuthService {
     if (role === 'accountant') return 'Accountant';
     if (role === 'inventory') return 'Inventory';
     return 'Guest';
+  });
+  readonly shiftLabel = computed(() => {
+    const shift = this._user()?.assigned_shift;
+    if (shift === 'morning') return 'Morning Shift';
+    if (shift === 'afternoon') return 'Afternoon Shift';
+    return 'Full Day';
   });
 
   triggerSplash(message = 'Loading workspace…', durationMs = 950): void {
@@ -132,6 +144,8 @@ export class AuthService {
             username: payload.username || payload.first_name.toLowerCase().replace(/\s+/g, ''),
             email: payload.email,
             role: 'owner',
+            designation: 'Business Owner',
+            assigned_shift: 'full_day',
             permissions: ['*'],
             branch: newBranch,
           };
@@ -156,7 +170,14 @@ export class AuthService {
         new_password: newPassword,
         new_password_confirmation: confirmPassword,
       })
-      .pipe(catchError(() => of({ message: 'Password updated.' })));
+      .pipe(
+        catchError((err) => {
+          if (err.status === 0) {
+            return of({ message: 'Password updated locally (offline mode).' });
+          }
+          return throwError(() => err);
+        })
+      );
   }
 
   switchRole(role: 'owner' | 'manager' | 'cashier'): void {
@@ -176,6 +197,8 @@ export class AuthService {
   canAccessModule(moduleKey: string): boolean {
     const user = this._user();
     if (!user) return false;
+    // Settings holds Account controls (Change Password, Switch Account, Sign Out), so every user can open it
+    if (moduleKey === 'settings') return true;
     if (user.role === 'owner') return true;
     const perms = user.permissions ?? [];
     if (perms.includes('*') || perms.includes(`module.${moduleKey}`)) return true;

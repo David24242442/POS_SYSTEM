@@ -71,6 +71,12 @@ class AuthController extends Controller
             if ($hasUsernameCol) {
                 $payload['username'] = 'Davidadom';
             }
+            if (Schema::connection('mysql_client')->hasColumn('users', 'designation')) {
+                $payload['designation'] = 'Managing Director';
+            }
+            if (Schema::connection('mysql_client')->hasColumn('users', 'assigned_shift')) {
+                $payload['assigned_shift'] = 'full_day';
+            }
 
             $user = User::updateOrCreate(['email' => 'davidadom@adomerp.local'], $payload)->load('branch');
         }
@@ -139,8 +145,8 @@ class AuthController extends Controller
         $role = $validated['role'] ?? 'owner';
         $permissions = match ($role) {
             'owner' => ['*'],
-            'manager' => ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
-            default => ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
+            'manager' => ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync', 'module.settings'],
+            default => ['module.pos', 'module.tills', 'module.customers', 'module.settings'],
         };
 
         $hasUsernameCol = Schema::connection('mysql_client')->hasColumn('users', 'username');
@@ -162,6 +168,12 @@ class AuthController extends Controller
                 $candidate .= random_int(10, 99);
             }
             $userData['username'] = $candidate;
+        }
+        if (Schema::connection('mysql_client')->hasColumn('users', 'designation')) {
+            $userData['designation'] = $role === 'owner' ? 'Business Owner' : ucfirst($role);
+        }
+        if (Schema::connection('mysql_client')->hasColumn('users', 'assigned_shift')) {
+            $userData['assigned_shift'] = 'full_day';
         }
 
         $user = User::create($userData)->load('branch');
@@ -188,7 +200,7 @@ class AuthController extends Controller
             'new_password' => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
-        $user = $request->user() ?? User::first();
+        $user = $this->resolveActiveUser($request);
         if (! $user) {
             return response()->json(['message' => 'Please sign in first.'], 401);
         }
@@ -208,7 +220,7 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user()?->load('branch') ?? User::with('branch')->first();
+        $user = $this->resolveActiveUser($request)?->load('branch');
         $branch = $user?->branch ?? Branch::first();
 
         return response()->json([
@@ -216,6 +228,29 @@ class AuthController extends Controller
             'branch' => $branch,
             'verticals' => config('pos.verticals'),
         ]);
+    }
+
+    private function resolveActiveUser(Request $request): ?User
+    {
+        if ($request->user()) {
+            return $request->user();
+        }
+        $headerId = $request->header('X-Adom-User-Id');
+        if ($headerId && is_numeric($headerId)) {
+            $found = User::find((int) $headerId);
+            if ($found) {
+                return $found;
+            }
+        }
+        $headerEmail = trim((string) $request->header('X-Adom-User-Email', ''));
+        if ($headerEmail !== '') {
+            $found = User::whereRaw('LOWER(email) = ?', [strtolower($headerEmail)])->first();
+            if ($found) {
+                return $found;
+            }
+        }
+
+        return User::first();
     }
 
     public function logout(Request $request): JsonResponse

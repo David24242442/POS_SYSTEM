@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ApprovalService, AuthService } from '../../core/services';
-import { ApprovalRequest, ApprovalSummary } from '../../core/models';
+import { ApprovalDetailResponse, ApprovalRequest, ApprovalSummary } from '../../core/models';
 import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
 
 @Component({
@@ -32,6 +32,11 @@ export class ApprovalsComponent implements OnInit {
   readonly busyId = signal<number | null>(null);
   readonly rejectingItem = signal<ApprovalRequest | null>(null);
 
+  // Full Detail Inspection Modal State
+  readonly inspectingItem = signal<ApprovalRequest | null>(null);
+  readonly detailLoading = signal<boolean>(false);
+  readonly detailData = signal<ApprovalDetailResponse | null>(null);
+
   managerPin = '1234';
   reviewNotes = '';
   rejectReason = '';
@@ -57,6 +62,26 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
+  openDetails(item: ApprovalRequest): void {
+    this.inspectingItem.set(item);
+    this.detailData.set(null);
+    this.detailLoading.set(true);
+    this.approvalService.getApprovalDetails(item.id).subscribe({
+      next: (res) => {
+        this.detailData.set(res);
+        this.detailLoading.set(false);
+      },
+      error: () => {
+        this.detailLoading.set(false);
+      },
+    });
+  }
+
+  closeDetails(): void {
+    this.inspectingItem.set(null);
+    this.detailData.set(null);
+  }
+
   approve(item: ApprovalRequest): void {
     this.busyId.set(item.id);
     this.feedback.set('');
@@ -64,6 +89,7 @@ export class ApprovalsComponent implements OnInit {
       next: (res) => {
         this.busyId.set(null);
         this.reviewNotes = '';
+        this.closeDetails();
         this.feedback.set(res.message);
         this.load();
       },
@@ -75,6 +101,7 @@ export class ApprovalsComponent implements OnInit {
   }
 
   openReject(item: ApprovalRequest): void {
+    this.closeDetails();
     this.rejectingItem.set(item);
     this.rejectReason = '';
   }
@@ -97,6 +124,18 @@ export class ApprovalsComponent implements OnInit {
         this.feedback.set(err?.error?.message || 'Rejection failed. Manager authorization required.');
       },
     });
+  }
+
+  formatShift(shift?: string | null): string {
+    if (shift === 'morning') return 'Morning Shift';
+    if (shift === 'afternoon') return 'Afternoon Shift';
+    if (shift === 'full_day') return 'Full Day';
+    return 'Scheduled Shift';
+  }
+
+  profitMargin(cost: number, selling: number): number {
+    if (!selling || selling <= 0) return 0;
+    return Number((((selling - cost) / selling) * 100).toFixed(1));
   }
 
   getSummaryEntries(item: ApprovalRequest): Array<{ label: string; value: string }> {

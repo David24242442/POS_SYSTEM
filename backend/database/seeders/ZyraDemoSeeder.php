@@ -51,6 +51,8 @@ class ZyraDemoSeeder extends Seeder
             'email' => 'davidadom@adomerp.local',
             'password' => Hash::make('Davidadom@2424'),
             'role' => 'owner',
+            'designation' => 'Managing Director',
+            'assigned_shift' => 'full_day',
             'permissions' => ['*'],
             'manager_pin' => Hash::make('1234'),
         ]);
@@ -62,7 +64,9 @@ class ZyraDemoSeeder extends Seeder
             'email' => 'manager@adomerp.local',
             'password' => Hash::make('Davidadom@2424'),
             'role' => 'manager',
-            'permissions' => ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
+            'designation' => 'Branch Manager',
+            'assigned_shift' => 'morning',
+            'permissions' => ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync', 'module.settings'],
             'manager_pin' => Hash::make('1234'),
         ]);
 
@@ -73,7 +77,9 @@ class ZyraDemoSeeder extends Seeder
             'email' => 'cashier@adomerp.local',
             'password' => Hash::make('Davidadom@2424'),
             'role' => 'cashier',
-            'permissions' => ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
+            'designation' => 'Senior Cashier',
+            'assigned_shift' => 'morning',
+            'permissions' => ['module.pos', 'module.tills', 'module.customers', 'module.settings'],
             'commission_rate' => 2.5,
         ]);
 
@@ -328,7 +334,7 @@ class ZyraDemoSeeder extends Seeder
             'quantity' => 4,
         ]);
 
-        // Seed Pending Manager Approval Queue items so the Central PostgreSQL Gate is immediately visible
+        // Seed Pending Manager Approval Queue items
         $invApproval = \App\Models\ApprovalRequest::create([
             'branch_id' => $branch->id,
             'entity_type' => 'inventory',
@@ -342,11 +348,13 @@ class ZyraDemoSeeder extends Seeder
                 'stock_qty' => (int) $products[6]->stock_qty,
                 'cost_price' => (float) $products[6]->cost_price,
                 'selling_price' => (float) $products[6]->selling_price,
-                'notes' => 'New stock count entered by Cashier — awaiting Manager verification before PostgreSQL Central sync.',
+                'notes' => 'New stock count entered at counter — awaiting Manager verification before Head Office sync.',
             ],
             'status' => 'pending',
             'submitted_by' => $cashier->id,
             'submitted_by_name' => $cashier->name,
+            'submitted_by_designation' => $cashier->designation ?? 'Senior Cashier',
+            'submitted_by_shift' => $cashier->assigned_shift ?? 'morning',
         ]);
 
         \App\Models\SyncOutbox::where('entity_type', 'product')
@@ -370,7 +378,7 @@ class ZyraDemoSeeder extends Seeder
             'cash_variance' => 0.00,
             'status' => 'pending_approval',
             'submitted_by' => $cashier->id,
-            'notes' => 'End-of-Day till balanced with $0.00 variance — ready for Manager approval & Central PostgreSQL sync.',
+            'notes' => 'End-of-Day till balanced with $0.00 variance — ready for Manager verification.',
             'synced_to_central' => false,
         ]);
 
@@ -398,6 +406,8 @@ class ZyraDemoSeeder extends Seeder
             'status' => 'pending',
             'submitted_by' => $cashier->id,
             'submitted_by_name' => $cashier->name,
+            'submitted_by_designation' => $cashier->designation ?? 'Senior Cashier',
+            'submitted_by_shift' => $cashier->assigned_shift ?? 'morning',
         ]);
 
         // Seed Default Store & Thermal Printer Settings

@@ -5,7 +5,7 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         @if (section() === 'staff-hr') {
-          <button class="btn btn-primary" (click)="showCreateUserModal.set(true)">+ Create User</button>
+          <button class="btn btn-primary" (click)="openCreateUserModal()">+ Create User</button>
         }
         @if (section() === 'purchases') {
           <button class="btn btn-secondary" (click)="showSupplierModal.set(true)">+ Add Supplier</button>
@@ -18,9 +18,9 @@
     </div>
 
     @if (feedback()) {
-      <div class="mb-4 p-3.5 rounded-2xl bg-brand-50 border border-brand-200 text-brand-700 text-sm font-semibold flex items-center justify-between">
+      <div class="mb-4 p-3.5 rounded-2xl bg-[#157A75]/10 border border-[#157A75]/35 text-[#0D2137] text-sm font-semibold flex items-center justify-between shadow-sm">
         <span>✓ {{ feedback() }}</span>
-        <button type="button" (click)="feedback.set('')" class="text-xs font-bold underline">Dismiss</button>
+        <button type="button" (click)="feedback.set('')" class="text-xs font-bold text-[#157A75] underline">Dismiss</button>
       </div>
     }
 
@@ -45,10 +45,11 @@
               <thead>
                 <tr>
                   <th>User</th>
+                  <th>Designation</th>
+                  <th>Shift</th>
                   <th>Role</th>
                   <th>Status</th>
                   <th>Enabled Modules</th>
-                  <th>Commission</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -60,6 +61,19 @@
                       <div style="font-size:0.75rem;color:var(--text-secondary);">
                         @if (u.username) { &#64;{{ u.username }} · }{{ u.email }}
                       </div>
+                    </td>
+                    <td>
+                      <strong class="text-slate-800">{{ u.designation || 'Staff Member' }}</strong>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        [class.badge-warning]="u.assigned_shift === 'morning'"
+                        [class.badge-brand]="u.assigned_shift === 'afternoon'"
+                        [class.badge-neutral]="u.assigned_shift !== 'morning' && u.assigned_shift !== 'afternoon'"
+                      >
+                        {{ formatShiftLabel(u.assigned_shift) }}
+                      </span>
                     </td>
                     <td><span class="badge badge-brand">{{ u.role | uppercase }}</span></td>
                     <td>
@@ -74,7 +88,6 @@
                         }
                       </div>
                     </td>
-                    <td class="tabular">{{ u.commission_rate }}%</td>
                     <td>
                       <button class="btn btn-secondary btn-sm" (click)="openEditAccess(u)">Edit Access</button>
                     </td>
@@ -252,19 +265,52 @@
       }
     }
 
-    <!-- CREATE USER MODAL WITH GRANULAR MODULE ACCESSIBILITY RIGHTS -->
+    <!-- CREATE USER MODAL WITH DESIGNATION, SHIFT & GRANULAR MODULE RIGHTS -->
     @if (showCreateUserModal()) {
       <div class="modal-backdrop" (click)="showCreateUserModal.set(false)">
-        <div class="modal-panel" style="max-width:620px;" (click)="$event.stopPropagation()">
+        <div class="modal-panel" style="max-width:650px;" (click)="$event.stopPropagation()">
           <h3 style="margin-bottom:4px;">Create User &amp; Assign Module Access</h3>
-          <p class="text-xs text-slate-500 mb-4">Only the modules checked below will be accessible when this user signs in.</p>
+          <p class="text-xs text-slate-500 mb-3">Assign the user’s designation, shift schedule, and allowed modules.</p>
 
-          <form class="form-grid" (ngSubmit)="submitCreateUser()">
-            <label>Full Name * <input class="input" [(ngModel)]="userForm.name" name="uname" required /></label>
-            <label>Username <input class="input" [(ngModel)]="userForm.username" name="uuser" placeholder="e.g. johnpos" /></label>
-            <label>Email * <input class="input" type="email" [(ngModel)]="userForm.email" name="uemail" required /></label>
-            <label>Password * <input class="input" type="password" [(ngModel)]="userForm.password" name="upass" required /></label>
-            <label>Role
+          @if (modalError()) {
+            <div class="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-between">
+              <span>⚠ {{ modalError() }}</span>
+              <button type="button" (click)="modalError.set('')" class="underline text-[11px]">Dismiss</button>
+            </div>
+          }
+
+          @if (saving()) {
+            <div class="mb-3 p-3 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-center">
+              <adom-spinner size="sm" [inline]="true" label="Creating user account…"></adom-spinner>
+            </div>
+          }
+
+          <form class="form-grid" novalidate (ngSubmit)="submitCreateUser()">
+            <label>Full Name *
+              <input class="input" [(ngModel)]="userForm.name" name="uname" placeholder="e.g. Chris Mensah" />
+            </label>
+            <label>Designation *
+              <input
+                class="input"
+                [(ngModel)]="userForm.designation"
+                name="udesig"
+                list="adom-designation-presets"
+                placeholder="e.g. Senior Cashier, Supervisor"
+              />
+              <datalist id="adom-designation-presets">
+                @for (d of designationPresets; track d) {
+                  <option [value]="d"></option>
+                }
+              </datalist>
+            </label>
+            <label>Assigned Shift *
+              <select class="select" [(ngModel)]="userForm.assigned_shift" name="ushift">
+                <option value="morning">Morning Shift (07:00 – 15:00)</option>
+                <option value="afternoon">Afternoon Shift (15:00 – 23:00)</option>
+                <option value="full_day">Full Day / Rotating</option>
+              </select>
+            </label>
+            <label>Role *
               <select class="select" [ngModel]="userForm.role" (ngModelChange)="onUserRoleChange($event)" name="urole">
                 <option value="owner">Owner / Admin (Full Access)</option>
                 <option value="manager">Manager</option>
@@ -274,7 +320,18 @@
                 <option value="accountant">Accountant</option>
               </select>
             </label>
-            <label>Approval PIN (Optional) <input class="input" [(ngModel)]="userForm.manager_pin" name="upin" placeholder="4-digit PIN" /></label>
+            <label>Username
+              <input class="input" [(ngModel)]="userForm.username" name="uuser" placeholder="e.g. chrispos" />
+            </label>
+            <label>Email (Optional)
+              <input class="input" type="email" [(ngModel)]="userForm.email" name="uemail" placeholder="Auto-generated if blank" />
+            </label>
+            <label>Password *
+              <input class="input" type="password" [(ngModel)]="userForm.password" name="upass" placeholder="Min. 6 characters" />
+            </label>
+            <label>Approval PIN (Optional)
+              <input class="input" [(ngModel)]="userForm.manager_pin" name="upin" placeholder="4-digit Manager PIN" />
+            </label>
 
             <div style="grid-column:1 / -1;margin-top:6px;">
               <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Allowed Modules (Accessibility Rights)</div>
@@ -294,7 +351,7 @@
             </div>
 
             <div class="modal-actions">
-              <button type="button" class="btn btn-secondary" (click)="showCreateUserModal.set(false)">Cancel</button>
+              <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="showCreateUserModal.set(false)">Cancel</button>
               <button type="submit" class="btn btn-primary" [disabled]="saving()">
                 @if (saving()) {
                   <adom-spinner size="sm" [inline]="true" label="Creating…"></adom-spinner>
@@ -311,11 +368,32 @@
     <!-- EDIT USER ACCESS MODAL -->
     @if (editingUser(); as target) {
       <div class="modal-backdrop" (click)="editingUser.set(null)">
-        <div class="modal-panel" style="max-width:600px;" (click)="$event.stopPropagation()">
-          <h3>Edit Access — {{ target.name }}</h3>
-          <p class="text-xs text-slate-500 mb-4">Enable or restrict which ERP modules this user can open.</p>
+        <div class="modal-panel" style="max-width:620px;" (click)="$event.stopPropagation()">
+          <h3>Edit User — {{ target.name }}</h3>
+          <p class="text-xs text-slate-500 mb-3">Update designation, assigned shift, and enabled ERP modules.</p>
+
+          @if (modalError()) {
+            <div class="mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+              ⚠ {{ modalError() }}
+            </div>
+          }
 
           <div class="form-grid">
+            <label>Designation *
+              <input class="input" [(ngModel)]="editUserForm.designation" list="adom-designation-presets-edit" placeholder="e.g. Senior Cashier" />
+              <datalist id="adom-designation-presets-edit">
+                @for (d of designationPresets; track d) {
+                  <option [value]="d"></option>
+                }
+              </datalist>
+            </label>
+            <label>Assigned Shift *
+              <select class="select" [(ngModel)]="editUserForm.assigned_shift">
+                <option value="morning">Morning Shift (07:00 – 15:00)</option>
+                <option value="afternoon">Afternoon Shift (15:00 – 23:00)</option>
+                <option value="full_day">Full Day / Rotating</option>
+              </select>
+            </label>
             <label>Role
               <select class="select" [(ngModel)]="editUserForm.role">
                 <option value="owner">Owner / Admin</option>
@@ -349,12 +427,12 @@
             </div>
 
             <div class="modal-actions">
-              <button type="button" class="btn btn-secondary" (click)="editingUser.set(null)">Cancel</button>
+              <button type="button" class="btn btn-secondary" [disabled]="saving()" (click)="editingUser.set(null)">Cancel</button>
               <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="saveEditAccess()">
                 @if (saving()) {
                   <adom-spinner size="sm" [inline]="true" label="Saving…"></adom-spinner>
                 } @else {
-                  Save Rights
+                  Save Changes
                 }
               </button>
             </div>

@@ -15,7 +15,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'sync_uuid', 'branch_id', 'name', 'username', 'email', 'password',
-        'role', 'permissions', 'manager_pin', 'commission_rate', 'is_active',
+        'role', 'designation', 'assigned_shift', 'permissions', 'manager_pin', 'commission_rate', 'is_active',
     ];
 
     protected $hidden = [

@@ -168,12 +168,16 @@ export interface StockTransfer {
   received_at?: string | null;
 }
 
+export type ShiftType = 'morning' | 'afternoon' | 'full_day';
+
 export interface StaffMember {
   id: number;
   name: string;
   username?: string;
   email: string;
   role: 'owner' | 'manager' | 'cashier' | 'inventory' | 'pharmacist' | 'accountant';
+  designation?: string;
+  assigned_shift?: ShiftType;
   permissions: string[];
   commission_rate: number;
   is_active: boolean;
@@ -279,6 +283,8 @@ export interface AuthUser {
   username?: string;
   email: string;
   role: UserRole;
+  designation?: string;
+  assigned_shift?: ShiftType;
   permissions: string[];
   is_active?: boolean;
   branch?: Branch;
@@ -316,6 +322,8 @@ export interface ApprovalRequest {
   status: 'pending' | 'approved' | 'rejected';
   submitted_by?: number | null;
   submitted_by_name: string;
+  submitted_by_designation?: string | null;
+  submitted_by_shift?: string | null;
   reviewed_by?: number | null;
   reviewed_by_name?: string | null;
   review_notes?: string | null;
@@ -323,6 +331,95 @@ export interface ApprovalRequest {
   synced_to_central: boolean;
   created_at: string;
   branch?: { id: number; code: string; name: string };
+}
+
+export interface ApprovalDetailResponse {
+  approval: ApprovalRequest;
+  submitter: {
+    id?: number | null;
+    name: string;
+    username?: string | null;
+    email?: string | null;
+    role?: string | null;
+    designation: string;
+    assigned_shift: string;
+  };
+  product?: {
+    id: number;
+    sku: string;
+    barcode?: string | null;
+    name: string;
+    category?: string | null;
+    unit?: string | null;
+    cost_price: number;
+    selling_price: number;
+    stock_qty: number;
+    reorder_level: number;
+    batch_number?: string | null;
+    expiry_date?: string | null;
+    approval_status?: string;
+    variants: Array<{
+      id: number;
+      sku: string;
+      label: string;
+      cost_price: number;
+      selling_price: number;
+      stock_qty: number;
+    }>;
+  } | null;
+  stock_movements?: Array<{
+    id: number;
+    type: string;
+    quantity_delta: number;
+    stock_before: number;
+    stock_after: number;
+    notes?: string | null;
+    created_at: string;
+  }>;
+  closing?: {
+    id: number;
+    closing_no: string;
+    period_type: ClosingPeriod;
+    period_start: string;
+    period_end: string;
+    invoice_count: number;
+    gross_sales: number;
+    cash_total: number;
+    card_total: number;
+    mobile_total: number;
+    khata_total: number;
+    counted_cash: number;
+    cash_variance: number;
+    status: string;
+    notes?: string | null;
+    created_at: string;
+  } | null;
+  invoices?: Array<{
+    id: number;
+    invoice_no: string;
+    customer_name: string;
+    subtotal: number;
+    discount_amount: number;
+    tax_amount: number;
+    total_amount: number;
+    paid_amount: number;
+    primary_payment_method: string;
+    status: string;
+    created_at: string;
+    items: Array<{
+      product_name: string;
+      sku: string;
+      quantity: number;
+      unit_price: number;
+      discount_amount: number;
+      line_total: number;
+    }>;
+    payments: Array<{
+      method: string;
+      amount: number;
+      reference?: string | null;
+    }>;
+  }>;
 }
 
 export interface ApprovalSummary {

@@ -47,12 +47,13 @@ export class OperationsHubComponent implements OnInit {
   readonly currentShift = signal<any>(null);
   readonly selectedReceipt = signal<Sale | null>(null);
 
-  // Modals
+  // Modals & In-modal feedback
   readonly showCreateUserModal = signal(false);
   readonly editingUser = signal<StaffMember | null>(null);
   readonly showSupplierModal = signal(false);
   readonly showPoModal = signal(false);
   readonly showExpenseModal = signal(false);
+  readonly modalError = signal<string>('');
 
   // Create User Form
   userForm = {
@@ -61,17 +62,33 @@ export class OperationsHubComponent implements OnInit {
     email: '',
     password: '',
     role: 'cashier' as StaffMember['role'],
+    designation: '',
+    assigned_shift: 'morning' as 'morning' | 'afternoon' | 'full_day',
     manager_pin: '',
     commission_rate: 0,
-    permissions: ['module.pos', 'module.tills', 'module.customers'] as string[],
+    permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'] as string[],
   };
 
   // Edit User Access Form
   editUserForm = {
     role: 'cashier' as StaffMember['role'],
+    designation: '',
+    assigned_shift: 'morning' as 'morning' | 'afternoon' | 'full_day',
     is_active: true,
     permissions: [] as string[],
   };
+
+  readonly designationPresets: string[] = [
+    'Senior Cashier',
+    'Cashier',
+    'Branch Manager',
+    'Store Supervisor',
+    'Inventory Officer',
+    'Shift Lead',
+    'Sales Associate',
+    'Accountant',
+    'Pharmacist',
+  ];
 
   // Supplier / PO / Expense / Shift Forms
   supplierForm = { name: '', contact_person: '', phone: '', email: '' };
@@ -86,6 +103,7 @@ export class OperationsHubComponent implements OnInit {
       this.section.set(sec);
       this.activeTab.set(this.tabs()[0]?.key || 'all');
       this.feedback.set('');
+      this.modalError.set('');
       this.loadSection(sec);
     });
   }
@@ -130,6 +148,11 @@ export class OperationsHubComponent implements OnInit {
   }
 
   // --- User & Role Management ---
+  openCreateUserModal(): void {
+    this.modalError.set('');
+    this.showCreateUserModal.set(true);
+  }
+
   onUserRoleChange(role: StaffMember['role']): void {
     this.userForm.role = role;
     const preset = this.rolePresets()[role];
@@ -150,20 +173,53 @@ export class OperationsHubComponent implements OnInit {
     return this.userForm.permissions.includes('*') || this.userForm.permissions.includes(key);
   }
 
+  formatShiftLabel(shift?: string): string {
+    if (shift === 'morning') return 'Morning Shift';
+    if (shift === 'afternoon') return 'Afternoon Shift';
+    return 'Full Day';
+  }
+
+  private extractApiError(err: any, fallback: string): string {
+    const errs = err?.error?.errors;
+    if (errs && typeof errs === 'object') {
+      const firstKey = Object.keys(errs)[0];
+      if (firstKey && Array.isArray(errs[firstKey]) && errs[firstKey][0]) {
+        return String(errs[firstKey][0]);
+      }
+    }
+    return err?.error?.message || fallback;
+  }
+
   submitCreateUser(): void {
-    if (!this.userForm.name.trim() || !this.userForm.email.trim() || this.userForm.password.length < 6) {
-      this.feedback.set('Enter name, email, and a password (min 6 characters).');
+    this.modalError.set('');
+    if (!this.userForm.name.trim()) {
+      this.modalError.set('Please enter the user’s Full Name.');
       return;
     }
+    if (!this.userForm.designation.trim()) {
+      this.modalError.set('Please enter the user’s Designation (e.g., Senior Cashier, Store Supervisor).');
+      return;
+    }
+    if (!this.userForm.password || this.userForm.password.length < 6) {
+      this.modalError.set('Please enter a password of at least 6 characters.');
+      return;
+    }
+    if (this.userForm.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.userForm.email.trim())) {
+      this.modalError.set('Please enter a valid email address, or leave Email blank to auto-generate one.');
+      return;
+    }
+
     this.saving.set(true);
     const perms = this.userForm.role === 'owner' ? ['*'] : [...this.userForm.permissions];
     this.ops
       .createStaff({
         name: this.userForm.name.trim(),
         username: this.userForm.username.trim() || undefined,
-        email: this.userForm.email.trim(),
+        email: this.userForm.email.trim() || undefined,
         password: this.userForm.password,
         role: this.userForm.role,
+        designation: this.userForm.designation.trim(),
+        assigned_shift: this.userForm.assigned_shift,
         permissions: perms,
         manager_pin: this.userForm.manager_pin.trim() || undefined,
         commission_rate: Number(this.userForm.commission_rate) || 0,
@@ -172,31 +228,40 @@ export class OperationsHubComponent implements OnInit {
         next: (res) => {
           this.saving.set(false);
           this.showCreateUserModal.set(false);
+          this.modalError.set('');
           this.staff.update((list) => [...list, res.staff]);
-          this.feedback.set(`User "${res.staff.name}" created with ${res.staff.role} access.`);
+          this.feedback.set(
+            res.message ||
+              `User "${res.staff.name}" (${res.staff.designation || res.staff.role} · ${this.formatShiftLabel(res.staff.assigned_shift)}) created successfully.`
+          );
           this.userForm = {
             name: '',
             username: '',
             email: '',
             password: '',
             role: 'cashier',
+            designation: '',
+            assigned_shift: 'morning',
             manager_pin: '',
             commission_rate: 0,
-            permissions: ['module.pos', 'module.tills', 'module.customers'],
+            permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'],
           };
         },
         error: (err) => {
           this.saving.set(false);
-          this.feedback.set(err?.error?.message || 'Unable to create user.');
+          this.modalError.set(this.extractApiError(err, 'Unable to create user. Please check your entries and try again.'));
         },
       });
   }
 
   openEditAccess(member: StaffMember): void {
+    this.modalError.set('');
     this.editingUser.set(member);
     const allKeys = this.moduleOptions().map((m) => m.key);
     this.editUserForm = {
       role: member.role,
+      designation: member.designation || '',
+      assigned_shift: member.assigned_shift || 'morning',
       is_active: member.is_active,
       permissions: member.permissions.includes('*') ? [...allKeys] : [...member.permissions],
     };
@@ -211,11 +276,18 @@ export class OperationsHubComponent implements OnInit {
   saveEditAccess(): void {
     const target = this.editingUser();
     if (!target) return;
+    if (!this.editUserForm.designation.trim()) {
+      this.modalError.set('Please enter a Designation for this user.');
+      return;
+    }
+    this.modalError.set('');
     this.saving.set(true);
     const perms = this.editUserForm.role === 'owner' ? ['*'] : [...this.editUserForm.permissions];
     this.ops
       .updateStaffPermissions(target.id, {
         role: this.editUserForm.role,
+        designation: this.editUserForm.designation.trim(),
+        assigned_shift: this.editUserForm.assigned_shift,
         permissions: perms,
         is_active: this.editUserForm.is_active,
       })
@@ -224,9 +296,12 @@ export class OperationsHubComponent implements OnInit {
           this.saving.set(false);
           this.editingUser.set(null);
           this.staff.update((list) => list.map((s) => (s.id === target.id ? res.staff : s)));
-          this.feedback.set(`Updated module access rights for ${res.staff.name}.`);
+          this.feedback.set(`Updated profile & module access rights for ${res.staff.name}.`);
         },
-        error: () => this.saving.set(false),
+        error: (err) => {
+          this.saving.set(false);
+          this.modalError.set(this.extractApiError(err, 'Unable to update user access.'));
+        },
       });
   }
 

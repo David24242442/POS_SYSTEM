@@ -1,12 +1,18 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, of, throwError } from 'rxjs';
 import { ApiHttpService } from './api-http.service';
-import { CommandReply, FloorUnit, StaffMember } from '../models';
+import { CommandReply, FloorUnit, ShiftType, StaffMember } from '../models';
 
 export interface ModuleOption {
   key: string;
   label: string;
   description: string;
+}
+
+export interface ShiftOption {
+  key: ShiftType;
+  label: string;
+  hours: string;
 }
 
 export interface ExpenseRecord {
@@ -32,9 +38,9 @@ export class OperationsService {
   ];
 
   private fallbackStaff: StaffMember[] = [
-    { id: 1, name: 'David Adom', username: 'Davidadom', email: 'davidadom@adomerp.local', role: 'owner', permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
-    { id: 2, name: 'Sarah Al-Mansoor', username: 'manager', email: 'manager@adomerp.local', role: 'manager', permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.reports', 'module.sync'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
-    { id: 3, name: 'Amina Yusuf', username: 'cashier', email: 'cashier@adomerp.local', role: 'cashier', permissions: ['module.pos', 'module.tills', 'module.customers'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 1, name: 'David Adom', username: 'Davidadom', email: 'davidadom@adomerp.local', role: 'owner', designation: 'Managing Director', assigned_shift: 'full_day', permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 2, name: 'Sarah Al-Mansoor', username: 'manager', email: 'manager@adomerp.local', role: 'manager', designation: 'Branch Manager', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.reports', 'module.sync', 'module.settings'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 3, name: 'Amina Yusuf', username: 'cashier', email: 'cashier@adomerp.local', role: 'cashier', designation: 'Senior Cashier', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
   ];
 
   private fallbackExpenses: ExpenseRecord[] = [
@@ -56,6 +62,12 @@ export class OperationsService {
     { key: 'module.settings', label: 'Settings', description: 'Theme, store & printers' },
   ];
 
+  private readonly defaultShifts: ShiftOption[] = [
+    { key: 'morning', label: 'Morning Shift', hours: '07:00 – 15:00' },
+    { key: 'afternoon', label: 'Afternoon Shift', hours: '15:00 – 23:00' },
+    { key: 'full_day', label: 'Full Day / Rotating', hours: '08:00 – 20:00' },
+  ];
+
   getFloorUnits(): Observable<{ units: FloorUnit[] }> {
     return this.api.http.get<{ units: FloorUnit[] }>(this.api.url('/floor/units')).pipe(
       catchError(() => of<{ units: FloorUnit[] }>({ units: this.fallbackUnits }))
@@ -75,20 +87,21 @@ export class OperationsService {
     );
   }
 
-  getStaff(): Observable<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[] }> {
-    return this.api.http.get<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[] }>(this.api.url('/staff')).pipe(
+  getStaff(): Observable<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[]; shifts?: ShiftOption[] }> {
+    return this.api.get<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: ModuleOption[]; shifts?: ShiftOption[] }>('/staff').pipe(
       catchError(() =>
         of({
           staff: this.fallbackStaff,
           role_presets: {
             owner: ['*'],
-            manager: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync'],
-            cashier: ['module.pos', 'module.tills', 'module.customers'],
-            inventory: ['module.inventory', 'module.purchases', 'module.sync'],
-            pharmacist: ['module.pos', 'module.inventory', 'module.customers'],
-            accountant: ['module.finance', 'module.reports', 'module.tills', 'module.approvals'],
+            manager: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.purchases', 'module.customers', 'module.reports', 'module.sync', 'module.settings'],
+            cashier: ['module.pos', 'module.tills', 'module.customers', 'module.settings'],
+            inventory: ['module.inventory', 'module.purchases', 'module.sync', 'module.settings'],
+            pharmacist: ['module.pos', 'module.inventory', 'module.customers', 'module.settings'],
+            accountant: ['module.finance', 'module.reports', 'module.tills', 'module.approvals', 'module.settings'],
           },
           modules: this.defaultModules,
+          shifts: this.defaultShifts,
         })
       )
     );
@@ -97,43 +110,55 @@ export class OperationsService {
   createStaff(payload: {
     name: string;
     username?: string;
-    email: string;
+    email?: string;
     password: string;
     role: StaffMember['role'];
+    designation: string;
+    assigned_shift: ShiftType;
     permissions: string[];
     manager_pin?: string;
     commission_rate?: number;
-  }): Observable<{ staff: StaffMember }> {
-    return this.api.post<{ staff: StaffMember }>('/staff', payload).pipe(
-      catchError(() => {
-        const created: StaffMember = {
-          id: Date.now(),
-          name: payload.name,
-          username: payload.username,
-          email: payload.email,
-          role: payload.role,
-          permissions: payload.permissions,
-          commission_rate: payload.commission_rate ?? 0,
-          is_active: true,
-          branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' },
-        };
-        this.fallbackStaff = [...this.fallbackStaff, created];
-        return of({ staff: created });
+  }): Observable<{ staff: StaffMember; message?: string }> {
+    return this.api.post<{ staff: StaffMember; message?: string }>('/staff', payload).pipe(
+      catchError((err) => {
+        // Only fall back to local store when API server is genuinely offline (status 0)
+        if (err.status === 0) {
+          const slug = (payload.username || payload.name).toLowerCase().replace(/[^a-z0-9]/g, '') || 'user';
+          const created: StaffMember = {
+            id: Date.now(),
+            name: payload.name,
+            username: payload.username || slug,
+            email: payload.email || `${slug}@adomerp.local`,
+            role: payload.role,
+            designation: payload.designation,
+            assigned_shift: payload.assigned_shift,
+            permissions: payload.permissions,
+            commission_rate: payload.commission_rate ?? 0,
+            is_active: true,
+            branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' },
+          };
+          this.fallbackStaff = [...this.fallbackStaff, created];
+          return of({ staff: created, message: `User "${created.name}" created (offline mode).` });
+        }
+        return throwError(() => err);
       })
     );
   }
 
   updateStaffPermissions(
     id: number,
-    payload: { role?: StaffMember['role']; permissions: string[]; is_active?: boolean }
-  ): Observable<{ staff: StaffMember }> {
-    return this.api.patch<{ staff: StaffMember }>(`/staff/${id}/permissions`, payload).pipe(
-      catchError(() => {
-        this.fallbackStaff = this.fallbackStaff.map((s) =>
-          s.id === id ? { ...s, ...payload } : s
-        );
-        const updated = this.fallbackStaff.find((s) => s.id === id) ?? this.fallbackStaff[0];
-        return of({ staff: updated });
+    payload: { role?: StaffMember['role']; designation?: string; assigned_shift?: ShiftType; permissions: string[]; is_active?: boolean }
+  ): Observable<{ staff: StaffMember; message?: string }> {
+    return this.api.patch<{ staff: StaffMember; message?: string }>(`/staff/${id}/permissions`, payload).pipe(
+      catchError((err) => {
+        if (err.status === 0) {
+          this.fallbackStaff = this.fallbackStaff.map((s) =>
+            s.id === id ? { ...s, ...payload } : s
+          );
+          const updated = this.fallbackStaff.find((s) => s.id === id) ?? this.fallbackStaff[0];
+          return of({ staff: updated, message: 'User access updated.' });
+        }
+        return throwError(() => err);
       })
     );
   }
