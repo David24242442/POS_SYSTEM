@@ -1,14 +1,14 @@
     <div class="page-header">
       <div>
-        <h1>Branches, Thermal Printer, Vertical &amp; Theme</h1>
-        <p>Configure your white &amp; light-purple accent palette, ESC/POS printer width, receipts, language, and vertical.</p>
+        <h1>Settings</h1>
+        <p>Customize store details, receipts, printers, and appearance.</p>
       </div>
     </div>
 
     <div class="grid-2" style="margin-bottom:18px;">
       <div class="card">
-        <h3>White &amp; Light Purple Theme Presets</h3>
-        <p class="sub" style="margin:6px 0 16px;">Crisp pure white cards (#ffffff) on a soft lavender canvas (#f8f7fc).</p>
+        <h3>Color Theme</h3>
+        <p class="sub" style="margin:6px 0 16px;">Choose your accent palette for ADOM.</p>
         <div class="preset-grid">
           @for (p of presets; track p.key) {
             <button class="preset-card" [class.active]="theme.brandPreset() === p.key" (click)="theme.setPreset(p.key)">
@@ -20,8 +20,8 @@
       </div>
 
       <div class="card">
-        <h3>Industry Vertical Preset</h3>
-        <p class="sub" style="margin:6px 0 16px;">Select your trade — floor labels, KPIs, and vocabulary adapt automatically.</p>
+        <h3>Business Mode</h3>
+        <p class="sub" style="margin:6px 0 16px;">Adapt labels and floor view for your business type.</p>
         <div class="vertical-list">
           @for (v of verticalList; track v.key) {
             <button class="vertical-card" [class.active]="theme.vertical() === v.key" (click)="theme.setVertical(v.key)">
@@ -38,12 +38,11 @@
       </div>
     </div>
 
-    <!-- Store, Language & ESC/POS Thermal Printer Settings (laravel-easy-pos + Posnic) -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <div>
-          <h3>Store, Receipt &amp; ESC/POS Thermal Printer Settings</h3>
-          <p class="sub" style="margin:4px 0 0;">Saved to MySQL settings table (58mm/80mm thermal bridge &amp; multi-language receipts).</p>
+          <h3>Store &amp; Receipt Settings</h3>
+          <p class="sub" style="margin:4px 0 0;">Configure receipt text, paper width, and language.</p>
         </div>
         <button class="btn btn-primary" (click)="saveStoreSettings()">{{ savedMsg() || 'Save Settings' }}</button>
       </div>
@@ -51,16 +50,16 @@
       <div class="form-grid">
         <label>Store Name <input class="input" [(ngModel)]="storeSettings['store_name']" /></label>
         <label>Currency Symbol <input class="input" [(ngModel)]="storeSettings['currency_symbol']" /></label>
-        <label>ESC/POS Paper Width
+        <label>Receipt Paper Width
           <select class="select" [(ngModel)]="storeSettings['printer_width']">
-            <option value="80mm">80mm Standard Thermal (48 cols)</option>
-            <option value="58mm">58mm Mini Thermal (32 cols)</option>
+            <option value="80mm">80mm Standard Thermal</option>
+            <option value="58mm">58mm Compact Thermal</option>
           </select>
         </label>
-        <label>Interface / Receipt Language (Posnic i18n)
+        <label>Language
           <select class="select" [(ngModel)]="storeSettings['language']">
             <option value="en">English (EN)</option>
-            <option value="ur">Roman Urdu / English (UR)</option>
+            <option value="ur">Urdu / English (UR)</option>
             <option value="es">Español (ES)</option>
             <option value="fr">Français (FR)</option>
           </select>

@@ -1,79 +1,65 @@
-<div class="min-h-screen bg-[#f8f7fc] flex items-center justify-center p-4 md:p-8">
-  <div class="w-full max-w-6xl bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-    <!-- Left Purple Benefits Panel -->
-    <div class="lg:col-span-5 bg-gradient-to-br from-purple-700 via-violet-600 to-indigo-700 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-      <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8">
+  <div class="adom-fade-up w-full max-w-5xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left ADOM Brand Panel -->
+    <div class="lg:col-span-5 bg-gradient-to-br from-[#0D2137] via-[#122D4A] to-[#157A75] text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#E9AB2D]/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-[#C94B2A]/20 blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10">
-        <div class="flex items-center gap-3 mb-7">
-          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center font-black text-xl border border-white/25">Z</div>
+        <div class="flex items-center gap-3.5 mb-8">
+          <div class="w-12 h-12 rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center">
+            <img src="/assets/adom-mark.png" alt="ADOM" class="w-full h-full object-contain adom-logo-float" />
+          </div>
           <div>
-            <div class="font-extrabold text-lg leading-tight">Zyra ERP &amp; POS</div>
-            <div class="text-xs text-purple-100/90">Multi-Branch Business Onboarding</div>
+            <div class="font-black text-xl tracking-[0.14em] leading-none">ADOM</div>
+            <div class="text-[11px] text-[#E9AB2D] font-bold tracking-[0.18em] uppercase mt-1">
+              ERP &amp; POS Systems
+            </div>
           </div>
         </div>
 
-        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight mb-2">Launch Your Central ERP + Branch POS</h2>
-        <p class="text-sm text-purple-100/90 mb-7">
-          Provision your MySQL branch terminal and link directly to PostgreSQL Central with Manager-approved inventory and period closings.
+        <h2 class="text-2xl font-extrabold leading-tight mb-2">Get Started with ADOM</h2>
+        <p class="text-sm text-slate-200/90 mb-7">
+          Set up your business workspace in under a minute.
         </p>
 
-        <div class="space-y-3.5">
-          <div class="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/15">
-            <span class="text-lg">⚡</span>
+        <div class="space-y-3">
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
+            <span class="w-8 h-8 rounded-xl bg-[#E9AB2D]/25 text-[#E9AB2D] flex items-center justify-center font-bold">⚡</span>
             <div>
-              <div class="font-bold text-sm">Quick Setup</div>
-              <div class="text-xs text-purple-100/85">Instant branch code, cashier terminal, and POS catalog ready in seconds.</div>
+              <div class="font-bold text-sm">Fast Setup</div>
+              <div class="text-xs text-slate-200/80">Ready for sales and inventory instantly.</div>
             </div>
           </div>
-          <div class="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/15">
-            <span class="text-lg">🛡</span>
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
+            <span class="w-8 h-8 rounded-xl bg-[#157A75]/40 text-teal-200 flex items-center justify-center font-bold">✓</span>
             <div>
-              <div class="font-bold text-sm">Enterprise Approval Gate</div>
-              <div class="text-xs text-purple-100/85">Only Manager-verified inventory and sales sync to Central PostgreSQL.</div>
+              <div class="font-bold text-sm">Manager Approvals</div>
+              <div class="text-xs text-slate-200/80">Verified stock and daily closings.</div>
             </div>
           </div>
-          <div class="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/15">
-            <span class="text-lg">🌐</span>
+          <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
+            <span class="w-8 h-8 rounded-xl bg-[#C94B2A]/35 text-orange-200 flex items-center justify-center font-bold">◎</span>
             <div>
-              <div class="font-bold text-sm">Offline-First Terminal</div>
-              <div class="text-xs text-purple-100/85">Keep selling on MySQL Client even without internet; sync later automatically.</div>
-            </div>
-          </div>
-          <div class="flex items-start gap-3 p-3 rounded-2xl bg-white/10 border border-white/15">
-            <span class="text-lg">📊</span>
-            <div>
-              <div class="font-bold text-sm">EOD / EOW / EOM / EOY Closings</div>
-              <div class="text-xs text-purple-100/85">Flexible till reconciliation with cash variance tracking and PDF exports.</div>
+              <div class="font-bold text-sm">All-in-One Control</div>
+              <div class="text-xs text-slate-200/80">POS, HR, Finance, and Reports unified.</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="relative z-10 grid grid-cols-3 gap-3 pt-6 mt-7 border-t border-white/20">
-        <div>
-          <div class="text-lg font-extrabold">16+</div>
-          <div class="text-[11px] text-purple-100/80">ERP Modules</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold">PIN</div>
-          <div class="text-[11px] text-purple-100/80">Manager Auth</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold">PDF</div>
-          <div class="text-[11px] text-purple-100/80">Thermal + A4</div>
-        </div>
+      <div class="relative z-10 flex items-center gap-1.5 pt-6 mt-6 border-t border-white/15">
+        <span class="h-1.5 w-8 rounded-full bg-[#E9AB2D]"></span>
+        <span class="h-1.5 w-8 rounded-full bg-[#157A75]"></span>
+        <span class="h-1.5 w-8 rounded-full bg-[#C94B2A]"></span>
       </div>
     </div>
 
-    <!-- Right White Registration Form -->
+    <!-- Right Clean Registration Form -->
     <div class="lg:col-span-7 p-8 md:p-10 bg-white flex flex-col justify-center">
       <div class="mb-6">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold mb-2.5 border border-purple-100">
-          ✦ New Workspace Registration
-        </span>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Create Your Account</h1>
-        <p class="text-sm text-slate-500 mt-1">Register a new business HQ or enter an existing Branch Code to join a central ERP network.</p>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-[#0D2137] tracking-tight">Create Account</h1>
+        <p class="text-sm text-slate-500 mt-1">Register your business or join an existing branch.</p>
       </div>
 
       @if (errorMessage()) {
@@ -82,131 +68,142 @@
         </div>
       }
 
-      <form (ngSubmit)="submit()" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <form (ngSubmit)="submit()" class="space-y-3.5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Business Name *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Business Name *</label>
             <input
               type="text"
               name="businessName"
               [(ngModel)]="businessName"
               required
-              placeholder="e.g. Zyra Mart Downtown"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              placeholder="ADOM Retail Store"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">First / Full Name *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Full Name *</label>
             <input
               type="text"
               name="firstName"
               [(ngModel)]="firstName"
               required
-              placeholder="e.g. David Mensah"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              placeholder="David Adom"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Business Contact Number *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Username</label>
+            <input
+              type="text"
+              name="username"
+              [(ngModel)]="username"
+              placeholder="Davidadom"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Phone Number *</label>
             <input
               type="tel"
               name="phone"
               [(ngModel)]="phone"
               required
               placeholder="+1 (555) 234-8910"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Email Address *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Email *</label>
             <input
               type="email"
               name="email"
               [(ngModel)]="email"
               required
-              placeholder="owner@yourbusiness.com"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
-            />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Landmark / Street Address</label>
-            <input
-              type="text"
-              name="landmark"
-              [(ngModel)]="landmark"
-              placeholder="240 Market Street, Suite 100"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              placeholder="name@business.com"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Referral / Branch Code (Optional)</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Branch Code (Optional)</label>
             <input
               type="text"
               name="referralCode"
               [(ngModel)]="referralCode"
-              placeholder="e.g. BR-001 to join existing branch"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              placeholder="BR-001"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Address / Landmark</label>
+          <input
+            type="text"
+            name="landmark"
+            [(ngModel)]="landmark"
+            placeholder="Street address or landmark"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Password *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Password *</label>
             <div class="relative">
               <input
                 [type]="showPassword() ? 'text' : 'password'"
                 name="password"
                 [(ngModel)]="password"
                 required
-                placeholder="Minimum 6 characters"
-                class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+                placeholder="Min 6 characters"
+                class="w-full px-3.5 py-2.5 pr-14 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
               />
               <button
                 type="button"
                 (click)="showPassword.set(!showPassword())"
-                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-600"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#157A75]"
               >
                 {{ showPassword() ? 'Hide' : 'Show' }}
               </button>
             </div>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Confirm Password *</label>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Confirm Password *</label>
             <input
               [type]="showPassword() ? 'text' : 'password'"
               name="confirmPassword"
               [(ngModel)]="confirmPassword"
               required
               placeholder="Re-enter password"
-              class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 bg-purple-50/30 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/60 text-sm text-[#0D2137] focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white"
             />
           </div>
         </div>
 
-        <label class="flex items-center gap-2.5 text-sm text-slate-600 pt-1 cursor-pointer select-none">
-          <input type="checkbox" [(ngModel)]="acceptTerms" name="acceptTerms" class="rounded border-purple-300 text-purple-600 focus:ring-purple-500" />
-          <span>I accept the <strong class="text-purple-700">Zyra ERP Terms &amp; Dual-DB Governance Policy</strong></span>
+        <label class="flex items-center gap-2 text-sm text-slate-600 pt-1 cursor-pointer select-none">
+          <input type="checkbox" [(ngModel)]="acceptTerms" name="acceptTerms" class="rounded border-slate-300 text-[#157A75] focus:ring-[#157A75]" />
+          <span>I accept the <strong class="text-[#0D2137]">ADOM Terms &amp; Conditions</strong></span>
         </label>
 
         <button
           type="submit"
           [disabled]="loading()"
-          class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition disabled:opacity-60"
+          class="w-full py-3.5 px-6 rounded-xl bg-[#0D2137] hover:bg-[#157A75] text-white font-bold text-sm shadow-lg shadow-[#0D2137]/15 transition disabled:opacity-60"
         >
-          {{ loading() ? 'Creating Business Workspace…' : 'Register Business & Launch ERP' }}
+          {{ loading() ? 'Creating account…' : 'Create Account' }}
         </button>
       </form>
 
       <p class="text-center text-sm text-slate-500 mt-5">
-        Already have an ERP account?
-        <a routerLink="/login" class="font-bold text-purple-700 hover:text-purple-900 underline underline-offset-2">
+        Already have an account?
+        <a routerLink="/login" class="font-bold text-[#157A75] hover:text-[#0D2137] underline underline-offset-2">
           Sign In
         </a>
       </p>

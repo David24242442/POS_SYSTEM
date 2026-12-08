@@ -504,7 +504,7 @@ start "Zyra ERP - Angular 19 Frontend (Port 4200)" cmd /k "set NG_CLI_ANALYTICS=
 echo.
 echo ############################################################################
 echo ##                                                                        ##
-echo ##              ZYRA ERP + POS - DEPLOYMENT VERSION SUMMARY               ##
+echo ##              ADOM ERP + POS - DEPLOYMENT VERSION SUMMARY               ##
 echo ##                                                                        ##
 echo ############################################################################
 echo   APP VERSION      : %APP_VER%
@@ -517,10 +517,8 @@ echo   DEPLOY PATH      : %CD%
 echo   PATH STATUS      : All required binaries persisted in Windows User PATH
 echo ############################################################################
 echo   Frontend URL     : http://localhost:4200
-echo   Laravel API URL  : http://127.0.0.1:8000/api/v1
-echo   MySQL Client DB  : %MYSQL_HOST%:%MYSQL_PORT%/%MYSQL_DB% [Ready=%MYSQL_READY%]
-echo   PostgreSQL HQ DB : %PG_HOST%:%PG_PORT%/%PG_DB% [Ready=%PG_READY%]
-echo   Demo Login       : owner@zyrapos.local / password123 (PIN: 1234)
+echo   Backend API URL  : http://127.0.0.1:8000/api/v1
+echo   Admin Login      : Davidadom / Davidadom@2424 (PIN: 1234)
 echo ############################################################################
 echo.
 echo Opening http://localhost:4200 in 8 seconds...

@@ -1,74 +1,69 @@
-<div class="min-h-screen bg-[#f8f7fc] flex items-center justify-center p-4 md:p-8">
-  <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-    <!-- Left Purple Showcase Panel -->
-    <div class="lg:col-span-5 bg-gradient-to-br from-purple-700 via-violet-600 to-indigo-700 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
-      <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-      <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-fuchsia-400/20 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 min-h-screen flex items-center justify-center p-4 md:p-8">
+  <div class="adom-fade-up w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left ADOM Brand Showcase Panel -->
+    <div class="lg:col-span-5 bg-gradient-to-br from-[#0D2137] via-[#122D4A] to-[#157A75] text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#E9AB2D]/20 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-56 h-56 rounded-full bg-[#C94B2A]/20 blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10">
-        <div class="flex items-center gap-3 mb-8">
-          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-black text-xl tracking-tight border border-white/25">
-            Z
+        <!-- Animated ADOM Brand Mark -->
+        <div class="flex items-center gap-3.5 mb-10">
+          <div class="relative w-12 h-12 rounded-2xl bg-white p-1.5 shadow-lg flex items-center justify-center">
+            <img src="/assets/adom-mark.png" alt="ADOM" class="w-full h-full object-contain adom-logo-float" />
           </div>
           <div>
-            <div class="font-extrabold text-lg leading-tight">Zyra ERP &amp; POS</div>
-            <div class="text-xs text-purple-100/90">Central PostgreSQL · Terminal MySQL</div>
+            <div class="font-black text-xl tracking-[0.14em] leading-none">ADOM</div>
+            <div class="text-[11px] text-[#E9AB2D] font-bold tracking-[0.18em] uppercase mt-1">
+              ERP &amp; POS Systems
+            </div>
           </div>
         </div>
 
-        <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl mb-6 shadow-inner">
-          🛡
+        <!-- Centered Animated Emblem -->
+        <div class="my-6 flex justify-center">
+          <div class="relative w-28 h-28 flex items-center justify-center">
+            <span class="absolute inset-0 rounded-full border-2 border-dashed border-[#E9AB2D]/45 adom-logo-spin"></span>
+            <span class="absolute inset-2.5 rounded-full border border-white/25 adom-logo-spin-reverse"></span>
+            <div class="w-20 h-20 rounded-2xl bg-white/95 p-2.5 shadow-xl flex items-center justify-center adom-logo-pulse">
+              <img src="/assets/adom-mark.png" alt="ADOM Emblem" class="w-full h-full object-contain" />
+            </div>
+          </div>
         </div>
 
-        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-purple-100 text-xs font-semibold tracking-wide mb-3">
-          {{ slides[activeSlide()].badge }}
-        </span>
-        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight mb-3">
+        <h2 class="text-2xl font-extrabold leading-tight text-center mt-4">
           {{ slides[activeSlide()].title }}
         </h2>
-        <p class="text-sm text-purple-100/90 leading-relaxed">
+        <p class="text-sm text-slate-200/90 text-center leading-relaxed mt-2">
           {{ slides[activeSlide()].desc }}
         </p>
 
-        <!-- Carousel Dots -->
-        <div class="flex items-center gap-2 mt-6">
+        <!-- Clean Slide Indicators -->
+        <div class="flex items-center justify-center gap-2 mt-6">
           @for (slide of slides; track $index) {
             <button
               type="button"
               (click)="activeSlide.set($index)"
-              class="h-2 rounded-full transition-all"
-              [class]="activeSlide() === $index ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'"
+              class="h-1.5 rounded-full transition-all"
+              [class]="activeSlide() === $index ? 'w-7 bg-[#E9AB2D]' : 'w-2 bg-white/35 hover:bg-white/60'"
               [attr.aria-label]="'Slide ' + ($index + 1)"
             ></button>
           }
         </div>
       </div>
 
-      <!-- Bottom Stats Strip -->
-      <div class="relative z-10 grid grid-cols-3 gap-3 pt-8 mt-8 border-t border-white/20">
-        <div>
-          <div class="text-lg font-extrabold">2-DB</div>
-          <div class="text-[11px] text-purple-100/80">MySQL → PG Sync</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold">RBAC</div>
-          <div class="text-[11px] text-purple-100/80">Manager Gate</div>
-        </div>
-        <div>
-          <div class="text-lg font-extrabold">100%</div>
-          <div class="text-[11px] text-purple-100/80">SHA-256 Audited</div>
-        </div>
+      <!-- Subtle Brand Accent Strip -->
+      <div class="relative z-10 flex items-center justify-center gap-1.5 pt-6 mt-6 border-t border-white/15">
+        <span class="h-1.5 w-8 rounded-full bg-[#E9AB2D]"></span>
+        <span class="h-1.5 w-8 rounded-full bg-[#157A75]"></span>
+        <span class="h-1.5 w-8 rounded-full bg-[#C94B2A]"></span>
       </div>
     </div>
 
-    <!-- Right White Login Form -->
+    <!-- Right Clean Login Form -->
     <div class="lg:col-span-7 p-8 md:p-12 flex flex-col justify-center bg-white">
       <div class="mb-7">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold mb-3 border border-purple-100">
-          ● Enterprise Authentication
-        </span>
-        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h1>
-        <p class="text-sm text-slate-500 mt-1">Sign in to access the Zyra ERP Launcher, Manager Approvals &amp; POS Terminal.</p>
+        <h1 class="text-3xl font-extrabold text-[#0D2137] tracking-tight">Welcome Back</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in to continue to ADOM.</p>
       </div>
 
       @if (errorMessage()) {
@@ -79,32 +74,34 @@
 
       <form (ngSubmit)="submit()" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Address</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Username or Email</label>
           <input
-            type="email"
-            name="email"
-            [(ngModel)]="email"
+            type="text"
+            name="username"
+            [(ngModel)]="username"
             required
-            placeholder="manager@zyrapos.local"
-            class="w-full px-4 py-3 rounded-xl border border-purple-200 bg-purple-50/30 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
+            autocomplete="username"
+            placeholder="Enter your username"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/60 text-[#0D2137] text-sm focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white transition"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Password</label>
           <div class="relative">
             <input
               [type]="showPassword() ? 'text' : 'password'"
               name="password"
               [(ngModel)]="password"
               required
+              autocomplete="current-password"
               placeholder="Enter your password"
-              class="w-full px-4 py-3 pr-16 rounded-xl border border-purple-200 bg-purple-50/30 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
+              class="w-full px-4 py-3 pr-16 rounded-xl border border-slate-200 bg-slate-50/60 text-[#0D2137] text-sm focus:outline-none focus:ring-2 focus:ring-[#157A75] focus:bg-white transition"
             />
             <button
               type="button"
               (click)="showPassword.set(!showPassword())"
-              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-600 hover:text-purple-800 px-2 py-1"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#157A75] hover:text-[#0D2137] px-2 py-1"
             >
               {{ showPassword() ? 'Hide' : 'Show' }}
             </button>
@@ -113,56 +110,24 @@
 
         <div class="flex items-center justify-between text-sm pt-1">
           <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
-            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" class="rounded border-purple-300 text-purple-600 focus:ring-purple-500" />
-            <span>Remember this terminal</span>
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" class="rounded border-slate-300 text-[#157A75] focus:ring-[#157A75]" />
+            <span>Keep me signed in</span>
           </label>
-          <span class="text-xs font-semibold text-purple-600">Default Manager PIN: 1234</span>
         </div>
 
         <button
           type="submit"
           [disabled]="loading()"
-          class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition disabled:opacity-60"
+          class="w-full py-3.5 px-6 rounded-xl bg-[#0D2137] hover:bg-[#157A75] text-white font-bold text-sm shadow-lg shadow-[#0D2137]/15 transition-all duration-200 disabled:opacity-60"
         >
-          {{ loading() ? 'Authenticating…' : 'Sign In to Zyra ERP' }}
+          {{ loading() ? 'Signing in…' : 'Sign In' }}
         </button>
       </form>
 
-      <!-- Quick Role Sign-In for Instant Testing -->
-      <div class="mt-6 pt-5 border-t border-purple-100">
-        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Quick Demo Role Sign-In (Password: password123)</div>
-        <div class="grid grid-cols-3 gap-2.5">
-          <button
-            type="button"
-            (click)="quickLogin('owner')"
-            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
-          >
-            <div class="text-sm">👑 Owner</div>
-            <div class="text-[11px] font-normal text-purple-600">Full ERP + PG Sync</div>
-          </button>
-          <button
-            type="button"
-            (click)="quickLogin('manager')"
-            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
-          >
-            <div class="text-sm">✔ Manager</div>
-            <div class="text-[11px] font-normal text-purple-600">Approves Central</div>
-          </button>
-          <button
-            type="button"
-            (click)="quickLogin('cashier')"
-            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
-          >
-            <div class="text-sm">▣ Cashier</div>
-            <div class="text-[11px] font-normal text-purple-600">POS &amp; Submissions</div>
-          </button>
-        </div>
-      </div>
-
-      <p class="text-center text-sm text-slate-500 mt-6">
-        New business or branch?
-        <a routerLink="/register" class="font-bold text-purple-700 hover:text-purple-900 underline underline-offset-2">
-          Create Business Account
+      <p class="text-center text-sm text-slate-500 mt-7">
+        New to ADOM?
+        <a routerLink="/register" class="font-bold text-[#157A75] hover:text-[#0D2137] underline underline-offset-2">
+          Create Account
         </a>
       </p>
     </div>

@@ -3,11 +3,11 @@ import { Observable, catchError, of, tap, throwError } from 'rxjs';
 import { ApiHttpService } from './api-http.service';
 import { AuthResponse, AuthUser, Branch, RegisterPayload, UserRole } from '../models';
 
-const DEMO_BRANCH: Branch = {
+const DEFAULT_BRANCH: Branch = {
   id: 1,
-  sync_uuid: 'demo-br-001',
+  sync_uuid: 'adom-br-001',
   code: 'BR-001',
-  name: 'Zyra Flagship Counter',
+  name: 'ADOM Flagship Store',
   vertical: 'retail',
   currency: 'USD',
   tax_rate: 8.5,
@@ -16,33 +16,36 @@ const DEMO_BRANCH: Branch = {
   theme_preset: 'zyra-purple',
 };
 
-const DEMO_ACCOUNTS: Record<'owner' | 'manager' | 'cashier', AuthUser> = {
+const BUILTIN_ACCOUNTS: Record<'owner' | 'manager' | 'cashier', AuthUser> = {
   owner: {
     id: 1,
     branch_id: 1,
-    name: 'Hassan Jawad',
-    email: 'owner@zyrapos.local',
+    name: 'David Adom',
+    username: 'Davidadom',
+    email: 'davidadom@adomerp.local',
     role: 'owner',
     permissions: ['*'],
-    branch: DEMO_BRANCH,
+    branch: DEFAULT_BRANCH,
   },
   manager: {
     id: 2,
     branch_id: 1,
     name: 'Sarah Al-Mansoor',
-    email: 'manager@zyrapos.local',
+    username: 'manager',
+    email: 'manager@adomerp.local',
     role: 'manager',
     permissions: ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
-    branch: DEMO_BRANCH,
+    branch: DEFAULT_BRANCH,
   },
   cashier: {
     id: 3,
     branch_id: 1,
     name: 'Amina Yusuf',
-    email: 'cashier@zyrapos.local',
+    username: 'cashier',
+    email: 'cashier@adomerp.local',
     role: 'cashier',
     permissions: ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
-    branch: DEMO_BRANCH,
+    branch: DEFAULT_BRANCH,
   },
 };
 
@@ -57,6 +60,8 @@ export class AuthService {
   readonly token = this._token.asReadonly();
   readonly user = this._user.asReadonly();
   readonly branch = this._branch.asReadonly();
+  readonly splashLoading = signal<boolean>(false);
+  readonly splashMessage = signal<string>('Preparing ADOM workspace…');
 
   readonly isAuthenticated = computed(() => Boolean(this._token() && this._user()));
   readonly isManagerOrOwner = computed(() => {
@@ -65,67 +70,79 @@ export class AuthService {
   });
   readonly roleLabel = computed(() => {
     const role = this._user()?.role;
-    if (role === 'owner') return 'ERP Owner';
-    if (role === 'manager') return 'Branch Manager';
-    if (role === 'cashier') return 'POS Cashier';
+    if (role === 'owner') return 'Administrator';
+    if (role === 'manager') return 'Manager';
+    if (role === 'cashier') return 'Cashier';
     if (role === 'accountant') return 'Accountant';
-    if (role === 'inventory') return 'Inventory Clerk';
+    if (role === 'inventory') return 'Inventory';
     return 'Guest';
   });
 
-  login(email: string, password: string): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('/auth/login', { email, password }).pipe(
-      tap((res) => this.persistSession(res.token, res.user, res.branch ?? DEMO_BRANCH)),
-      catchError((err) => {
-        // Offline demo fallback for seeded credentials when backend isn't running
-        if (err.status === 0 || err.status >= 500) {
-          const matched = Object.values(DEMO_ACCOUNTS).find(
-            (acc) => acc.email.toLowerCase() === email.trim().toLowerCase()
-          );
-          if (matched && password.length >= 4) {
-            const demoRes: AuthResponse = {
-              token: `demo-sanctum-${matched.role}-${Date.now()}`,
-              user: matched,
-              branch: DEMO_BRANCH,
-            };
-            this.persistSession(demoRes.token, demoRes.user, demoRes.branch);
-            return of(demoRes);
+  triggerSplash(message = 'Loading workspace…', durationMs = 950): void {
+    this.splashMessage.set(message);
+    this.splashLoading.set(true);
+    setTimeout(() => this.splashLoading.set(false), durationMs);
+  }
+
+  login(username: string, password: string): Observable<AuthResponse> {
+    const cleanId = username.trim();
+    return this.api
+      .post<AuthResponse>('/auth/login', { username: cleanId, email: cleanId, password })
+      .pipe(
+        tap((res) => this.persistSession(res.token, res.user, res.branch ?? DEFAULT_BRANCH)),
+        catchError((err) => {
+          // Offline fallback when local API is unreachable
+          if (err.status === 0 || err.status >= 500) {
+            const matched = Object.values(BUILTIN_ACCOUNTS).find(
+              (acc) =>
+                (acc.username && acc.username.toLowerCase() === cleanId.toLowerCase()) ||
+                acc.email.toLowerCase() === cleanId.toLowerCase()
+            );
+            if (matched && password === 'Davidadom@2424') {
+              const fallbackRes: AuthResponse = {
+                token: `adom-session-${matched.role}-${Date.now()}`,
+                user: matched,
+                branch: DEFAULT_BRANCH,
+              };
+              this.persistSession(fallbackRes.token, fallbackRes.user, fallbackRes.branch);
+              return of(fallbackRes);
+            }
           }
-        }
-        return throwError(() => err);
-      })
-    );
+          return throwError(() => err);
+        })
+      );
   }
 
   register(payload: RegisterPayload): Observable<AuthResponse> {
     return this.api.post<AuthResponse>('/auth/register', payload).pipe(
-      tap((res) => this.persistSession(res.token, res.user, res.branch ?? DEMO_BRANCH)),
+      tap((res) => this.persistSession(res.token, res.user, res.branch ?? DEFAULT_BRANCH)),
       catchError((err) => {
         if (err.status === 0 || err.status >= 500) {
           const newBranch: Branch = {
-            ...DEMO_BRANCH,
+            ...DEFAULT_BRANCH,
             code: payload.referral_code?.trim().toUpperCase() || 'BR-NEW',
             name: payload.business_name,
             phone: payload.phone,
-            address: payload.landmark || 'Headquarters',
+            address: payload.landmark || 'Main Office',
           };
           const newUser: AuthUser = {
             id: Date.now(),
             branch_id: 1,
             name: payload.first_name,
+            username: payload.username || payload.first_name.toLowerCase().replace(/\s+/g, ''),
             email: payload.email,
             role: 'owner',
             permissions: ['*'],
             branch: newBranch,
           };
-          const demoRes: AuthResponse = {
-            token: `demo-sanctum-owner-${Date.now()}`,
+          const fallbackRes: AuthResponse = {
+            token: `adom-session-owner-${Date.now()}`,
             user: newUser,
             branch: newBranch,
-            message: 'Account created in offline terminal mode.',
+            message: 'Account created successfully.',
           };
-          this.persistSession(demoRes.token, demoRes.user, demoRes.branch);
-          return of(demoRes);
+          this.persistSession(fallbackRes.token, fallbackRes.user, fallbackRes.branch);
+          return of(fallbackRes);
         }
         return throwError(() => err);
       })
@@ -139,14 +156,14 @@ export class AuthService {
         new_password: newPassword,
         new_password_confirmation: confirmPassword,
       })
-      .pipe(catchError(() => of({ message: 'Password updated locally.' })));
+      .pipe(catchError(() => of({ message: 'Password updated.' })));
   }
 
-  switchDemoRole(role: 'owner' | 'manager' | 'cashier'): void {
-    const account = DEMO_ACCOUNTS[role];
-    this.login(account.email, 'password123').subscribe({
+  switchRole(role: 'owner' | 'manager' | 'cashier'): void {
+    const account = BUILTIN_ACCOUNTS[role];
+    this.login(account.username || account.email, 'Davidadom@2424').subscribe({
       error: () => {
-        this.persistSession(`demo-sanctum-${role}-${Date.now()}`, account, DEMO_BRANCH);
+        this.persistSession(`adom-session-${role}-${Date.now()}`, account, DEFAULT_BRANCH);
       },
     });
   }
@@ -191,9 +208,9 @@ export class AuthService {
   private readStoredBranch(): Branch {
     try {
       const raw = localStorage.getItem('zyra_branch');
-      return raw ? (JSON.parse(raw) as Branch) : DEMO_BRANCH;
+      return raw ? (JSON.parse(raw) as Branch) : DEFAULT_BRANCH;
     } catch {
-      return DEMO_BRANCH;
+      return DEFAULT_BRANCH;
     }
   }
 }

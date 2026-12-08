@@ -33,7 +33,7 @@ class ZyraDemoSeeder extends Seeder
 
         $branch = Branch::create([
             'code' => config('pos.branch_code', 'BR-001'),
-            'name' => config('pos.branch_name', 'Zyra Flagship Counter'),
+            'name' => config('pos.branch_name', 'ADOM Flagship Store'),
             'vertical' => config('pos.default_vertical', 'retail'),
             'currency' => config('pos.currency', 'USD'),
             'tax_rate' => config('pos.tax_rate', 8.5),
@@ -46,9 +46,10 @@ class ZyraDemoSeeder extends Seeder
 
         $owner = User::create([
             'branch_id' => $branch->id,
-            'name' => 'Hassan Jawad',
-            'email' => 'owner@zyrapos.local',
-            'password' => Hash::make('password123'),
+            'name' => 'David Adom',
+            'username' => 'Davidadom',
+            'email' => 'davidadom@adomerp.local',
+            'password' => Hash::make('Davidadom@2424'),
             'role' => 'owner',
             'permissions' => ['*'],
             'manager_pin' => Hash::make('1234'),
@@ -57,8 +58,9 @@ class ZyraDemoSeeder extends Seeder
         $manager = User::create([
             'branch_id' => $branch->id,
             'name' => 'Sarah Al-Mansoor',
-            'email' => 'manager@zyrapos.local',
-            'password' => Hash::make('password123'),
+            'username' => 'manager',
+            'email' => 'manager@adomerp.local',
+            'password' => Hash::make('Davidadom@2424'),
             'role' => 'manager',
             'permissions' => ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
             'manager_pin' => Hash::make('1234'),
@@ -67,8 +69,9 @@ class ZyraDemoSeeder extends Seeder
         $cashier = User::create([
             'branch_id' => $branch->id,
             'name' => 'Amina Yusuf',
-            'email' => 'cashier@zyrapos.local',
-            'password' => Hash::make('password123'),
+            'username' => 'cashier',
+            'email' => 'cashier@adomerp.local',
+            'password' => Hash::make('Davidadom@2424'),
             'role' => 'cashier',
             'permissions' => ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
             'commission_rate' => 2.5,

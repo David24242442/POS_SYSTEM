@@ -17,8 +17,9 @@
 
           <div class="receipt-sheet" [class.thermal80]="format() === '80mm'" [class.thermal58]="format() === '58mm'">
             <div class="sheet-head">
-              <h2>ZYRA POS</h2>
-              <p>Flagship Counter · Branch BR-001</p>
+              <img src="/assets/adom-mark.png" alt="ADOM" style="width:36px;height:36px;object-fit:contain;margin:0 auto 6px;" />
+              <h2>ADOM POS</h2>
+              <p>ADOM Flagship Store · BR-001</p>
               <p class="mono">Invoice: {{ sale.invoice_no }}</p>
               <p class="mono">{{ sale.created_at | date:'medium' }}</p>
             </div>
@@ -60,7 +61,7 @@
 
             <div class="divider"></div>
             <p class="footer-note">
-              MySQL Client · Sync: <strong>{{ sale.synced_to_central ? 'Synced to PostgreSQL Central' : 'Queued in Sync Outbox' }}</strong>
+              Thank you for shopping with <strong>ADOM</strong>!
             </p>
           </div>
 

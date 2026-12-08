@@ -21,13 +21,13 @@
       <div class="card">
         <div class="cart-head" style="margin-bottom:14px;">
           <div>
-            <h3>Held / Parked Carts</h3>
-            <small>Persisted in MySQL client (offline-resilient Posnic / Easy-POS till recovery)</small>
+            <h3>Held Orders</h3>
+            <small>Saved orders ready to resume anytime</small>
           </div>
           <button class="btn btn-secondary btn-sm" (click)="mode.set('counter')">Back to Counter</button>
         </div>
         @if (heldCarts().length === 0) {
-          <p style="color:var(--text-secondary);font-size:0.88rem;">No parked orders right now. Click "Hold Cart" on the POS counter to park an order.</p>
+          <p style="color:var(--text-secondary);font-size:0.88rem;">No parked orders right now. Click "Hold" on the POS counter to park an order.</p>
         } @else {
           <div class="held-grid">
             @for (h of heldCarts(); track h.id) {
@@ -93,12 +93,12 @@
           </div>
         </section>
 
-        <!-- Right: Active Cart with Per-Item Discount, Hold Cart & Split Tender -->
+        <!-- Right: Active Cart -->
         <aside class="card cart-pane">
           <div class="cart-head">
             <div>
               <h3>Active Cart</h3>
-              <small>Per-item discounts · Split tender · MySQL → PG</small>
+              <small>Discounts · Split payments</small>
             </div>
             <div style="display:flex;gap:6px;">
               <button class="btn btn-soft btn-sm" (click)="parkCurrentCart()" [disabled]="cart().length === 0">Hold</button>

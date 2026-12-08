@@ -275,6 +275,7 @@ export interface AuthUser {
   id: number;
   branch_id: number;
   name: string;
+  username?: string;
   email: string;
   role: UserRole;
   permissions: string[];
@@ -292,6 +293,7 @@ export interface AuthResponse {
 export interface RegisterPayload {
   business_name: string;
   first_name: string;
+  username?: string;
   phone: string;
   email: string;
   landmark?: string;

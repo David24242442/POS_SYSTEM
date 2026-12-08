@@ -188,7 +188,7 @@ class ClosingController extends Controller
         });
 
         return response()->json([
-            'message' => $this->periodLabel($period).' closing submitted to Manager for verification & Central PostgreSQL sync.',
+            'message' => $this->periodLabel($period).' closing submitted for manager approval.',
             'closing' => $result['closing'],
             'approval' => $result['approval'],
         ], 201);

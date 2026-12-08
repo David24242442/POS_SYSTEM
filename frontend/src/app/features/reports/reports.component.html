@@ -1,12 +1,12 @@
     <div class="page-header">
       <div>
-        <h1>Reports, PDF Exports &amp; Hash-Chained Audit Trail</h1>
-        <p>Date-range sales analytics, downloadable PDF reports (SimplePOS), and SHA-256 tamper-evident logs.</p>
+        <h1>Reports &amp; Activity Log</h1>
+        <p>Sales analytics, downloadable PDF exports, and verified activity history.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="btn btn-secondary" [href]="salesPdfUrl()" target="_blank" style="text-decoration:none;">⬇ Sales Report PDF</a>
-        <a class="btn btn-secondary" [href]="inventoryPdfUrl()" target="_blank" style="text-decoration:none;">⬇ Inventory Valuation PDF</a>
-        <button class="btn btn-primary" (click)="verifyChain()">Verify Audit Chain</button>
+        <a class="btn btn-secondary" [href]="salesPdfUrl()" target="_blank" style="text-decoration:none;">⬇ Sales PDF</a>
+        <a class="btn btn-secondary" [href]="inventoryPdfUrl()" target="_blank" style="text-decoration:none;">⬇ Inventory PDF</a>
+        <button class="btn btn-primary" (click)="verifyChain()">Verify Records</button>
       </div>
     </div>
 
@@ -96,18 +96,18 @@
     }
 
     @if (verification(); as v) {
-      <div class="card" style="margin-bottom:18px;border-left:4px solid rgb(var(--brand-600));">
-        <strong>Chain Integrity: {{ v.valid ? 'VALID — No Tampering Detected' : 'CHAIN BROKEN' }}</strong>
-        <div class="sub" style="margin-top:4px;font-family:monospace;">
-          Verified {{ v.total_entries }} entries · Head SHA-256: {{ v.head_hash }}
+      <div class="card" style="margin-bottom:18px;border-left:4px solid #157A75;">
+        <strong>Record Integrity: {{ v.valid ? 'Verified — All Records Intact' : 'Verification Alert' }}</strong>
+        <div class="sub" style="margin-top:4px;">
+          Verified {{ v.total_entries }} entries
         </div>
       </div>
     }
 
     <div class="card" style="overflow-x:auto;">
-      <h3 style="margin-bottom:12px;">Tamper-Evident Audit Log (SHA-256 Chain)</h3>
+      <h3 style="margin-bottom:12px;">Activity Log</h3>
       <table class="data-table">
-        <thead><tr><th>Action</th><th>Actor</th><th>Entity</th><th>Entry Hash</th><th>Time</th></tr></thead>
+        <thead><tr><th>Action</th><th>User</th><th>Record</th><th>Ref</th><th>Time</th></tr></thead>
         <tbody>
           @for (log of logs(); track log.id) {
             <tr>

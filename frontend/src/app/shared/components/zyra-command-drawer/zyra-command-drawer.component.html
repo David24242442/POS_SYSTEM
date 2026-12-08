@@ -1,11 +1,11 @@
     @if (open) {
       <div class="drawer-backdrop" (click)="close.emit()"></div>
-      <aside class="drawer" role="dialog" aria-label="Zyra Command Assistant">
+      <aside class="drawer" role="dialog" aria-label="ADOM Assistant">
         <header class="drawer-header">
           <div>
-            <span class="badge badge-brand">Built-in · $0 API Cost</span>
-            <h3>Zyra Command</h3>
-            <p>Ask &amp; act on your MySQL data in English or Roman Urdu</p>
+            <span class="badge badge-brand">ADOM Assistant</span>
+            <h3>Quick Commands</h3>
+            <p>Ask about sales, stock, or record expenses instantly</p>
           </div>
           <button class="btn btn-secondary btn-sm" (click)="close.emit()">✕</button>
         </header>
@@ -26,7 +26,7 @@
             </div>
           }
           @if (loading()) {
-            <div class="msg"><div class="bubble muted">Querying local MySQL engine…</div></div>
+            <div class="msg"><div class="bubble muted">Checking records…</div></div>
           }
         </div>
 
@@ -35,7 +35,7 @@
             class="input"
             [(ngModel)]="prompt"
             name="prompt"
-            placeholder="e.g. aaj ki sales dikhao · add expense 25 Ice"
+            placeholder="e.g. today's sales · add expense 25 Ice"
             autocomplete="off"
           />
           <button class="btn btn-primary" type="submit" [disabled]="loading() || !prompt.trim()">Run</button>

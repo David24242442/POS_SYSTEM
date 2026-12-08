@@ -1,68 +1,56 @@
-<div class="space-y-6">
+<div class="adom-fade-up space-y-6">
   <!-- Header -->
-  <div class="bg-white rounded-2xl border border-purple-100 p-5 md:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+  <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-slate-200/80 p-5 md:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
     <div>
-      <div class="flex items-center gap-2 mb-1">
-        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider">
-          PostgreSQL Central Sync Gate
-        </span>
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
-          Strict Manager Verification Policy
-        </span>
-      </div>
-      <h1 class="text-2xl font-extrabold text-slate-900">Manager Approval Queue</h1>
+      <h1 class="text-2xl font-extrabold text-[#0D2137]">Manager Approvals</h1>
       <p class="text-sm text-slate-500 mt-0.5">
-        Inventory creations, stock updates, and EOD/EOW/EOM/EOY sales closings stay on <strong>MySQL Client</strong> until a Manager approves them here to sync into <strong>PostgreSQL Central</strong>.
+        Verify stock updates and period sales closings before syncing to Head Office.
       </p>
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
-      <div class="flex items-center gap-2 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2">
-        <label class="text-xs font-bold text-purple-800 whitespace-nowrap">Manager PIN:</label>
+      <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        <label class="text-xs font-bold text-[#0D2137] whitespace-nowrap">Manager PIN:</label>
         <input
           type="password"
           [(ngModel)]="managerPin"
           placeholder="1234"
-          class="w-20 px-2 py-1 rounded-lg bg-white border border-purple-200 text-xs font-mono font-bold text-slate-900"
+          class="w-20 px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-mono font-bold text-[#0D2137]"
         />
       </div>
-      <a routerLink="/tills" class="px-4 py-2.5 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-purple-800 text-xs font-bold">
-        ◷ Submit Sales Closing
+      <a routerLink="/tills" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-[#0D2137] text-xs font-bold">
+        ◷ Tills &amp; Closing
       </a>
-      <a routerLink="/inventory" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold">
-        ◧ Inventory Catalog
+      <a routerLink="/inventory" class="px-4 py-2.5 rounded-xl bg-[#0D2137] hover:bg-[#157A75] text-white text-xs font-bold transition">
+        ◧ Inventory
       </a>
     </div>
   </div>
 
   <!-- Summary KPIs -->
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm">
-      <div class="text-xs font-bold uppercase tracking-wider text-amber-700">Pending Manager Review</div>
-      <div class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ summary().pending }}</div>
-      <div class="text-xs text-slate-500 mt-0.5">Waiting on verification</div>
+    <div class="bg-white/95 rounded-2xl border border-[#E9AB2D]/40 p-4 shadow-sm">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#9a6b0d]">Pending Review</div>
+      <div class="text-3xl font-extrabold text-[#0D2137] mt-1 tabular-nums">{{ summary().pending }}</div>
     </div>
-    <div class="bg-white rounded-2xl border border-purple-100 p-4 shadow-sm">
-      <div class="text-xs font-bold uppercase tracking-wider text-purple-700">Held in MySQL Outbox</div>
-      <div class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ summary().outbox_awaiting_approval }}</div>
-      <div class="text-xs text-slate-500 mt-0.5">Blocked from PostgreSQL until OK</div>
+    <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+      <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Queued for Sync</div>
+      <div class="text-3xl font-extrabold text-[#0D2137] mt-1 tabular-nums">{{ summary().outbox_awaiting_approval }}</div>
     </div>
-    <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm">
-      <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Approved &amp; Synced</div>
-      <div class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ summary().approved }}</div>
-      <div class="text-xs text-slate-500 mt-0.5">Accurate truth in PostgreSQL</div>
+    <div class="bg-white/95 rounded-2xl border border-[#157A75]/35 p-4 shadow-sm">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#157A75]">Approved</div>
+      <div class="text-3xl font-extrabold text-[#0D2137] mt-1 tabular-nums">{{ summary().approved }}</div>
     </div>
-    <div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm">
-      <div class="text-xs font-bold uppercase tracking-wider text-rose-700">Rejected Submissions</div>
-      <div class="text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">{{ summary().rejected }}</div>
-      <div class="text-xs text-slate-500 mt-0.5">Never synced to Central DB</div>
+    <div class="bg-white/95 rounded-2xl border border-[#C94B2A]/35 p-4 shadow-sm">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#C94B2A]">Rejected</div>
+      <div class="text-3xl font-extrabold text-[#0D2137] mt-1 tabular-nums">{{ summary().rejected }}</div>
     </div>
   </div>
 
   @if (feedback()) {
-    <div class="bg-purple-50 border border-purple-300 text-purple-900 rounded-2xl p-4 text-sm font-semibold flex items-center justify-between">
-      <span>✦ {{ feedback() }}</span>
-      <button type="button" (click)="feedback.set('')" class="text-xs font-bold text-purple-700 hover:underline">Dismiss</button>
+    <div class="bg-[#157A75]/10 border border-[#157A75]/30 text-[#0D2137] rounded-2xl p-4 text-sm font-semibold flex items-center justify-between">
+      <span>✓ {{ feedback() }}</span>
+      <button type="button" (click)="feedback.set('')" class="text-xs font-bold text-[#157A75] hover:underline">Dismiss</button>
     </div>
   }
 
@@ -75,28 +63,28 @@
         class="px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition"
         [class]="
           filter() === tab
-            ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
-            : 'bg-white text-slate-600 border-purple-100 hover:bg-purple-50'
+            ? 'bg-[#0D2137] text-white border-[#0D2137] shadow-sm'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
         "
       >
-        {{ tab === 'pending' ? '⏳ Pending (' + summary().pending + ')' : tab }}
+        {{ tab === 'pending' ? 'Pending (' + summary().pending + ')' : tab }}
       </button>
     }
   </div>
 
   <!-- Approval Cards -->
   @if (items().length === 0) {
-    <div class="bg-white rounded-2xl border border-purple-100 p-10 text-center">
-      <div class="text-3xl mb-2">✔</div>
-      <div class="font-bold text-slate-900">No {{ filter() === 'all' ? '' : filter() }} approval requests right now</div>
+    <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-10 text-center">
+      <div class="text-3xl mb-2 text-[#157A75]">✔</div>
+      <div class="font-bold text-[#0D2137]">No {{ filter() === 'all' ? '' : filter() }} requests</div>
       <p class="text-xs text-slate-500 mt-1">
-        Create/edit a product in Inventory and click <strong>Send for Approval</strong>, or submit an EOD/EOW/EOM/EOY closing from Tills.
+        Submit inventory changes or a sales closing to see them here.
       </p>
     </div>
   } @else {
     <div class="space-y-4">
       @for (item of items(); track item.id) {
-        <div class="bg-white rounded-2xl border border-purple-100 shadow-sm p-5 transition hover:border-purple-300">
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 shadow-sm p-5 transition hover:border-[#157A75]/50">
           <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
             <div class="space-y-2 flex-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -104,8 +92,8 @@
                   class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider"
                   [class]="
                     item.entity_type === 'inventory'
-                      ? 'bg-indigo-100 text-indigo-800'
-                      : 'bg-purple-100 text-purple-800'
+                      ? 'bg-[#0D2137]/10 text-[#0D2137]'
+                      : 'bg-[#E9AB2D]/20 text-[#9a6b0d]'
                   "
                 >
                   {{ item.entity_type === 'sales_closing' ? 'SALES CLOSING · ' + (item.period_type || 'EOD').toUpperCase() : item.entity_type }}
@@ -115,60 +103,58 @@
                   class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"
                   [class]="
                     item.status === 'approved'
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-[#157A75]/15 text-[#157A75]'
                       : item.status === 'rejected'
                       ? 'bg-rose-100 text-rose-800'
-                      : 'bg-amber-100 text-amber-800'
+                      : 'bg-[#E9AB2D]/20 text-[#9a6b0d]'
                   "
                 >
-                  {{ item.status === 'pending' ? 'Awaiting Manager' : item.status }}
+                  {{ item.status === 'pending' ? 'Pending' : item.status }}
                 </span>
                 @if (item.synced_to_central) {
-                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
-                    ✓ Synced to PostgreSQL Central
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#157A75]/10 text-[#157A75] text-[11px] font-bold">
+                    ✓ Synced to Head Office
                   </span>
                 }
               </div>
 
-              <h3 class="text-lg font-extrabold text-slate-900">{{ item.title }}</h3>
+              <h3 class="text-lg font-extrabold text-[#0D2137]">{{ item.title }}</h3>
               <div class="text-xs text-slate-500">
                 Submitted by <strong class="text-slate-700">{{ item.submitted_by_name }}</strong>
                 · {{ item.created_at | date: 'medium' }}
               </div>
 
-              <!-- Structured Data Grid -->
               <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 pt-2">
                 @for (entry of getSummaryEntries(item); track entry.label) {
-                  <div class="bg-[#f8f7fc] rounded-xl px-3 py-2 border border-purple-100/80">
+                  <div class="bg-[#F5F7FB] rounded-xl px-3 py-2 border border-slate-200/60">
                     <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ entry.label }}</div>
-                    <div class="text-xs font-extrabold text-slate-800 mt-0.5 tabular-nums truncate">{{ entry.value }}</div>
+                    <div class="text-xs font-extrabold text-[#0D2137] mt-0.5 tabular-nums truncate">{{ entry.value }}</div>
                   </div>
                 }
               </div>
 
               @if (item.review_notes) {
                 <div class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-600 mt-2">
-                  <strong>Manager Review ({{ item.reviewed_by_name }}):</strong> {{ item.review_notes }}
+                  <strong>Note ({{ item.reviewed_by_name }}):</strong> {{ item.review_notes }}
                 </div>
               }
             </div>
 
-            <!-- Manager Action Buttons -->
             @if (item.status === 'pending') {
-              <div class="flex flex-col gap-2 min-w-[230px]">
+              <div class="flex flex-col gap-2 min-w-[220px]">
                 <input
                   type="text"
                   [(ngModel)]="reviewNotes"
-                  placeholder="Optional manager verification note..."
-                  class="w-full px-3 py-2 rounded-xl border border-purple-200 text-xs bg-purple-50/30 focus:bg-white"
+                  placeholder="Optional note..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-slate-50/50 focus:bg-white"
                 />
                 <button
                   type="button"
                   [disabled]="busyId() === item.id"
                   (click)="approve(item)"
-                  class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white text-xs font-extrabold shadow-md shadow-purple-200 transition disabled:opacity-50"
+                  class="w-full py-2.5 px-4 rounded-xl bg-[#157A75] hover:bg-[#0D2137] text-white text-xs font-extrabold shadow-sm transition disabled:opacity-50"
                 >
-                  {{ busyId() === item.id ? 'Syncing to Central…' : '✔ Approve & Sync to PostgreSQL' }}
+                  {{ busyId() === item.id ? 'Approving…' : '✔ Approve & Sync' }}
                 </button>
                 <button
                   type="button"
@@ -176,7 +162,7 @@
                   (click)="openReject(item)"
                   class="w-full py-2 px-4 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition"
                 >
-                  ✕ Reject (Block Sync)
+                  ✕ Reject
                 </button>
               </div>
             }
@@ -187,20 +173,18 @@
   }
 </div>
 
-<!-- Reject Reason Modal -->
 @if (rejectingItem(); as target) {
   <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4" (click)="rejectingItem.set(null)">
-    <div class="bg-white rounded-2xl border border-rose-200 shadow-2xl w-full max-w-md p-6" (click)="$event.stopPropagation()">
-      <h3 class="text-lg font-extrabold text-slate-900">Reject Submission</h3>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md p-6" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-extrabold text-[#0D2137]">Reject Request</h3>
       <p class="text-xs text-slate-500 mt-1 mb-4">
-        Rejecting <strong>{{ target.reference_no }}</strong> prevents it from syncing to PostgreSQL Central and returns it to the terminal team for correction.
+        Provide a reason for returning <strong>{{ target.reference_no }}</strong>.
       </p>
-      <label class="block text-xs font-bold text-slate-600 mb-1">Reason for Rejection *</label>
       <textarea
         rows="3"
         [(ngModel)]="rejectReason"
-        placeholder="e.g. Stock count mismatch on shelf — please recount before resubmitting."
-        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 text-sm focus:outline-none focus:ring-2 focus:ring-rose-400"
+        placeholder="Enter reason..."
+        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#C94B2A]"
       ></textarea>
       <div class="flex justify-end gap-2 mt-4">
         <button type="button" (click)="rejectingItem.set(null)" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">
@@ -210,7 +194,7 @@
           type="button"
           [disabled]="!rejectReason.trim()"
           (click)="confirmReject()"
-          class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-50"
+          class="px-4 py-2 rounded-xl bg-[#C94B2A] hover:bg-rose-700 text-white text-xs font-bold disabled:opacity-50"
         >
           Confirm Reject
         </button>

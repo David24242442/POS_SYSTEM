@@ -14,7 +14,7 @@ class User extends Authenticatable
     protected $connection = 'mysql_client';
 
     protected $fillable = [
-        'sync_uuid', 'branch_id', 'name', 'email', 'password',
+        'sync_uuid', 'branch_id', 'name', 'username', 'email', 'password',
         'role', 'permissions', 'manager_pin', 'commission_rate', 'is_active',
     ];
 

@@ -132,7 +132,7 @@ class ApprovalController extends Controller
         });
 
         return response()->json([
-            'message' => 'Inventory sent to Manager Approval Queue. It will sync to PostgreSQL Central once approved.',
+            'message' => 'Submitted for manager approval.',
             'approval' => $approval,
             'product' => $product->fresh(['category', 'variants']),
         ], 201);
@@ -282,15 +282,15 @@ class ApprovalController extends Controller
 
         return response()->json([
             'message' => $syncedNow
-                ? 'Approved and synced immediately to PostgreSQL Central.'
-                : 'Approved! Queued for PostgreSQL Central sync as soon as Central DB is online.',
+                ? 'Approved and synced with Head Office.'
+                : 'Approved. Will sync with Head Office once online.',
             'approval' => $approval->fresh(),
             'sync_result' => $syncResult,
         ]);
     }
 
     /**
-     * Manager rejects a pending submission — blocks it from syncing to PostgreSQL Central.
+     * Manager rejects a pending submission — blocks it from syncing to Head Office.
      */
     public function reject(Request $request, int $id): JsonResponse
     {
@@ -308,7 +308,7 @@ class ApprovalController extends Controller
         $approver = $this->resolveApprover($request, $validated['manager_pin'] ?? null);
         if (! $approver) {
             return response()->json([
-                'message' => 'Manager or Owner authorization (or valid Manager PIN) is required.',
+                'message' => 'Manager authorization or valid PIN is required.',
             ], 403);
         }
 
@@ -346,7 +346,7 @@ class ApprovalController extends Controller
         });
 
         return response()->json([
-            'message' => 'Submission rejected and blocked from PostgreSQL Central sync.',
+            'message' => 'Submission rejected and returned for review.',
             'approval' => $approval->fresh(),
         ]);
     }

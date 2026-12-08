@@ -17,6 +17,7 @@ export class RegisterComponent {
 
   businessName = '';
   firstName = '';
+  username = '';
   phone = '';
   email = '';
   landmark = '';
@@ -31,7 +32,7 @@ export class RegisterComponent {
 
   submit(): void {
     if (!this.businessName.trim() || !this.firstName.trim() || !this.phone.trim() || !this.email.trim()) {
-      this.errorMessage.set('Please complete all required business and contact fields.');
+      this.errorMessage.set('Please complete all required fields.');
       return;
     }
     if (this.password.length < 6) {
@@ -39,11 +40,11 @@ export class RegisterComponent {
       return;
     }
     if (this.password !== this.confirmPassword) {
-      this.errorMessage.set('Password and Confirm Password do not match.');
+      this.errorMessage.set('Passwords do not match.');
       return;
     }
     if (!this.acceptTerms) {
-      this.errorMessage.set('Please accept the Terms & Conditions to create your ERP workspace.');
+      this.errorMessage.set('Please accept the Terms & Conditions.');
       return;
     }
 
@@ -54,6 +55,7 @@ export class RegisterComponent {
       .register({
         business_name: this.businessName.trim(),
         first_name: this.firstName.trim(),
+        username: this.username.trim() || undefined,
         phone: this.phone.trim(),
         email: this.email.trim(),
         landmark: this.landmark.trim() || undefined,
@@ -64,11 +66,12 @@ export class RegisterComponent {
       .subscribe({
         next: () => {
           this.loading.set(false);
+          this.auth.triggerSplash('Setting up your workspace…', 950);
           this.router.navigateByUrl('/erp');
         },
         error: (err) => {
           this.loading.set(false);
-          this.errorMessage.set(err?.error?.message || 'Registration failed. Please check your details and try again.');
+          this.errorMessage.set(err?.error?.message || 'Unable to create account. Please check your details.');
         },
       });
   }

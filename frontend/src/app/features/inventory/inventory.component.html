@@ -1,21 +1,21 @@
     <div class="page-header">
       <div>
-        <h1>Inventory &amp; Variant Matrix</h1>
-        <p>Create &amp; update stock on MySQL Client, then press <strong>Send for Approval</strong> so your Manager can verify &amp; sync accurate inventory to PostgreSQL Central.</p>
+        <h1>Inventory</h1>
+        <p>Manage products, stock levels, and send updates for manager approval.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a routerLink="/approvals" class="btn btn-secondary">✔ Manager Approvals</a>
+        <a routerLink="/approvals" class="btn btn-secondary">✔ Approvals</a>
         <button class="btn btn-secondary" (click)="toggleLowStock()">
-          {{ lowStockOnly() ? 'Showing Low Stock Only' : 'Filter Low Stock' }}
+          {{ lowStockOnly() ? 'Showing Low Stock' : 'Low Stock' }}
         </button>
         <button class="btn btn-primary" (click)="showAddModal.set(true)">+ Add Product</button>
       </div>
     </div>
 
     @if (feedback()) {
-      <div class="mb-4 p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-sm font-semibold flex items-center justify-between">
-        <span>✦ {{ feedback() }}</span>
-        <a routerLink="/approvals" class="text-xs font-extrabold text-purple-700 underline">View Queue →</a>
+      <div class="mb-4 p-3.5 rounded-2xl bg-[#157A75]/10 border border-[#157A75]/25 text-[#0D2137] text-sm font-semibold flex items-center justify-between">
+        <span>✓ {{ feedback() }}</span>
+        <a routerLink="/approvals" class="text-xs font-extrabold text-[#157A75] underline">View Approvals →</a>
       </div>
     }
 
@@ -30,7 +30,7 @@
             <th>Product / SKU</th>
             <th>Price / Cost</th>
             <th>Stock</th>
-            <th>Central Approval</th>
+            <th>Approval</th>
             <th>Batch &amp; Expiry</th>
             <th>Variants</th>
             <th>Actions</th>
@@ -54,13 +54,13 @@
               </td>
               <td>
                 @if (p.approval_status === 'approved') {
-                  <span class="badge badge-success">✓ Approved · Central PG</span>
+                  <span class="badge badge-success">✓ Approved</span>
                 } @else if (p.approval_status === 'pending_approval') {
-                  <span class="badge badge-warning">⏳ Pending Manager</span>
+                  <span class="badge badge-warning">Pending Review</span>
                 } @else if (p.approval_status === 'rejected') {
-                  <span class="badge badge-danger">✕ Rejected</span>
+                  <span class="badge badge-danger">Rejected</span>
                 } @else {
-                  <span class="badge badge-neutral">Draft (MySQL Only)</span>
+                  <span class="badge badge-neutral">Draft</span>
                 }
               </td>
               <td class="sub">
@@ -80,7 +80,7 @@
                     <button class="btn btn-primary btn-sm" (click)="sendForApproval(p)">Send for Approval</button>
                   }
                   <button class="btn btn-secondary btn-sm" (click)="restock(p)">+10 Restock</button>
-                  <button class="btn btn-secondary btn-sm" (click)="openMatrixModal(p)">Matrix</button>
+                  <button class="btn btn-secondary btn-sm" (click)="openMatrixModal(p)">Variants</button>
                 </div>
               </td>
             </tr>
@@ -93,7 +93,7 @@
     @if (showAddModal()) {
       <div class="modal-backdrop" (click)="showAddModal.set(false)">
         <div class="modal-panel" (click)="$event.stopPropagation()">
-          <h3>New Catalog Product</h3>
+          <h3>New Product</h3>
           <form class="form-grid" (ngSubmit)="saveProduct()">
             <label>Name <input class="input" [(ngModel)]="newProd.name" name="name" required /></label>
             <label>SKU <input class="input" [(ngModel)]="newProd.sku" name="sku" required /></label>
@@ -103,13 +103,13 @@
             <label>Initial Stock <input class="input" type="number" [(ngModel)]="newProd.stock_qty" name="stock" /></label>
             <label>Batch / Lot <input class="input" [(ngModel)]="newProd.batch_number" name="batch" /></label>
             <label>Expiry Date <input class="input" type="date" [(ngModel)]="newProd.expiry_date" name="expiry" /></label>
-            <label style="grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-weight:600;color:#6d28d9;">
+            <label style="grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-weight:600;color:#157A75;">
               <input type="checkbox" [(ngModel)]="submitOnCreate" name="submitOnCreate" />
-              Immediately send to Manager Approval Queue (syncs to PostgreSQL Central once approved)
+              Send directly for manager approval
             </label>
             <div class="modal-actions">
               <button type="button" class="btn btn-secondary" (click)="showAddModal.set(false)">Cancel</button>
-              <button type="submit" class="btn btn-primary">Save to MySQL</button>
+              <button type="submit" class="btn btn-primary">Save Product</button>
             </div>
           </form>
         </div>

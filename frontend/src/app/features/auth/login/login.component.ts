@@ -15,8 +15,8 @@ export class LoginComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  email = 'manager@zyrapos.local';
-  password = 'password123';
+  username = '';
+  password = '';
   rememberMe = true;
 
   readonly showPassword = signal(false);
@@ -26,46 +26,38 @@ export class LoginComponent {
 
   readonly slides = [
     {
-      badge: 'Manager-Gated Central ERP',
-      title: 'Enhanced Security & Dual-DB Integrity',
-      desc: 'Every branch inventory change and EOD/EOW/EOM/EOY sales closing is verified by a Manager before syncing from MySQL Terminal into PostgreSQL Central.',
+      title: 'Unified ERP & POS',
+      desc: 'Sales, inventory, tills, and branch operations in one clean workspace.',
     },
     {
-      badge: 'Modular ERP + Zyra POS',
-      title: 'One Unified Command Hub',
-      desc: 'Launch Zyra POS, Inventory, Purchasing, HR, Tills, Finance, and Real-Time Sync from a single role-secured ERP workspace.',
+      title: 'Manager Approvals',
+      desc: 'Review stock updates and shift closings before publishing to Head Office.',
     },
     {
-      badge: 'Tamper-Evident Audit Chain',
-      title: 'SHA-256 Verified Operations',
-      desc: 'Role-based permissions, manager PIN approvals, and cryptographic audit trails protect every till and warehouse transaction.',
+      title: 'Built for Growth',
+      desc: 'Fast checkout, real-time insights, and effortless multi-branch control.',
     },
   ];
 
   submit(): void {
-    if (!this.email.trim() || !this.password) {
-      this.errorMessage.set('Please enter both your email address and password.');
+    if (!this.username.trim() || !this.password) {
+      this.errorMessage.set('Please enter your username and password.');
       return;
     }
 
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.auth.login(this.email.trim(), this.password).subscribe({
+    this.auth.login(this.username.trim(), this.password).subscribe({
       next: () => {
         this.loading.set(false);
+        this.auth.triggerSplash('Welcome to ADOM…', 900);
         this.router.navigateByUrl('/erp');
       },
       error: (err) => {
         this.loading.set(false);
-        this.errorMessage.set(err?.error?.message || 'Invalid credentials. Try owner@, manager@, or cashier@zyrapos.local with password123.');
+        this.errorMessage.set(err?.error?.message || 'Invalid username or password.');
       },
     });
-  }
-
-  quickLogin(role: 'owner' | 'manager' | 'cashier'): void {
-    this.email = `${role}@zyrapos.local`;
-    this.password = 'password123';
-    this.submit();
   }
 }

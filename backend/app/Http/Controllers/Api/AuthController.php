@@ -9,6 +9,7 @@ use App\Services\AuditChainService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -20,24 +21,72 @@ class AuthController extends Controller
     public function login(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
+            'username' => ['nullable', 'string'],
+            'email' => ['nullable', 'string'],
             'password' => ['required', 'string'],
         ]);
 
-        $user = User::with('branch')->where('email', $validated['email'])->first();
+        $identifier = trim((string) ($validated['username'] ?? $validated['email'] ?? ''));
+        if ($identifier === '') {
+            return response()->json(['message' => 'Please enter your username or email.'], 422);
+        }
+
+        $hasUsernameCol = Schema::connection('mysql_client')->hasColumn('users', 'username');
+
+        $user = User::with('branch')
+            ->where(function ($q) use ($identifier, $hasUsernameCol) {
+                $q->whereRaw('LOWER(email) = ?', [strtolower($identifier)]);
+                if ($hasUsernameCol) {
+                    $q->orWhereRaw('LOWER(username) = ?', [strtolower($identifier)]);
+                }
+            })
+            ->first();
+
+        // Ensure default administrator account Davidadom / Davidadom@2424 works seamlessly even on pre-seeded databases
+        if (
+            ! $user
+            && strcasecmp($identifier, 'Davidadom') === 0
+            && $validated['password'] === 'Davidadom@2424'
+        ) {
+            $branch = Branch::first() ?? Branch::create([
+                'code' => 'BR-001',
+                'name' => 'ADOM Flagship Store',
+                'vertical' => 'retail',
+                'currency' => 'USD',
+                'tax_rate' => 8.5,
+                'theme_preset' => 'adom-brand',
+                'is_active' => true,
+            ]);
+
+            $payload = [
+                'branch_id' => $branch->id,
+                'name' => 'David Adom',
+                'email' => 'davidadom@adomerp.local',
+                'password' => Hash::make('Davidadom@2424'),
+                'role' => 'owner',
+                'permissions' => ['*'],
+                'manager_pin' => Hash::make('1234'),
+                'is_active' => true,
+            ];
+            if ($hasUsernameCol) {
+                $payload['username'] = 'Davidadom';
+            }
+
+            $user = User::updateOrCreate(['email' => 'davidadom@adomerp.local'], $payload)->load('branch');
+        }
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return response()->json(['message' => 'Invalid email or password.'], 401);
+            return response()->json(['message' => 'Invalid username or password.'], 401);
         }
 
         if (! $user->is_active) {
-            return response()->json(['message' => 'Account is deactivated. Contact your ERP administrator.'], 403);
+            return response()->json(['message' => 'Account is inactive. Contact your administrator.'], 403);
         }
 
-        $token = $user->createToken('zyra-erp-pos')->plainTextToken;
+        $token = $user->createToken('adom-erp-pos')->plainTextToken;
 
         $this->audit->log($user->branch_id ?? 1, 'auth.login', 'user', (string) $user->id, [
-            'email' => $user->email,
+            'username' => $user->username ?? $user->email,
             'role' => $user->role,
         ], $user->id, $user->name);
 
@@ -53,6 +102,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'business_name' => ['required', 'string', 'max:160'],
             'first_name' => ['required', 'string', 'max:120'],
+            'username' => ['nullable', 'string', 'max:80'],
             'phone' => ['required', 'string', 'max:40'],
             'email' => ['required', 'email', 'max:160', 'unique:mysql_client.users,email'],
             'landmark' => ['nullable', 'string', 'max:255'],
@@ -61,7 +111,6 @@ class AuthController extends Controller
             'role' => ['nullable', 'in:owner,manager,cashier,inventory,accountant'],
         ]);
 
-        // Join an existing branch if referral_code matches an existing branch code, else create one
         $branch = null;
         if (! empty($validated['referral_code'])) {
             $branch = Branch::where('code', strtoupper(trim($validated['referral_code'])))->first();
@@ -81,8 +130,8 @@ class AuthController extends Controller
                 'currency' => config('pos.currency', 'USD'),
                 'tax_rate' => config('pos.tax_rate', 8.5),
                 'phone' => $validated['phone'],
-                'address' => $validated['landmark'] ?? 'Headquarters',
-                'theme_preset' => 'zyra-purple',
+                'address' => $validated['landmark'] ?? 'Main Office',
+                'theme_preset' => 'adom-brand',
                 'is_active' => true,
             ]);
         }
@@ -94,7 +143,10 @@ class AuthController extends Controller
             default => ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
         };
 
-        $user = User::create([
+        $hasUsernameCol = Schema::connection('mysql_client')->hasColumn('users', 'username');
+        $rawUsername = trim((string) ($validated['username'] ?? Str::slug($validated['first_name'], '')));
+
+        $userData = [
             'branch_id' => $branch->id,
             'name' => $validated['first_name'],
             'email' => $validated['email'],
@@ -103,10 +155,17 @@ class AuthController extends Controller
             'permissions' => $permissions,
             'manager_pin' => in_array($role, ['owner', 'manager'], true) ? Hash::make('1234') : null,
             'is_active' => true,
-        ]);
+        ];
+        if ($hasUsernameCol && $rawUsername !== '') {
+            $candidate = $rawUsername;
+            if (User::where('username', $candidate)->exists()) {
+                $candidate .= random_int(10, 99);
+            }
+            $userData['username'] = $candidate;
+        }
 
-        $user->load('branch');
-        $token = $user->createToken('zyra-erp-pos')->plainTextToken;
+        $user = User::create($userData)->load('branch');
+        $token = $user->createToken('adom-erp-pos')->plainTextToken;
 
         $this->audit->log($branch->id, 'auth.register', 'user', (string) $user->id, [
             'business_name' => $branch->name,
@@ -115,7 +174,7 @@ class AuthController extends Controller
         ], $user->id, $user->name);
 
         return response()->json([
-            'message' => 'Business account created successfully.',
+            'message' => 'Account created successfully.',
             'token' => $token,
             'user' => $user,
             'branch' => $branch,
@@ -131,7 +190,7 @@ class AuthController extends Controller
 
         $user = $request->user() ?? User::first();
         if (! $user) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return response()->json(['message' => 'Please sign in first.'], 401);
         }
 
         if (! Hash::check($validated['current_password'], $user->password)) {
@@ -141,7 +200,7 @@ class AuthController extends Controller
         $user->update(['password' => Hash::make($validated['new_password'])]);
 
         $this->audit->log($user->branch_id ?? 1, 'auth.change_password', 'user', (string) $user->id, [
-            'email' => $user->email,
+            'username' => $user->username ?? $user->email,
         ], $user->id, $user->name);
 
         return response()->json(['message' => 'Password updated successfully.']);
@@ -163,7 +222,7 @@ class AuthController extends Controller
     {
         $request->user()?->currentAccessToken()?->delete();
 
-        return response()->json(['message' => 'Logged out.']);
+        return response()->json(['message' => 'Signed out.']);
     }
 
     public function verifyManagerPin(Request $request): JsonResponse

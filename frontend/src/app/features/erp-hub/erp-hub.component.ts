@@ -36,25 +36,25 @@ export class ErpHubComponent implements OnInit {
   confirmPassword = '';
 
   readonly tiles: ErpTile[] = [
-    { key: 'pos', title: 'ZYRA POS', subtitle: 'Checkout, Held Carts & Thermal', icon: '▣', route: '/pos', accent: 'from-purple-600 to-violet-600 text-white', featured: true },
-    { key: 'approvals', title: 'MANAGER APPROVALS', subtitle: 'Verify Before PostgreSQL Sync', icon: '✔', route: '/approvals', accent: 'bg-purple-100 text-purple-700', badgeType: 'approvals' },
-    { key: 'tills', title: 'TILLS & CLOSINGS', subtitle: 'EOD · EOW · EOM · EOY', icon: '◷', route: '/tills', accent: 'bg-violet-100 text-violet-700' },
-    { key: 'inventory', title: 'INVENTORY', subtitle: 'Catalog, Variants & Approval Send', icon: '◧', route: '/inventory', accent: 'bg-indigo-100 text-indigo-700' },
+    { key: 'pos', title: 'ADOM POS', subtitle: 'Checkout & receipts', icon: '▣', route: '/pos', accent: '', featured: true },
+    { key: 'approvals', title: 'APPROVALS', subtitle: 'Manager review queue', icon: '✔', route: '/approvals', accent: 'bg-[#157A75]/15 text-[#157A75]', badgeType: 'approvals' },
+    { key: 'tills', title: 'TILLS & CLOSING', subtitle: 'Daily, weekly & monthly', icon: '◷', route: '/tills', accent: 'bg-[#E9AB2D]/20 text-[#9a6b0d]' },
+    { key: 'inventory', title: 'INVENTORY', subtitle: 'Products & stock', icon: '◧', route: '/inventory', accent: 'bg-[#C94B2A]/15 text-[#C94B2A]' },
 
-    { key: 'sales', title: 'SALES & INVOICES', subtitle: 'Invoices, Refunds & PDFs', icon: '▤', route: '/invoices', accent: 'bg-purple-50 text-purple-700' },
-    { key: 'purchase', title: 'PURCHASE', subtitle: 'Suppliers & Purchase Orders', icon: '⬒', route: '/purchases', accent: 'bg-fuchsia-50 text-fuchsia-700' },
-    { key: 'finance', title: 'FINANCE', subtitle: 'Accounting, Ledger & Expenses', icon: '◩', route: '/accounting', accent: 'bg-violet-50 text-violet-700' },
-    { key: 'hr', title: 'HR & PAYROLL', subtitle: 'Staff Directory & Shifts', icon: '◉', route: '/staff-hr', accent: 'bg-indigo-50 text-indigo-700' },
+    { key: 'sales', title: 'SALES', subtitle: 'Invoices & returns', icon: '▤', route: '/invoices', accent: 'bg-[#0D2137]/10 text-[#0D2137]' },
+    { key: 'purchase', title: 'PURCHASES', subtitle: 'Suppliers & orders', icon: '⬒', route: '/purchases', accent: 'bg-[#E9AB2D]/15 text-[#9a6b0d]' },
+    { key: 'finance', title: 'FINANCE', subtitle: 'Expenses & accounts', icon: '◩', route: '/accounting', accent: 'bg-[#157A75]/15 text-[#157A75]' },
+    { key: 'hr', title: 'HR & PAYROLL', subtitle: 'Staff & shifts', icon: '◉', route: '/staff-hr', accent: 'bg-[#C94B2A]/15 text-[#C94B2A]' },
 
-    { key: 'users', title: 'USERS & RBAC', subtitle: 'Roles, PINs & Permissions', icon: '🛡', route: '/staff-hr', accent: 'bg-purple-50 text-purple-700' },
-    { key: 'customers', title: 'CUSTOMERS', subtitle: 'CRM, Wallets & Khata Credit', icon: '◎', route: '/customers', accent: 'bg-violet-50 text-violet-700' },
-    { key: 'online', title: 'ONLINE STORE', subtitle: 'Web Catalog & Storefront', icon: '◈', route: '/online-store', accent: 'bg-fuchsia-50 text-fuchsia-700' },
-    { key: 'delivery', title: 'DELIVERY', subtitle: 'Riders & Dispatch Tracking', icon: '➤', route: '/delivery', accent: 'bg-indigo-50 text-indigo-700' },
+    { key: 'users', title: 'USERS & ROLES', subtitle: 'Access & permissions', icon: '🛡', route: '/staff-hr', accent: 'bg-[#0D2137]/10 text-[#0D2137]' },
+    { key: 'customers', title: 'CUSTOMERS', subtitle: 'Wallets & credit', icon: '◎', route: '/customers', accent: 'bg-[#157A75]/15 text-[#157A75]' },
+    { key: 'online', title: 'ONLINE STORE', subtitle: 'Web catalog', icon: '◈', route: '/online-store', accent: 'bg-[#E9AB2D]/15 text-[#9a6b0d]' },
+    { key: 'delivery', title: 'DELIVERY', subtitle: 'Dispatch & riders', icon: '➤', route: '/delivery', accent: 'bg-[#C94B2A]/15 text-[#C94B2A]' },
 
-    { key: 'reports', title: 'REPORTS & EIS', subtitle: 'Executive Analytics & Audit', icon: '▥', route: '/reports', accent: 'bg-purple-50 text-purple-700' },
-    { key: 'sync', title: 'DB SYNC HUB', subtitle: 'MySQL Terminal ⇄ Central PG', icon: '⇄', route: '/sync', accent: 'bg-violet-100 text-violet-700', badgeType: 'sync' },
-    { key: 'floor', title: 'FLOOR & TABLES', subtitle: 'Tables, Chairs & Terminals', icon: '⊞', route: '/floor', accent: 'bg-purple-50 text-purple-700' },
-    { key: 'settings', title: 'SETTINGS', subtitle: 'Branches, Tax & Printers', icon: '⚙', route: '/settings', accent: 'bg-slate-100 text-slate-700' },
+    { key: 'reports', title: 'REPORTS', subtitle: 'Analytics & audit', icon: '▥', route: '/reports', accent: 'bg-[#0D2137]/10 text-[#0D2137]' },
+    { key: 'sync', title: 'HEAD OFFICE SYNC', subtitle: 'Branch updates', icon: '⇄', route: '/sync', accent: 'bg-[#157A75]/15 text-[#157A75]', badgeType: 'sync' },
+    { key: 'floor', title: 'FLOOR & TABLES', subtitle: 'Service layout', icon: '⊞', route: '/floor', accent: 'bg-[#E9AB2D]/15 text-[#9a6b0d]' },
+    { key: 'settings', title: 'SETTINGS', subtitle: 'Store & printers', icon: '⚙', route: '/settings', accent: 'bg-slate-100 text-slate-700' },
   ];
 
   ngOnInit(): void {
@@ -63,12 +63,12 @@ export class ErpHubComponent implements OnInit {
   }
 
   switchRole(role: 'owner' | 'manager' | 'cashier'): void {
-    this.auth.switchDemoRole(role);
+    this.auth.switchRole(role);
   }
 
   submitChangePassword(): void {
     if (!this.currentPassword || this.newPassword.length < 6 || this.newPassword !== this.confirmPassword) {
-      this.passwordFeedback.set('Check your current password and ensure the new password matches (min 6 chars).');
+      this.passwordFeedback.set('Please verify your current and new passwords.');
       return;
     }
     this.auth.changePassword(this.currentPassword, this.newPassword, this.confirmPassword).subscribe((res) => {

@@ -49,8 +49,8 @@ export class InventoryComponent implements OnInit {
       this.newProd = { name: '', sku: '', selling_price: 0, cost_price: 0, stock_qty: 10, reorder_level: 5 };
       this.feedback.set(
         this.submitOnCreate
-          ? 'Saved to MySQL Client and sent to Manager Approval Queue (held from PostgreSQL Central until approved).'
-          : 'Saved as Draft on MySQL Client. Press "Send for Approval" when ready to submit to Manager.'
+          ? 'Product saved and submitted for manager approval.'
+          : 'Product saved as draft. Click "Send for Approval" when ready.'
       );
       this.load();
     });
@@ -58,7 +58,7 @@ export class InventoryComponent implements OnInit {
 
   sendForApproval(product: Product): void {
     this.approvals
-      .submitInventory(product.id, `Inventory verification submitted for ${product.name} (${product.sku}).`)
+      .submitInventory(product.id, `Stock review for ${product.name} (${product.sku}).`)
       .subscribe((res) => {
         this.feedback.set(res.message);
         this.load();
@@ -66,8 +66,8 @@ export class InventoryComponent implements OnInit {
   }
 
   restock(product: Product): void {
-    this.inventory.adjustStock(product.id, 10, 'restock', 'Quick +10 restock from inventory view').subscribe(() => {
-      this.feedback.set(`Restocked +10 on MySQL Client for ${product.name}. Send for Manager Approval to update PostgreSQL Central.`);
+    this.inventory.adjustStock(product.id, 10, 'restock', 'Quick +10 restock').subscribe(() => {
+      this.feedback.set(`Added +10 stock for ${product.name}. Send for approval to publish.`);
       this.load();
     });
   }
