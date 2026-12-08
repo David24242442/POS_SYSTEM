@@ -56,14 +56,12 @@ deploy-windows.bat -y
 ```
 
 **What `deploy-windows.bat` automates automatically:**
-1. Auto-detects PHP, Composer, Node.js, MySQL (`mysql.exe`), and PostgreSQL (`psql.exe`), including XAMPP (`C:\xampp` / `D:\xampp`) and `Program Files`.
-2. Starts MySQL and PostgreSQL services automatically if they aren't running.
-3. Creates both databases (`zyra_pos_client` in MySQL and `zyra_pos_central` in PostgreSQL).
-4. Generates `backend\.env` automatically (no manual file editing).
-5. Runs `composer install`, `php artisan key:generate`, `php artisan pos:migrate --seed` (migrating both DBs + initial sync), and `npm install`.
-6. Launches the Laravel 11 API (port `8000`), the MySQL ⇄ PostgreSQL Sync Worker, and the Angular 19 Frontend (port `4200`), and opens your browser automatically.
-
-> **XAMPP PHP Tip:** Make sure `extension=pdo_pgsql` and `extension=pgsql` are uncommented in your `php.ini` so Laravel can connect to PostgreSQL alongside MySQL.
+1. **System inspection & fallback profile** — detects Windows version/build, 64-bit (`x64`) vs 32-bit (`x86`), and RAM; automatically picks latest versions (`Node 22`, `PHP 8.3`, `MySQL 8`, `PostgreSQL 16`) on modern 64-bit Windows and switches to compatible fallback builds (`Node 20 x86/x64`, `PHP 8.2`, `MariaDB`, `PostgreSQL 14`, lower memory & smaller sync batches) on older or low-RAM PCs.
+2. **Internet detection & app auto-update** — checks live internet connectivity; when online, pulls the latest release from GitHub automatically (`git pull --ff-only`) and falls back gracefully to offline mode when disconnected.
+3. **Auto-downloads missing runtimes & databases** — automatically installs missing Node.js, PHP, Composer, MySQL/MariaDB, and PostgreSQL via `winget` (with direct MSI / `composer.phar` / XAMPP fallbacks) and refreshes `PATH` in place.
+4. **Auto-enables PHP extensions** — automatically uncomments `pdo_mysql`, `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `zip`, `fileinfo`, `intl`, `gd`, `curl` in your active `php.ini`.
+5. **Starts databases & creates schemas** — starts MySQL and PostgreSQL services (or XAMPP `mysqld`), creates `zyra_pos_client` (MySQL) and `zyra_pos_central` (PostgreSQL), writes `backend\.env`, and runs `pos:migrate --seed` (falling back to local MySQL-only mode with outbox queuing if central PostgreSQL is offline).
+6. **Launches everything** — starts the Laravel 11 API (port `8000`), MySQL ⇄ PostgreSQL Sync Worker, and Angular 19 Frontend (port `4200`), and opens your browser automatically.
 
 ---
 
