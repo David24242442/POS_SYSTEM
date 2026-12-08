@@ -70,10 +70,12 @@ export interface Customer {
 }
 
 export interface CartItem {
-  product: Product;
+  product: Product | null;
   variant?: ProductVariant | null;
+  custom_name?: string;
   quantity: number;
   unit_price: number;
+  discount_amount?: number;
 }
 
 export interface SalePaymentInput {
@@ -104,9 +106,74 @@ export interface Sale {
     sku: string;
     quantity: number;
     unit_price: number;
+    discount_amount?: number;
     line_total: number;
   }>;
   payments?: SalePaymentInput[];
+}
+
+export interface HeldCart {
+  id: number;
+  reference_label: string;
+  customer_id?: number | null;
+  customer?: { id: number; name: string } | null;
+  items_json: Array<{
+    product_id?: number | null;
+    variant_id?: number | null;
+    custom_name?: string;
+    name: string;
+    sku: string;
+    quantity: number;
+    unit_price: number;
+    discount_amount?: number;
+  }>;
+  discount_amount: number;
+  estimated_total: number;
+  notes?: string;
+  created_at: string;
+}
+
+export interface Supplier {
+  id: number;
+  name: string;
+  contact_person?: string;
+  phone?: string;
+  email?: string;
+  balance_owed: number;
+  purchases_count?: number;
+}
+
+export interface Purchase {
+  id: number;
+  po_number: string;
+  status: 'draft' | 'ordered' | 'received' | 'cancelled';
+  total_amount: number;
+  supplier?: { id: number; name: string };
+  items?: Array<{ product_name: string; sku: string; quantity: number; unit_cost: number; line_total: number }>;
+  received_at?: string | null;
+  created_at: string;
+}
+
+export interface StockTransfer {
+  id: number;
+  transfer_no: string;
+  status: 'pending' | 'in_transit' | 'received' | 'cancelled';
+  from_branch?: { id: number; code: string; name: string };
+  to_branch?: { id: number; code: string; name: string };
+  items?: Array<{ product_name: string; sku: string; quantity: number }>;
+  shipped_at?: string | null;
+  received_at?: string | null;
+}
+
+export interface StaffMember {
+  id: number;
+  name: string;
+  email: string;
+  role: 'owner' | 'manager' | 'cashier' | 'pharmacist' | 'accountant';
+  permissions: string[];
+  commission_rate: number;
+  is_active: boolean;
+  branch?: { id: number; code: string; name: string };
 }
 
 export interface FloorUnit {

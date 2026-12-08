@@ -324,6 +324,57 @@ class ClientToCentralSyncService
                 );
                 return ['applied' => true, 'conflict' => false];
 
+            case 'supplier':
+                $pg->table('central_suppliers')->updateOrInsert(
+                    ['sync_uuid' => $event->entity_uuid],
+                    [
+                        'branch_code' => $event->branch_code,
+                        'name' => $payload['name'],
+                        'contact_person' => $payload['contact_person'] ?? null,
+                        'phone' => $payload['phone'] ?? null,
+                        'email' => $payload['email'] ?? null,
+                        'balance_owed' => $payload['balance_owed'] ?? 0,
+                        'version' => $payload['version'] ?? 1,
+                        'updated_at' => $now,
+                        'created_at' => $now,
+                    ]
+                );
+                return ['applied' => true, 'conflict' => false];
+
+            case 'purchase':
+                $pg->table('central_purchases')->updateOrInsert(
+                    ['sync_uuid' => $event->entity_uuid],
+                    [
+                        'branch_code' => $event->branch_code,
+                        'po_number' => $payload['po_number'],
+                        'supplier_name' => $payload['supplier_name'] ?? 'Supplier',
+                        'status' => $payload['status'] ?? 'ordered',
+                        'total_amount' => $payload['total_amount'] ?? 0,
+                        'items_json' => json_encode($payload['items'] ?? []),
+                        'received_at' => $payload['received_at'] ?? null,
+                        'updated_at' => $now,
+                        'created_at' => $now,
+                    ]
+                );
+                return ['applied' => true, 'conflict' => false];
+
+            case 'stock_transfer':
+                $pg->table('central_stock_transfers')->updateOrInsert(
+                    ['sync_uuid' => $event->entity_uuid],
+                    [
+                        'transfer_no' => $payload['transfer_no'],
+                        'from_branch_code' => $payload['from_branch_code'] ?? $event->branch_code,
+                        'to_branch_code' => $payload['to_branch_code'] ?? 'BR-002',
+                        'status' => $payload['status'] ?? 'in_transit',
+                        'items_json' => json_encode($payload['items'] ?? []),
+                        'shipped_at' => $payload['shipped_at'] ?? $now,
+                        'received_at' => $payload['received_at'] ?? null,
+                        'updated_at' => $now,
+                        'created_at' => $now,
+                    ]
+                );
+                return ['applied' => true, 'conflict' => false];
+
             default:
                 return ['applied' => false, 'conflict' => false];
         }

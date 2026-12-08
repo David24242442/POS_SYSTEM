@@ -235,5 +235,82 @@ class ZyraDemoSeeder extends Seeder
         $audit->log($branch->id, 'system.seed', 'branch', $branch->code, [
             'message' => 'Initial Zyra POS workspace seeded on MySQL client',
         ], $owner->id, $owner->name);
+
+        // Seed second branch for Multi-Branch Transfers (SimplePOS pattern)
+        $branch2 = Branch::create([
+            'code' => 'BR-002',
+            'name' => 'Downtown Express Outlet',
+            'vertical' => 'retail',
+            'currency' => config('pos.currency', 'USD'),
+            'tax_rate' => config('pos.tax_rate', 8.5),
+            'phone' => '+1 (555) 234-8922',
+            'address' => '88 Commerce Ave, Downtown',
+            'theme_preset' => 'zyra-purple',
+        ]);
+        $outbox->record('branch', $branch2->sync_uuid, 'upsert', $branch2->toArray(), $branch2->code);
+
+        // Seed Suppliers & Purchase Orders
+        $sup1 = \App\Models\Supplier::create([
+            'branch_id' => $branch->id,
+            'name' => 'Apex Beverage Roasters',
+            'contact_person' => 'Omar Farooq',
+            'phone' => '+1 555-300-1122',
+            'email' => 'orders@apexroasters.example',
+            'balance_owed' => 420.00,
+        ]);
+        $sup2 = \App\Models\Supplier::create([
+            'branch_id' => $branch->id,
+            'name' => 'Nordic Cotton Apparel',
+            'contact_person' => 'Elena Rostova',
+            'phone' => '+1 555-300-4455',
+            'email' => 'wholesale@nordiccotton.example',
+            'balance_owed' => 760.00,
+        ]);
+        $outbox->record('supplier', $sup1->sync_uuid, 'upsert', $sup1->toArray(), $branch->code);
+        $outbox->record('supplier', $sup2->sync_uuid, 'upsert', $sup2->toArray(), $branch->code);
+
+        $po = \App\Models\Purchase::create([
+            'po_number' => 'PO-' . now()->format('Ymd') . '-001',
+            'branch_id' => $branch->id,
+            'supplier_id' => $sup1->id,
+            'user_id' => $owner->id,
+            'status' => 'ordered',
+            'subtotal' => 216.00,
+            'tax_amount' => 0,
+            'total_amount' => 216.00,
+            'notes' => 'Weekly cold brew replenishment',
+        ]);
+        \App\Models\PurchaseItem::create([
+            'purchase_id' => $po->id,
+            'product_id' => $products[0]->id,
+            'product_name' => $products[0]->name,
+            'sku' => $products[0]->sku,
+            'quantity' => 120,
+            'unit_cost' => 1.80,
+            'line_total' => 216.00,
+        ]);
+
+        // Seed Inter-Branch Stock Transfer
+        $transfer = \App\Models\StockTransfer::create([
+            'transfer_no' => 'TRF-' . now()->format('Ymd') . '-001',
+            'from_branch_id' => $branch->id,
+            'to_branch_id' => $branch2->id,
+            'user_id' => $owner->id,
+            'status' => 'in_transit',
+            'notes' => 'Downtown Express weekend restock',
+            'shipped_at' => now()->subHours(2),
+        ]);
+        \App\Models\StockTransferItem::create([
+            'stock_transfer_id' => $transfer->id,
+            'product_id' => $products[6]->id,
+            'product_name' => $products[6]->name,
+            'sku' => $products[6]->sku,
+            'quantity' => 4,
+        ]);
+
+        // Seed Default Store & Thermal Printer Settings
+        foreach (\App\Models\Setting::getMap($branch->id) as $k => $v) {
+            \App\Models\Setting::updateOrCreate(['branch_id' => $branch->id, 'key' => $k], ['value' => $v]);
+        }
     }
 }

@@ -8,33 +8,40 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FloorController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\ReportController;
+use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShiftController;
+use App\Http\Controllers\Api\StaffController;
 use App\Http\Controllers\Api\SyncController;
+use App\Http\Controllers\Api\TransferController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    // Public auth & health
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::get('/health', [SyncController::class, 'health']);
 
-    // Authenticated & Demo POS Routes
     Route::middleware(['api'])->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::post('/auth/verify-pin', [AuthController::class, 'verifyManagerPin']);
         Route::get('/verticals', [AuthController::class, 'verticals']);
 
-        // Dashboard (Owner's Control Room)
+        // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index']);
 
-        // POS Terminal
+        // POS Terminal, Held Carts, ESC/POS Thermal & Invoice PDF
         Route::get('/pos/catalog', [PosController::class, 'catalog']);
         Route::get('/pos/barcode/{barcode}', [PosController::class, 'findByBarcode']);
         Route::post('/pos/checkout', [PosController::class, 'checkout']);
         Route::get('/pos/sales', [PosController::class, 'sales']);
         Route::get('/pos/sales/{id}', [PosController::class, 'show']);
+        Route::get('/pos/sales/{id}/escpos', [PosController::class, 'escpos']);
+        Route::get('/pos/sales/{id}/pdf', [PosController::class, 'pdf']);
         Route::post('/pos/sales/{id}/refund', [PosController::class, 'refund']);
+        Route::get('/pos/held', [PosController::class, 'heldCarts']);
+        Route::post('/pos/held', [PosController::class, 'holdCart']);
+        Route::delete('/pos/held/{id}', [PosController::class, 'deleteHeldCart']);
 
         // Inventory & Variant Matrix
         Route::get('/products', [ProductController::class, 'index']);
@@ -46,12 +53,35 @@ Route::prefix('v1')->group(function () {
         Route::get('/inventory/movements', [ProductController::class, 'movements']);
         Route::get('/inventory/alerts', [ProductController::class, 'alerts']);
 
-        // Floor Plan / Tables / Chairs / Counters
+        // Suppliers & Purchase Orders (SimplePOS procurement)
+        Route::get('/suppliers', [PurchaseController::class, 'suppliers']);
+        Route::post('/suppliers', [PurchaseController::class, 'storeSupplier']);
+        Route::get('/purchases', [PurchaseController::class, 'index']);
+        Route::post('/purchases', [PurchaseController::class, 'store']);
+        Route::post('/purchases/{id}/receive', [PurchaseController::class, 'receive']);
+
+        // Multi-Branch & Inter-Branch Stock Transfers (SimplePOS Sucursal + Traspaso)
+        Route::get('/branches', [TransferController::class, 'branches']);
+        Route::post('/branches', [TransferController::class, 'storeBranch']);
+        Route::get('/transfers', [TransferController::class, 'index']);
+        Route::post('/transfers', [TransferController::class, 'store']);
+        Route::post('/transfers/{id}/receive', [TransferController::class, 'receive']);
+
+        // Staff & Role-Based Access Control (RBAC)
+        Route::get('/staff', [StaffController::class, 'index']);
+        Route::post('/staff', [StaffController::class, 'store']);
+        Route::patch('/staff/{id}/permissions', [StaffController::class, 'updatePermissions']);
+
+        // Store & Printer Settings (laravel-easy-pos settings)
+        Route::get('/settings', [SettingController::class, 'index']);
+        Route::put('/settings', [SettingController::class, 'update']);
+
+        // Floor Plan
         Route::get('/floor/units', [FloorController::class, 'index']);
         Route::post('/floor/units', [FloorController::class, 'store']);
         Route::patch('/floor/units/{id}/status', [FloorController::class, 'updateStatus']);
 
-        // Customers, Wallets, Loyalty & Credit Ledger (Khata)
+        // Customers, Wallets & Khata
         Route::get('/customers', [CustomerController::class, 'index']);
         Route::post('/customers', [CustomerController::class, 'store']);
         Route::put('/customers/{id}', [CustomerController::class, 'update']);
@@ -66,12 +96,14 @@ Route::prefix('v1')->group(function () {
         Route::post('/shifts/open', [ShiftController::class, 'open']);
         Route::post('/shifts/{id}/close', [ShiftController::class, 'close']);
 
-        // Reports & Hash-Chained Audit Trail
+        // Reports, PDF Exports & Hash-Chained Audit Trail
         Route::get('/reports/summary', [ReportController::class, 'summary']);
+        Route::get('/reports/pdf/sales', [ReportController::class, 'salesPdf']);
+        Route::get('/reports/pdf/inventory', [ReportController::class, 'inventoryPdf']);
         Route::get('/reports/audit-logs', [ReportController::class, 'auditLogs']);
         Route::post('/reports/audit-logs/verify', [ReportController::class, 'verifyAuditChain']);
 
-        // MySQL (Client) <-> PostgreSQL (Central) Sync Center
+        // MySQL Client <-> PostgreSQL Central Sync Center
         Route::get('/sync/status', [SyncController::class, 'status']);
         Route::get('/sync/outbox', [SyncController::class, 'outbox']);
         Route::get('/sync/batches', [SyncController::class, 'batches']);
@@ -80,7 +112,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/sync/pull', [SyncController::class, 'pull']);
         Route::post('/sync/run', [SyncController::class, 'runBidirectional']);
 
-        // Zyra Command — Built-in Local Deterministic AI Assistant (English + Roman Urdu)
+        // Zyra Command Local AI
         Route::post('/command', [CommandController::class, 'execute']);
     });
 });

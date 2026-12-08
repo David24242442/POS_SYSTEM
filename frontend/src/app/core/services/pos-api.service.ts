@@ -8,9 +8,14 @@ import {
   CommandReply,
   Customer,
   FloorUnit,
+  HeldCart,
   Product,
+  Purchase,
   Sale,
   SalePaymentInput,
+  StaffMember,
+  StockTransfer,
+  Supplier,
   SyncBatch,
   SyncOutboxEvent,
   SyncStatusResponse,
@@ -190,19 +195,28 @@ export class PosApiService {
   checkout(payload: {
     customer_id?: number | null;
     floor_unit_id?: number | null;
+    held_cart_id?: number | null;
     channel?: string;
     discount_amount?: number;
     tax_rate?: number;
-    items: Array<{ product_id: number; variant_id?: number | null; quantity: number; unit_price: number }>;
+    items: Array<{
+      product_id?: number | null;
+      variant_id?: number | null;
+      custom_name?: string;
+      quantity: number;
+      unit_price: number;
+      discount_amount?: number;
+    }>;
     payments: SalePaymentInput[];
   }): Observable<{ sale: Sale; message: string }> {
     return this.http.post<{ sale: Sale; message: string }>(`${this.api}/pos/checkout`, payload).pipe(
       tap(() => this.apiOnline.set(true)),
       catchError(() => {
         const subtotal = payload.items.reduce((s, i) => s + i.unit_price * i.quantity, 0);
-        const discount = payload.discount_amount ?? 0;
-        const tax = ((subtotal - discount) * (payload.tax_rate ?? 8.5)) / 100;
-        const total = +(subtotal - discount + tax).toFixed(2);
+        const itemDisc = payload.items.reduce((s, i) => s + (i.discount_amount ?? 0), 0);
+        const discount = (payload.discount_amount ?? 0) + itemDisc;
+        const tax = (Math.max(0, subtotal - discount) * (payload.tax_rate ?? 8.5)) / 100;
+        const total = +(Math.max(0, subtotal - discount) + tax).toFixed(2);
         const paid = payload.payments.reduce((s, p) => s + p.amount, 0);
         const invoiceNo = `ZYR-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(10000 + Math.random() * 90000)}`;
 
@@ -213,7 +227,7 @@ export class PosApiService {
           channel: payload.channel ?? 'pos',
           status: 'completed',
           subtotal: +subtotal.toFixed(2),
-          discount_amount: discount,
+          discount_amount: +discount.toFixed(2),
           tax_amount: +tax.toFixed(2),
           total_amount: total,
           paid_amount: +paid.toFixed(2),
@@ -222,14 +236,15 @@ export class PosApiService {
           synced_to_central: false,
           created_at: new Date().toISOString(),
           items: payload.items.map((i) => {
-            const p = this.demoProducts.find((x) => x.id === i.product_id);
+            const p = i.product_id ? this.demoProducts.find((x) => x.id === i.product_id) : undefined;
             if (p) p.stock_qty = Math.max(0, p.stock_qty - i.quantity);
             return {
-              product_name: p?.name ?? `Item #${i.product_id}`,
-              sku: p?.sku ?? 'SKU',
+              product_name: i.custom_name ?? p?.name ?? `Service Item`,
+              sku: p?.sku ?? 'SVC-CUSTOM',
               quantity: i.quantity,
               unit_price: i.unit_price,
-              line_total: +(i.unit_price * i.quantity).toFixed(2),
+              discount_amount: i.discount_amount ?? 0,
+              line_total: +Math.max(0, i.unit_price * i.quantity - (i.discount_amount ?? 0)).toFixed(2),
             };
           }),
           payments: payload.payments,
@@ -482,9 +497,13 @@ export class PosApiService {
     );
   }
 
-  getReportSummary(): Observable<any> {
-    return this.http.get(`${this.api}/reports/summary`).pipe(
+  getReportSummary(from = '', to = ''): Observable<any> {
+    const params: Record<string, string> = {};
+    if (from) params['from'] = from;
+    if (to) params['to'] = to;
+    return this.http.get(`${this.api}/reports/summary`, { params }).pipe(
       catchError(() => of({
+        periods: { today: 412.5, week: 2485.4, month: 9840.2 },
         summary: {
           gross_sales: 2485.4, cogs: 1084.2, gross_profit: 1401.2,
           expenses: 214.0, net_profit: 1187.2, total_tax: 196.4,
@@ -501,7 +520,181 @@ export class PosApiService {
           { product_name: 'Heavyweight Organic Cotton Tee', sku: 'APP-TEE-01', units_sold: 21, revenue: 588.0 },
           { product_name: 'Vitamin D3 + K2 Complex (60ct)', sku: 'PHR-VIT-01', units_sold: 19, revenue: 370.5 },
         ],
+        top_customers: [
+          { id: 2, name: 'Daniel Mensah', membership_tier: 'vip', total_spent: 2890, visits_count: 34 },
+          { id: 1, name: 'Zainab Tariq', membership_tier: 'gold', total_spent: 1240, visits_count: 19 },
+        ],
       }))
+    );
+  }
+
+  getSalesReportPdfUrl(from = '', to = ''): string {
+    const q = new URLSearchParams();
+    if (from) q.set('from', from);
+    if (to) q.set('to', to);
+    return `${this.api}/reports/pdf/sales${q.toString() ? '?' + q.toString() : ''}`;
+  }
+
+  getInventoryReportPdfUrl(): string {
+    return `${this.api}/reports/pdf/inventory`;
+  }
+
+  getSalePdfUrl(saleId: number): string {
+    return `${this.api}/pos/sales/${saleId}/pdf`;
+  }
+
+  getEscPosPayload(saleId: number, width: '58mm' | '80mm' = '80mm'): Observable<{
+    invoice_no: string;
+    paper_width: string;
+    escpos_base64: string;
+    plain_preview: string;
+    bridge_uri: string;
+  }> {
+    return this.http.get<any>(`${this.api}/pos/sales/${saleId}/escpos`, { params: { width } }).pipe(
+      catchError(() => {
+        const preview = `ZYRA POS (${width})\nInvoice #${saleId}\nThank you for shopping!`;
+        const b64 = btoa(preview);
+        return of({
+          invoice_no: `SALE-${saleId}`,
+          paper_width: width,
+          escpos_base64: b64,
+          plain_preview: preview,
+          bridge_uri: `rawbt:base64,${b64}`,
+        });
+      })
+    );
+  }
+
+  getHeldCarts(): Observable<{ held_carts: HeldCart[] }> {
+    return this.http.get<{ held_carts: HeldCart[] }>(`${this.api}/pos/held`).pipe(
+      catchError(() => {
+        const raw = localStorage.getItem('zyra_held_carts');
+        return of({ held_carts: raw ? (JSON.parse(raw) as HeldCart[]) : [] });
+      })
+    );
+  }
+
+  holdCart(payload: {
+    reference_label: string;
+    customer_id?: number | null;
+    items: HeldCart['items_json'];
+    discount_amount: number;
+    estimated_total: number;
+  }): Observable<{ held_cart: HeldCart }> {
+    return this.http.post<{ held_cart: HeldCart }>(`${this.api}/pos/held`, payload).pipe(
+      catchError(() => {
+        const raw = localStorage.getItem('zyra_held_carts');
+        const list: HeldCart[] = raw ? JSON.parse(raw) : [];
+        const created: HeldCart = {
+          id: Date.now(),
+          reference_label: payload.reference_label,
+          customer_id: payload.customer_id ?? null,
+          items_json: payload.items,
+          discount_amount: payload.discount_amount,
+          estimated_total: payload.estimated_total,
+          created_at: new Date().toISOString(),
+        };
+        list.unshift(created);
+        localStorage.setItem('zyra_held_carts', JSON.stringify(list));
+        return of({ held_cart: created });
+      })
+    );
+  }
+
+  deleteHeldCart(id: number): Observable<any> {
+    return this.http.delete(`${this.api}/pos/held/${id}`).pipe(
+      catchError(() => {
+        const raw = localStorage.getItem('zyra_held_carts');
+        const list: HeldCart[] = raw ? JSON.parse(raw) : [];
+        localStorage.setItem('zyra_held_carts', JSON.stringify(list.filter((x) => x.id !== id)));
+        return of({ ok: true });
+      })
+    );
+  }
+
+  getSuppliers(): Observable<{ suppliers: Supplier[] }> {
+    return this.http.get<{ suppliers: Supplier[] }>(`${this.api}/suppliers`).pipe(
+      catchError(() => of({
+        suppliers: [
+          { id: 1, name: 'Apex Beverage Roasters', contact_person: 'Omar Farooq', phone: '+1 555-300-1122', balance_owed: 420, purchases_count: 4 },
+          { id: 2, name: 'Nordic Cotton Apparel', contact_person: 'Elena Rostova', phone: '+1 555-300-4455', balance_owed: 760, purchases_count: 3 },
+        ],
+      }))
+    );
+  }
+
+  getPurchases(): Observable<{ purchases: Purchase[] }> {
+    return this.http.get<{ purchases: Purchase[] }>(`${this.api}/purchases`).pipe(
+      catchError(() => of<{ purchases: Purchase[] }>({
+        purchases: [
+          { id: 1, po_number: 'PO-20261208-001', status: 'ordered' as const, total_amount: 216, supplier: { id: 1, name: 'Apex Beverage Roasters' }, created_at: new Date().toISOString() },
+          { id: 2, po_number: 'PO-20261207-004', status: 'received' as const, total_amount: 760, supplier: { id: 2, name: 'Nordic Cotton Apparel' }, created_at: new Date().toISOString() },
+        ],
+      }))
+    );
+  }
+
+  receivePurchase(id: number): Observable<any> {
+    return this.http.post(`${this.api}/purchases/${id}/receive`, {}).pipe(
+      catchError(() => of({ message: 'Purchase received & stock incremented.' }))
+    );
+  }
+
+  getTransfers(): Observable<{ transfers: StockTransfer[] }> {
+    return this.http.get<{ transfers: StockTransfer[] }>(`${this.api}/transfers`).pipe(
+      catchError(() => of<{ transfers: StockTransfer[] }>({
+        transfers: [
+          {
+            id: 1,
+            transfer_no: 'TRF-20261208-001',
+            status: 'in_transit' as const,
+            from_branch: { id: 1, code: 'BR-001', name: 'Flagship Counter' },
+            to_branch: { id: 2, code: 'BR-002', name: 'Downtown Express Outlet' },
+            items: [{ product_name: 'MagSafe Desk Stand Aluminum', sku: 'TEC-MAG-02', quantity: 4 }],
+          },
+        ],
+      }))
+    );
+  }
+
+  receiveTransfer(id: number): Observable<any> {
+    return this.http.post(`${this.api}/transfers/${id}/receive`, {}).pipe(
+      catchError(() => of({ message: 'Branch transfer reconciled.' }))
+    );
+  }
+
+  getStaff(): Observable<{ staff: StaffMember[]; role_presets: Record<string, string[]>; modules: string[] }> {
+    return this.http.get<any>(`${this.api}/staff`).pipe(
+      catchError(() => of({
+        staff: [
+          { id: 1, name: 'Hassan Jawad', email: 'owner@zyrapos.local', role: 'owner' as const, permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Flagship Counter' } },
+          { id: 2, name: 'Amina Yusuf', email: 'cashier@zyrapos.local', role: 'cashier' as const, permissions: ['pos.sell', 'pos.hold', 'floor.manage', 'customers.read'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Flagship Counter' } },
+        ],
+        role_presets: { owner: ['*'], manager: ['dashboard', 'pos.sell', 'pos.refund', 'inventory.manage', 'reports.view'], cashier: ['pos.sell', 'pos.hold', 'floor.manage'] },
+        modules: ['dashboard', 'pos.sell', 'pos.hold', 'pos.refund', 'inventory.manage', 'purchases.manage', 'transfers.manage', 'reports.view', 'sync.manage'],
+      }))
+    );
+  }
+
+  getSettings(): Observable<{ settings: Record<string, string> }> {
+    return this.http.get<{ settings: Record<string, string> }>(`${this.api}/settings`).pipe(
+      catchError(() => of({
+        settings: {
+          store_name: 'Zyra Flagship Counter',
+          receipt_header: 'ZYRA POS · OFFICIAL RECEIPT',
+          receipt_footer: 'Thank you for shopping with us! Goods sold can be exchanged within 7 days.',
+          printer_width: '80mm',
+          currency_symbol: '$',
+          low_stock_threshold: '10',
+          language: 'en',
+        },
+      }))
+    );
+  }
+
+  saveSettings(settings: Record<string, string>): Observable<any> {
+    return this.http.put(`${this.api}/settings`, { settings }).pipe(
+      catchError(() => of({ message: 'Settings saved locally.', settings }))
     );
   }
 
