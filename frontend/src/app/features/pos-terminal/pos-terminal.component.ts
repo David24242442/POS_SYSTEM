@@ -65,11 +65,16 @@ export class PosTerminalComponent implements OnInit {
   readonly filteredProducts = computed(() => {
     const q = this.searchQuery.trim().toLowerCase();
     const cat = this.selectedCategory();
-    return this.products().filter((p) => {
-      const matchCat = cat === null || p.category_id === cat;
-      const matchQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || (p.barcode ?? '').includes(q);
-      return matchCat && matchQ;
-    });
+    const out: Product[] = [];
+    for (const p of this.products()) {
+      if (cat !== null && p.category_id !== cat) continue;
+      if (q && !p.name.toLowerCase().includes(q) && !p.sku.toLowerCase().includes(q) && !(p.barcode ?? '').includes(q)) {
+        continue;
+      }
+      out.push(p);
+      if (out.length >= 60) break;
+    }
+    return out;
   });
 
   readonly subtotal = computed(() =>

@@ -301,10 +301,12 @@ if not errorlevel 1 (
 ) else (
     for %%S in (MySQL80 MySQL84 MySQL MariaDB mysql) do net start %%S >nul 2>&1
     netstat -ano | findstr ":%MYSQL_PORT% " | findstr "LISTENING" >nul 2>&1
-    if errorlevel 1 if defined MYSQLD_BIN (
-        echo   Starting XAMPP MySQL daemon in background...
-        start "Zyra POS - XAMPP MySQL" /min "%MYSQLD_BIN%" --defaults-file="%MYSQLD_BIN%\..\my.ini" --standalone
-        timeout /t 4 /nobreak >nul
+    if errorlevel 1 (
+        if not defined MYSQLD_BIN if exist "C:\xampp\mysql\bin\mysqld.exe" set "MYSQLD_BIN=C:\xampp\mysql\bin\mysqld.exe"
+        if defined MYSQLD_BIN (
+            echo   Starting XAMPP MySQL daemon in background...
+            powershell -NoProfile -Command "$exe='%MYSQLD_BIN%'; $ini=Join-Path (Split-Path $exe) 'my.ini'; $args=if (Test-Path $ini) { @('--defaults-file=' + $ini, '--standalone') } else { @('--standalone') }; Start-Process -FilePath $exe -ArgumentList $args -WindowStyle Minimized; for ($i=0; $i -lt 12; $i++) { Start-Sleep -Milliseconds 700; try { $c = New-Object System.Net.Sockets.TcpClient('127.0.0.1', %MYSQL_PORT%); $c.Close(); Write-Output '  [OK] MySQL daemon started and listening on port %MYSQL_PORT%.'; break } catch {} }"
+        )
     )
 )
 
@@ -445,10 +447,12 @@ if exist "vendor\autoload.php" (
 
     if "%MYSQL_READY%"=="1" if "%PG_READY%"=="1" (
         echo   Running dual-database migrations ^(MySQL Client + PostgreSQL Central^)...
+        call "%PHP_BIN%" artisan config:clear >nul 2>&1
         call "%PHP_BIN%" artisan pos:migrate --seed
         call "%PHP_BIN%" artisan pos:seed-10k --count=10000
     ) else if "%MYSQL_READY%"=="1" (
         echo   [FALLBACK] Central PostgreSQL not reachable - migrating local MySQL Client only...
+        call "%PHP_BIN%" artisan config:clear >nul 2>&1
         call "%PHP_BIN%" artisan migrate --database=mysql_client --path=database/migrations/client --force
         call "%PHP_BIN%" artisan db:seed --force
         call "%PHP_BIN%" artisan pos:seed-10k --count=10000

@@ -68,18 +68,21 @@ export class AppComponent implements OnInit {
     this.router.events.subscribe((e) => {
       if (e instanceof NavigationStart) {
         if (this.routeLoaderTimer) clearTimeout(this.routeLoaderTimer);
-        this.routeLoading.set(true);
+        // Only show page loader if navigation actually takes > 140ms (zero lag for instant tab switches)
+        this.routeLoaderTimer = setTimeout(() => this.routeLoading.set(true), 140);
       } else if (e instanceof NavigationEnd) {
+        if (this.routeLoaderTimer) clearTimeout(this.routeLoaderTimer);
         this.currentUrl.set(e.urlAfterRedirects);
-        this.routeLoaderTimer = setTimeout(() => this.routeLoading.set(false), 240);
+        this.routeLoading.set(false);
       } else if (e instanceof NavigationCancel || e instanceof NavigationError) {
+        if (this.routeLoaderTimer) clearTimeout(this.routeLoaderTimer);
         this.routeLoading.set(false);
       }
     });
   }
 
   ngOnInit(): void {
-    setTimeout(() => this.bootSplash.set(false), 750);
+    setTimeout(() => this.bootSplash.set(false), 550);
   }
 
   toggleSidebarCollapse(): void {
