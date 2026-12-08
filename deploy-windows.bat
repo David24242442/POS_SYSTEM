@@ -220,8 +220,8 @@ if not defined NODE_BIN (
 echo   Persisting PHP, Node, MySQL, PostgreSQL, and Composer into System User PATH...
 powershell -NoProfile -Command "$dirs = @(); foreach ($b in @('%PHP_BIN%','%NODE_BIN%','%MYSQL_BIN%','%PSQL_BIN%')) { if ($b -and (Test-Path $b)) { $dirs += (Split-Path -Parent $b) } }; $dirs += '%CD%\backend'; $cur = [Environment]::GetEnvironmentVariable('Path','User'); if (-not $cur) { $cur = '' }; $parts = $cur -split ';' | Where-Object { $_ -ne '' }; $added = @(); foreach ($d in ($dirs | Select-Object -Unique)) { if ($parts -notcontains $d) { $parts += $d; $added += $d } }; if ($added.Count -gt 0) { [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), 'User'); Write-Output ('  [OK] Added to permanent User PATH: ' + ($added -join ', ')); } else { Write-Output '  [SKIPPED] All required system tools are already in User PATH.'; }"
 
-:: Auto-enable PHP extensions safely (ONLY if not already uncommented - prevents duplicate module warnings!)
-powershell -NoProfile -Command "$php='%PHP_BIN%'; $line = (& $php --ini 2>$null | Select-String 'Loaded Configuration File:'); $ini = if ($line) { ($line.ToString() -split 'File:\s*', 2)[1].Trim() } else { '' }; if (-not ($ini -and (Test-Path $ini))) { $cand = Join-Path (Split-Path $php) 'php.ini'; if (Test-Path $cand) { $ini = $cand } }; if ($ini -and (Test-Path $ini)) { $c = Get-Content $ini -Raw; $changed = 0; foreach ($ext in @('pdo_mysql','mysqli','pdo_pgsql','pgsql','mbstring','openssl','fileinfo','zip','intl','gd','curl')) { if ($c -notmatch ('(?m)^\s*extension\s*=\s*(php_)?' + $ext + '(\.dll)?\b')) { $next = [regex]::Replace($c, '(?m)^;\s*extension\s*=\s*' + $ext + '\b', 'extension=' + $ext, 1); if ($next -ne $c) { $c = $next; $changed++ } } }; if ($changed -gt 0) { Set-Content -Path $ini -Value $c -Encoding ASCII; Write-Output ('  [OK] Enabled ' + $changed + ' PHP extension(s) in ' + $ini); } else { Write-Output ('  [SKIPPED] All required PHP extensions already enabled in ' + $ini); } }"
+:: Auto-enable PHP extensions safely and deduplicate any double-loaded extensions (prevents mysqli/openssl warnings)
+powershell -NoProfile -Command "$php='%PHP_BIN%'; $line = (& $php --ini 2>$null | Select-String 'Loaded Configuration File:'); $ini = if ($line) { ($line.ToString() -split 'File:\s*', 2)[1].Trim() } else { '' }; if (-not ($ini -and (Test-Path $ini))) { $cand = Join-Path (Split-Path $php) 'php.ini'; if (Test-Path $cand) { $ini = $cand } }; if ($ini -and (Test-Path $ini)) { $lines = Get-Content $ini; $seen = @{}; $dedup = 0; $clean = foreach ($l in $lines) { if ($l -match '^\s*extension\s*=\s*(php_)?([a-zA-Z0-9_]+)(\.dll)?\s*$') { $k = $Matches[2].ToLower(); if ($seen.ContainsKey($k)) { $dedup++; ';' + $l } else { $seen[$k] = $true; $l } } else { $l } }; $c = ($clean -join \"`r`n\") + \"`r`n\"; $changed = 0; foreach ($ext in @('pdo_mysql','mysqli','pdo_pgsql','pgsql','mbstring','openssl','fileinfo','zip','intl','gd','curl')) { if (-not $seen.ContainsKey($ext)) { $next = [regex]::Replace($c, '(?m)^;\s*extension\s*=\s*' + $ext + '\b', 'extension=' + $ext, 1); if ($next -ne $c) { $c = $next; $changed++ } } }; if ($changed -gt 0 -or $dedup -gt 0) { Set-Content -Path $ini -Value $c -Encoding ASCII; Write-Output ('  [OK] Updated ' + $ini + ' (enabled=' + $changed + ', deduplicated=' + $dedup + ')'); } else { Write-Output ('  [SKIPPED] All required PHP extensions already enabled cleanly in ' + $ini); } }"
 echo.
 
 :: ========================================================================
@@ -417,6 +417,12 @@ echo.
 echo [8/9] Checking dependencies and database migrations...
 
 pushd backend
+if not exist "bootstrap\cache" mkdir "bootstrap\cache"
+if not exist "storage\framework\cache\data" mkdir "storage\framework\cache\data"
+if not exist "storage\framework\sessions" mkdir "storage\framework\sessions"
+if not exist "storage\framework\views" mkdir "storage\framework\views"
+if not exist "storage\logs" mkdir "storage\logs"
+
 if exist "vendor\autoload.php" (
     echo   ========================================================================
     echo   [SKIPPED] LARAVEL VENDOR PACKAGES ALREADY INSTALLED - SKIPPING COMPOSER
@@ -471,31 +477,34 @@ echo.
 :: ========================================================================
 :: 9. COLLECT DEPLOYED VERSIONS, PRINT BIG VERSION BANNER AND LAUNCH!
 :: ========================================================================
-echo [9/9] Collecting deployed versions and launching Zyra POS...
+echo [9/9] Collecting deployed versions and launching Zyra ERP + POS...
 
 set "APP_VER=v1.0.0"
 for /f "delims=" %%V in ('git rev-parse --short HEAD 2^>nul') do set "APP_VER=v1.0.0 (commit %%V)"
 set "PHP_VER=unknown"
-for /f "tokens=2" %%V in ('"%PHP_BIN%" -v 2^>nul ^| findstr /B "PHP "') do set "PHP_VER=%%V"
+for /f "delims=" %%V in ('powershell -NoProfile -Command "(& '%PHP_BIN%' -r 'echo PHP_VERSION;' 2>$null)"') do set "PHP_VER=%%V"
 set "NODE_VER=unknown"
-for /f "delims=" %%V in ('"%NODE_BIN%" -v 2^>nul') do set "NODE_VER=%%V"
+for /f "delims=" %%V in ('powershell -NoProfile -Command "(& '%NODE_BIN%' -v 2>$null)"') do set "NODE_VER=%%V"
 set "LARAVEL_VER=Laravel 12"
 if exist "backend\vendor\autoload.php" (
-    for /f "delims=" %%V in ('"%PHP_BIN%" backend\artisan --version 2^>nul') do set "LARAVEL_VER=%%V"
+    for /f "delims=" %%V in ('powershell -NoProfile -Command "(& '%PHP_BIN%' 'backend\artisan' --version 2>$null | Select-String 'Laravel' | Select-Object -First 1).ToString().Trim()"') do set "LARAVEL_VER=%%V"
 )
 set "MYSQL_VER=not-detected"
-if defined MYSQL_BIN for /f "delims=" %%V in ('"%MYSQL_BIN%" --version 2^>nul') do set "MYSQL_VER=%%V"
+if defined MYSQL_BIN for /f "delims=" %%V in ('powershell -NoProfile -Command "(& '%MYSQL_BIN%' --version 2>$null | Select-Object -First 1)"') do set "MYSQL_VER=%%V"
 set "PG_VER=not-detected"
-if defined PSQL_BIN for /f "delims=" %%V in ('"%PSQL_BIN%" --version 2^>nul') do set "PG_VER=%%V"
+if defined PSQL_BIN for /f "delims=" %%V in ('powershell -NoProfile -Command "(& '%PSQL_BIN%' --version 2>$null | Select-Object -First 1)"') do set "PG_VER=%%V"
 
-start "Zyra POS - Laravel API (Port 8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve --host=127.0.0.1 --port=8000"
-start "Zyra POS - MySQL-to-PostgreSQL Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
-start "Zyra POS - Angular 19 Frontend (Port 4200)" cmd /k "set NG_CLI_ANALYTICS=false && set NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB% && cd /d "%~dp0frontend" && npm start"
+:: Free ports 8000 (Laravel) and 4200 (Angular) if an older instance is still running
+powershell -NoProfile -Command "foreach ($port in @(8000, 4200)) { $conns = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue; foreach ($c in $conns) { Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue } }" >nul 2>&1
+
+start "Zyra ERP - Laravel API (Port 8000)" cmd /k "cd /d "%~dp0backend" && php artisan serve --host=127.0.0.1 --port=8000"
+start "Zyra ERP - MySQL-to-PostgreSQL Sync Worker" cmd /k "cd /d "%~dp0backend" && php artisan schedule:work"
+start "Zyra ERP - Angular 19 Frontend (Port 4200)" cmd /k "set NG_CLI_ANALYTICS=false && set NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB% && cd /d "%~dp0frontend" && npm start"
 
 echo.
 echo ############################################################################
 echo ##                                                                        ##
-echo ##               ZYRA POS - DEPLOYMENT VERSION SUMMARY                    ##
+echo ##              ZYRA ERP + POS - DEPLOYMENT VERSION SUMMARY               ##
 echo ##                                                                        ##
 echo ############################################################################
 echo   APP VERSION      : %APP_VER%
