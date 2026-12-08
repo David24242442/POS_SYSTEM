@@ -140,22 +140,28 @@ export class ApprovalService {
       );
   }
 
-  getApprovalDetails(id: number): Observable<ApprovalDetailResponse> {
-    return this.api.get<ApprovalDetailResponse>(`/approvals/${id}`).pipe(
+  getApprovalDetails(id: number, fallbackItem?: ApprovalRequest): Observable<ApprovalDetailResponse> {
+    return this.api.get<any>(`/approvals/${id}`).pipe(
+      tap(() => {}),
       catchError(() => {
-        const found = this.demoApprovals.find((a) => a.id === id) ?? this.demoApprovals[0];
-        const s = (found.summary_json || {}) as Record<string, any>;
+        const found = fallbackItem ?? this.demoApprovals.find((a) => a.id === id) ?? this.demoApprovals[0];
+        const s = (found?.summary_json || {}) as Record<string, any>;
         const base: ApprovalDetailResponse = {
           approval: found,
+          central_connected: true,
           submitter: {
-            id: found.submitted_by ?? 3,
-            name: found.submitted_by_name,
-            designation: found.submitted_by_designation || 'Senior Cashier',
-            assigned_shift: found.submitted_by_shift || 'morning',
+            id: found?.submitted_by ?? 3,
+            name: found?.submitted_by_name || 'Branch Staff',
+            designation: found?.submitted_by_designation || 'Senior Cashier',
+            assigned_shift: found?.submitted_by_shift || 'morning',
+            branch: found?.branch?.name || 'ADOM Flagship Store',
           },
         };
 
-        if (found.entity_type === 'inventory') {
+        if (found?.entity_type === 'inventory') {
+          const submittedStock = Number(s['stock_qty'] || 19);
+          const submittedCost = Number(s['cost_price'] || 14);
+          const submittedPrice = Number(s['selling_price'] || 39);
           base.product = {
             id: found.entity_id,
             sku: String(s['sku'] || found.reference_no),
@@ -163,59 +169,124 @@ export class ApprovalService {
             name: String(s['name'] || found.title),
             category: String(s['category'] || 'General'),
             unit: 'pcs',
-            cost_price: Number(s['cost_price'] || 14),
-            selling_price: Number(s['selling_price'] || 39),
-            stock_qty: Number(s['stock_qty'] || 19),
+            cost_price: submittedCost,
+            selling_price: submittedPrice,
+            stock_qty: submittedStock,
             reorder_level: 6,
             approval_status: found.status === 'approved' ? 'approved' : 'pending_approval',
             variants: [],
+          };
+          base.central_product = {
+            exists_in_central: true,
+            central_connected: true,
+            sku: base.product.sku,
+            name: base.product.name,
+            category_name: base.product.category,
+            cost_price: submittedCost,
+            selling_price: submittedPrice,
+            stock_qty: Math.max(0, submittedStock - 5),
+            reorder_level: 6,
+            stock_delta: 5,
+            cost_delta: 0,
+            price_delta: 0,
+            last_synced_at: new Date(Date.now() - 3600000).toISOString(),
           };
           base.stock_movements = [
             {
               id: 1,
               type: 'stock_in',
-              quantity_delta: Number(s['stock_qty'] || 19),
-              stock_before: 0,
-              stock_after: Number(s['stock_qty'] || 19),
+              quantity_delta: 5,
+              stock_before: Math.max(0, submittedStock - 5),
+              stock_after: submittedStock,
               notes: String(s['notes'] || 'Submitted for manager verification.'),
               created_at: found.created_at,
             },
           ];
-        } else if (found.entity_type === 'sales_closing') {
+        } else if (found?.entity_type === 'sales_closing') {
+          const gross = Number(s['gross_sales'] || 161.83);
+          const cash = Number(s['cash_total'] || 85.0);
+          const card = Number(s['card_total'] || Math.max(0, gross - cash));
+          const counted = Number(s['counted_cash'] ?? cash);
+          const variance = Number((counted - cash).toFixed(2));
           base.closing = {
             id: found.entity_id,
             closing_no: String(s['closing_no'] || found.reference_no),
             period_type: (found.period_type || 'eod') as ClosingPeriod,
             period_start: String(s['period_start'] || new Date().toISOString().slice(0, 10)),
             period_end: String(s['period_end'] || new Date().toISOString().slice(0, 10)),
-            invoice_count: Number(s['invoice_count'] || 5),
-            gross_sales: Number(s['gross_sales'] || 318.4),
-            cash_total: Number(s['cash_total'] || 145),
-            card_total: Number(s['card_total'] || 128.4),
-            mobile_total: Number(s['mobile_total'] || 25),
-            khata_total: Number(s['khata_total'] || 20),
-            counted_cash: Number(s['counted_cash'] || 145),
-            cash_variance: Number(s['cash_variance'] || 0),
+            invoice_count: Number(s['invoice_count'] || 2),
+            gross_sales: gross,
+            cash_total: cash,
+            card_total: card,
+            mobile_total: Number(s['mobile_total'] || 0),
+            khata_total: Number(s['khata_total'] || 0),
+            counted_cash: counted,
+            cash_variance: variance,
             status: found.status === 'approved' ? 'approved' : 'pending_approval',
             notes: 'End-of-period drawer count verified by cashier.',
             created_at: found.created_at,
+          };
+          base.expected_closing = {
+            source: 'Head Office Catalog & System Expected',
+            central_connected: true,
+            central_synced_invoices_in_period: 0,
+            central_synced_total_in_period: 0,
+            expected_invoice_count: base.closing.invoice_count,
+            expected_subtotal: Number((gross / 1.085).toFixed(2)),
+            expected_tax: Number((gross - gross / 1.085).toFixed(2)),
+            expected_gross_sales: gross,
+            expected_cash: cash,
+            expected_card: card,
+            expected_mobile: base.closing.mobile_total,
+            expected_khata: base.closing.khata_total,
+            cash_variance: variance,
+            gross_variance: 0,
+            price_variance_items: 0,
+            match_status: variance === 0 ? 'matched' : 'variance',
           };
           base.invoices = [
             {
               id: 101,
               invoice_no: 'ADOM-TODAY-00101',
               customer_name: 'Zainab Tariq',
+              cashier_name: found.submitted_by_name,
               subtotal: 76.9,
               discount_amount: 5.0,
               tax_amount: 6.11,
               total_amount: 78.01,
+              expected_subtotal: 76.9,
+              expected_total: 78.01,
+              variance_amount: 0,
+              already_in_central: false,
               paid_amount: 80.0,
               primary_payment_method: 'card',
               status: 'completed',
               created_at: found.created_at,
               items: [
-                { product_name: 'MagSafe Desk Stand Aluminum', sku: 'TEC-MAG-02', quantity: 1, unit_price: 39.0, discount_amount: 0, line_total: 39.0 },
-                { product_name: 'Vitamin D3 + K2 Complex (60ct)', sku: 'PHR-VIT-01', quantity: 2, unit_price: 18.95, discount_amount: 0, line_total: 37.9 },
+                {
+                  product_name: 'MagSafe Desk Stand Aluminum',
+                  sku: 'TEC-MAG-02',
+                  quantity: 1,
+                  expected_unit_price: 39.0,
+                  unit_price: 39.0,
+                  price_diff: 0,
+                  discount_amount: 0,
+                  expected_line_total: 39.0,
+                  line_total: 39.0,
+                  price_source: 'Head Office',
+                },
+                {
+                  product_name: 'Vitamin D3 + K2 Complex (60ct)',
+                  sku: 'PHR-VIT-01',
+                  quantity: 2,
+                  expected_unit_price: 18.95,
+                  unit_price: 18.95,
+                  price_diff: 0,
+                  discount_amount: 0,
+                  expected_line_total: 37.9,
+                  line_total: 37.9,
+                  price_source: 'Head Office',
+                },
               ],
               payments: [{ method: 'card', amount: 80.0, reference: 'VISA-4242' }],
             },

@@ -335,6 +335,7 @@ export interface ApprovalRequest {
 
 export interface ApprovalDetailResponse {
   approval: ApprovalRequest;
+  central_connected?: boolean;
   submitter: {
     id?: number | null;
     name: string;
@@ -343,6 +344,7 @@ export interface ApprovalDetailResponse {
     role?: string | null;
     designation: string;
     assigned_shift: string;
+    branch?: string | null;
   };
   product?: {
     id: number;
@@ -366,6 +368,21 @@ export interface ApprovalDetailResponse {
       selling_price: number;
       stock_qty: number;
     }>;
+  } | null;
+  central_product?: {
+    exists_in_central: boolean;
+    central_connected?: boolean;
+    sku: string;
+    name: string;
+    category_name?: string | null;
+    cost_price: number;
+    selling_price: number;
+    stock_qty: number;
+    reorder_level: number;
+    stock_delta: number;
+    cost_delta: number;
+    price_delta: number;
+    last_synced_at?: string | null;
   } | null;
   stock_movements?: Array<{
     id: number;
@@ -394,14 +411,37 @@ export interface ApprovalDetailResponse {
     notes?: string | null;
     created_at: string;
   } | null;
+  expected_closing?: {
+    source: string;
+    central_connected: boolean;
+    central_synced_invoices_in_period: number;
+    central_synced_total_in_period: number;
+    expected_invoice_count: number;
+    expected_subtotal: number;
+    expected_tax: number;
+    expected_gross_sales: number;
+    expected_cash: number;
+    expected_card: number;
+    expected_mobile: number;
+    expected_khata: number;
+    cash_variance: number;
+    gross_variance: number;
+    price_variance_items: number;
+    match_status: 'matched' | 'variance';
+  } | null;
   invoices?: Array<{
     id: number;
     invoice_no: string;
     customer_name: string;
+    cashier_name?: string;
     subtotal: number;
     discount_amount: number;
     tax_amount: number;
     total_amount: number;
+    expected_subtotal?: number;
+    expected_total?: number;
+    variance_amount?: number;
+    already_in_central?: boolean;
     paid_amount: number;
     primary_payment_method: string;
     status: string;
@@ -410,9 +450,13 @@ export interface ApprovalDetailResponse {
       product_name: string;
       sku: string;
       quantity: number;
+      expected_unit_price?: number;
       unit_price: number;
+      price_diff?: number;
       discount_amount: number;
+      expected_line_total?: number;
       line_total: number;
+      price_source?: string;
     }>;
     payments: Array<{
       method: string;

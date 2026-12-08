@@ -36,6 +36,7 @@ export class ApprovalsComponent implements OnInit {
   readonly inspectingItem = signal<ApprovalRequest | null>(null);
   readonly detailLoading = signal<boolean>(false);
   readonly detailData = signal<ApprovalDetailResponse | null>(null);
+  readonly expandedInvoiceIds = signal<number[]>([]);
 
   managerPin = '1234';
   reviewNotes = '';
@@ -65,10 +66,40 @@ export class ApprovalsComponent implements OnInit {
   openDetails(item: ApprovalRequest): void {
     this.inspectingItem.set(item);
     this.detailData.set(null);
+    this.expandedInvoiceIds.set([]);
     this.detailLoading.set(true);
-    this.approvalService.getApprovalDetails(item.id).subscribe({
-      next: (res) => {
-        this.detailData.set(res);
+    this.approvalService.getApprovalDetails(item.id, item).subscribe({
+      next: (raw: any) => {
+        // Defensively normalize both flat and nested payloads so UI never crashes
+        const nested = raw?.details || {};
+        const approval: ApprovalRequest = raw?.approval || item;
+        const rawSub = raw?.submitter || nested?.submitter || {};
+        const normalized: ApprovalDetailResponse = {
+          approval,
+          central_connected: raw?.central_connected ?? true,
+          submitter: {
+            id: rawSub.id ?? approval.submitted_by ?? null,
+            name: rawSub.name || approval.submitted_by_name || 'Branch Staff',
+            username: rawSub.username ?? null,
+            email: rawSub.email ?? null,
+            role: rawSub.role ?? null,
+            designation: rawSub.designation || approval.submitted_by_designation || 'Staff Member',
+            assigned_shift: rawSub.assigned_shift || rawSub.shift || approval.submitted_by_shift || 'morning',
+            branch: rawSub.branch || approval.branch?.name || 'Main Branch',
+          },
+          product: raw?.product ?? nested?.product ?? null,
+          central_product: raw?.central_product ?? null,
+          stock_movements: raw?.stock_movements ?? nested?.stock_movements ?? [],
+          closing: raw?.closing ?? nested?.closing ?? null,
+          expected_closing: raw?.expected_closing ?? null,
+          invoices: raw?.invoices ?? nested?.invoices ?? [],
+        };
+
+        this.detailData.set(normalized);
+        // Auto-expand the first invoice so the manager immediately sees line items
+        if (normalized.invoices && normalized.invoices.length > 0) {
+          this.expandedInvoiceIds.set([normalized.invoices[0].id]);
+        }
         this.detailLoading.set(false);
       },
       error: () => {
@@ -80,6 +111,26 @@ export class ApprovalsComponent implements OnInit {
   closeDetails(): void {
     this.inspectingItem.set(null);
     this.detailData.set(null);
+    this.expandedInvoiceIds.set([]);
+  }
+
+  toggleInvoice(id: number): void {
+    this.expandedInvoiceIds.update((list) =>
+      list.includes(id) ? list.filter((x) => x !== id) : [...list, id]
+    );
+  }
+
+  isInvoiceExpanded(id: number): boolean {
+    return this.expandedInvoiceIds().includes(id);
+  }
+
+  toggleAllInvoices(): void {
+    const allIds = (this.detailData()?.invoices || []).map((i) => i.id);
+    if (this.expandedInvoiceIds().length === allIds.length) {
+      this.expandedInvoiceIds.set([]);
+    } else {
+      this.expandedInvoiceIds.set(allIds);
+    }
   }
 
   approve(item: ApprovalRequest): void {
@@ -136,6 +187,10 @@ export class ApprovalsComponent implements OnInit {
   profitMargin(cost: number, selling: number): number {
     if (!selling || selling <= 0) return 0;
     return Number((((selling - cost) / selling) * 100).toFixed(1));
+  }
+
+  absNum(val?: number | null): number {
+    return Math.abs(Number(val || 0));
   }
 
   getSummaryEntries(item: ApprovalRequest): Array<{ label: string; value: string }> {
