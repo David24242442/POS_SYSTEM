@@ -1,10 +1,11 @@
     <div class="page-header">
       <div>
         <h1>MySQL Client ⇄ PostgreSQL Central Sync Hub</h1>
-        <p>Transactional outbox push from branch MySQL 8 to consolidated HQ PostgreSQL 16 with SHA-256 batch checksums.</p>
+        <p>Strict ERP Sync Policy: Only <strong>Manager-Approved</strong> inventory and sales closings push from MySQL Terminal into PostgreSQL Central.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn btn-secondary" [disabled]="running()" (click)="runSync('push')">↑ Push MySQL → PG</button>
+        <a routerLink="/approvals" class="btn btn-secondary">✔ Manager Approval Queue</a>
+        <button class="btn btn-secondary" [disabled]="running()" (click)="runSync('push')">↑ Push Approved → PG</button>
         <button class="btn btn-secondary" [disabled]="running()" (click)="runSync('pull')">↓ Pull PG → MySQL</button>
         <button class="btn btn-primary" [disabled]="running()" (click)="runSync('run')">
           {{ running() ? 'Synchronizing…' : '⇄ Full Bidirectional Sync' }}
@@ -22,11 +23,11 @@
             <span class="mono">connection: mysql_client</span>
           </div>
           <h3>Client Edge Database — MySQL 8</h3>
-          <p class="sub">Handles all live counter checkouts, inventory deductions, shifts, and the transactional sync_outbox.</p>
+          <p class="sub">Handles all live counter checkouts, draft inventory, shifts, and Manager-gated sync_outbox.</p>
           <div class="mini-kpis">
-            <div><span>Pending</span><strong class="tabular">{{ s.outbox.pending }}</strong></div>
-            <div><span>Synced</span><strong class="tabular">{{ s.outbox.synced }}</strong></div>
-            <div><span>Failed</span><strong class="tabular">{{ s.outbox.failed }}</strong></div>
+            <div><span>Awaiting Manager</span><strong class="tabular">{{ s.outbox.awaiting_manager_approval ?? s.outbox.pending }}</strong></div>
+            <div><span>Approved Ready</span><strong class="tabular">{{ s.outbox.approved_ready ?? 0 }}</strong></div>
+            <div><span>Synced to PG</span><strong class="tabular">{{ s.outbox.synced }}</strong></div>
           </div>
         </div>
 
@@ -37,8 +38,8 @@
             </span>
             <span class="mono">connection: pgsql_central</span>
           </div>
-          <h3>Central HQ Database — PostgreSQL 16</h3>
-          <p class="sub">Stores multi-branch UUID-keyed sales, JSONB line snapshots, conflict logs, and consolidated audit trails.</p>
+          <h3>Central HQ Database — PostgreSQL 16/18</h3>
+          <p class="sub">Single source of truth for Manager-approved inventory, closed period sales, and SHA-256 audit chains.</p>
           @if (s.central_totals; as ct) {
             <div class="mini-kpis">
               <div><span>Sales</span><strong class="tabular">{{ ct.sales }}</strong></div>
@@ -61,11 +62,11 @@
       <div class="card" style="overflow-x:auto;">
         <div class="card-head">
           <h3>MySQL Client Outbox Queue</h3>
-          <span class="badge badge-neutral">Transactional Outbox</span>
+          <span class="badge badge-neutral">Manager-Gated Outbox</span>
         </div>
         <table class="data-table">
           <thead>
-            <tr><th>Entity</th><th>Op</th><th>Status</th><th>Hash</th></tr>
+            <tr><th>Entity</th><th>Approval Gate</th><th>Sync Status</th><th>Hash</th></tr>
           </thead>
           <tbody>
             @for (ev of outbox(); track ev.id) {
@@ -74,7 +75,15 @@
                   <strong>{{ ev.entity_type }}</strong>
                   <div class="mono sub">{{ ev.entity_uuid | slice:0:12 }}…</div>
                 </td>
-                <td><span class="badge badge-neutral">{{ ev.operation }}</span></td>
+                <td>
+                  @if (ev.approval_status === 'approved') {
+                    <span class="badge badge-success">✓ Approved</span>
+                  } @else if (ev.approval_status === 'rejected') {
+                    <span class="badge badge-danger">✕ Rejected</span>
+                  } @else {
+                    <span class="badge badge-warning">⏳ Needs Manager</span>
+                  }
+                </td>
                 <td>
                   <span class="badge"
                     [class.badge-success]="ev.status === 'synced'"

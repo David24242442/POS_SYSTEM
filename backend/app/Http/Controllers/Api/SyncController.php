@@ -83,6 +83,9 @@ class SyncController extends Controller
             'databases' => $health['databases'],
             'outbox' => [
                 'pending' => SyncOutbox::where('status', 'pending')->count(),
+                'awaiting_manager_approval' => SyncOutbox::where('status', 'pending')->where('approval_status', 'pending_approval')->count(),
+                'approved_ready' => SyncOutbox::whereIn('status', ['pending', 'failed'])->where('approval_status', 'approved')->count(),
+                'rejected' => SyncOutbox::where('approval_status', 'rejected')->count(),
                 'failed' => SyncOutbox::where('status', 'failed')->count(),
                 'synced' => SyncOutbox::where('status', 'synced')->count(),
                 'last_synced_at' => SyncOutbox::where('status', 'synced')->max('synced_at'),

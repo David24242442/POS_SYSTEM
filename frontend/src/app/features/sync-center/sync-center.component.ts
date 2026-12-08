@@ -1,12 +1,13 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { SyncService } from '../../core/services';
 import { SyncBatch, SyncOutboxEvent, SyncStatusResponse } from '../../core/models';
 
 @Component({
   selector: 'zyra-sync-center',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './sync-center.component.html',
   styleUrl: './sync-center.component.scss',
 })

@@ -1,0 +1,170 @@
+<div class="min-h-screen bg-[#f8f7fc] flex items-center justify-center p-4 md:p-8">
+  <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl border border-purple-100 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Purple Showcase Panel -->
+    <div class="lg:col-span-5 bg-gradient-to-br from-purple-700 via-violet-600 to-indigo-700 text-white p-8 md:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-fuchsia-400/20 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center font-black text-xl tracking-tight border border-white/25">
+            Z
+          </div>
+          <div>
+            <div class="font-extrabold text-lg leading-tight">Zyra ERP &amp; POS</div>
+            <div class="text-xs text-purple-100/90">Central PostgreSQL · Terminal MySQL</div>
+          </div>
+        </div>
+
+        <div class="w-16 h-16 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-3xl mb-6 shadow-inner">
+          🛡
+        </div>
+
+        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-purple-100 text-xs font-semibold tracking-wide mb-3">
+          {{ slides[activeSlide()].badge }}
+        </span>
+        <h2 class="text-2xl md:text-3xl font-extrabold leading-tight mb-3">
+          {{ slides[activeSlide()].title }}
+        </h2>
+        <p class="text-sm text-purple-100/90 leading-relaxed">
+          {{ slides[activeSlide()].desc }}
+        </p>
+
+        <!-- Carousel Dots -->
+        <div class="flex items-center gap-2 mt-6">
+          @for (slide of slides; track $index) {
+            <button
+              type="button"
+              (click)="activeSlide.set($index)"
+              class="h-2 rounded-full transition-all"
+              [class]="activeSlide() === $index ? 'w-8 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'"
+              [attr.aria-label]="'Slide ' + ($index + 1)"
+            ></button>
+          }
+        </div>
+      </div>
+
+      <!-- Bottom Stats Strip -->
+      <div class="relative z-10 grid grid-cols-3 gap-3 pt-8 mt-8 border-t border-white/20">
+        <div>
+          <div class="text-lg font-extrabold">2-DB</div>
+          <div class="text-[11px] text-purple-100/80">MySQL → PG Sync</div>
+        </div>
+        <div>
+          <div class="text-lg font-extrabold">RBAC</div>
+          <div class="text-[11px] text-purple-100/80">Manager Gate</div>
+        </div>
+        <div>
+          <div class="text-lg font-extrabold">100%</div>
+          <div class="text-[11px] text-purple-100/80">SHA-256 Audited</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right White Login Form -->
+    <div class="lg:col-span-7 p-8 md:p-12 flex flex-col justify-center bg-white">
+      <div class="mb-7">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold mb-3 border border-purple-100">
+          ● Enterprise Authentication
+        </span>
+        <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Welcome Back</h1>
+        <p class="text-sm text-slate-500 mt-1">Sign in to access the Zyra ERP Launcher, Manager Approvals &amp; POS Terminal.</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form (ngSubmit)="submit()" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            placeholder="manager@zyrapos.local"
+            class="w-full px-4 py-3 rounded-xl border border-purple-200 bg-purple-50/30 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+          <div class="relative">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              required
+              placeholder="Enter your password"
+              class="w-full px-4 py-3 pr-16 rounded-xl border border-purple-200 bg-purple-50/30 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
+            />
+            <button
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-purple-600 hover:text-purple-800 px-2 py-1"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-sm pt-1">
+          <label class="flex items-center gap-2 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" [(ngModel)]="rememberMe" name="rememberMe" class="rounded border-purple-300 text-purple-600 focus:ring-purple-500" />
+            <span>Remember this terminal</span>
+          </label>
+          <span class="text-xs font-semibold text-purple-600">Default Manager PIN: 1234</span>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="loading()"
+          class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold text-sm shadow-lg shadow-purple-200 transition disabled:opacity-60"
+        >
+          {{ loading() ? 'Authenticating…' : 'Sign In to Zyra ERP' }}
+        </button>
+      </form>
+
+      <!-- Quick Role Sign-In for Instant Testing -->
+      <div class="mt-6 pt-5 border-t border-purple-100">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Quick Demo Role Sign-In (Password: password123)</div>
+        <div class="grid grid-cols-3 gap-2.5">
+          <button
+            type="button"
+            (click)="quickLogin('owner')"
+            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
+          >
+            <div class="text-sm">👑 Owner</div>
+            <div class="text-[11px] font-normal text-purple-600">Full ERP + PG Sync</div>
+          </button>
+          <button
+            type="button"
+            (click)="quickLogin('manager')"
+            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
+          >
+            <div class="text-sm">✔ Manager</div>
+            <div class="text-[11px] font-normal text-purple-600">Approves Central</div>
+          </button>
+          <button
+            type="button"
+            (click)="quickLogin('cashier')"
+            class="px-3 py-2.5 rounded-xl border border-purple-200 bg-purple-50/60 hover:bg-purple-100 text-purple-800 text-xs font-bold transition text-left"
+          >
+            <div class="text-sm">▣ Cashier</div>
+            <div class="text-[11px] font-normal text-purple-600">POS &amp; Submissions</div>
+          </button>
+        </div>
+      </div>
+
+      <p class="text-center text-sm text-slate-500 mt-6">
+        New business or branch?
+        <a routerLink="/register" class="font-bold text-purple-700 hover:text-purple-900 underline underline-offset-2">
+          Create Business Account
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

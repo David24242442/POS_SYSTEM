@@ -1,0 +1,108 @@
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ApprovalService, AuthService } from '../../core/services';
+import { ApprovalRequest, ApprovalSummary } from '../../core/models';
+
+@Component({
+  selector: 'zyra-approvals',
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
+  templateUrl: './approvals.component.html',
+  styleUrl: './approvals.component.scss',
+})
+export class ApprovalsComponent implements OnInit {
+  private readonly approvalService = inject(ApprovalService);
+  readonly auth = inject(AuthService);
+
+  readonly filterTabs: ReadonlyArray<'pending' | 'approved' | 'rejected' | 'all'> = ['pending', 'approved', 'rejected', 'all'];
+  readonly filter = signal<'pending' | 'approved' | 'rejected' | 'all'>('pending');
+  readonly items = signal<ApprovalRequest[]>([]);
+  readonly summary = signal<ApprovalSummary>({
+    pending: 0,
+    approved: 0,
+    rejected: 0,
+    outbox_awaiting_approval: 0,
+    outbox_approved_ready: 0,
+  });
+  readonly feedback = signal('');
+  readonly busyId = signal<number | null>(null);
+  readonly rejectingItem = signal<ApprovalRequest | null>(null);
+
+  managerPin = '1234';
+  reviewNotes = '';
+  rejectReason = '';
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  setFilter(next: 'pending' | 'approved' | 'rejected' | 'all'): void {
+    this.filter.set(next);
+    this.load();
+  }
+
+  load(): void {
+    this.approvalService.getApprovals(this.filter()).subscribe((res) => {
+      this.items.set(res.approvals);
+      this.summary.set(res.summary);
+    });
+  }
+
+  approve(item: ApprovalRequest): void {
+    this.busyId.set(item.id);
+    this.feedback.set('');
+    this.approvalService.approve(item.id, this.managerPin.trim() || undefined, this.reviewNotes.trim() || undefined).subscribe({
+      next: (res) => {
+        this.busyId.set(null);
+        this.reviewNotes = '';
+        this.feedback.set(res.message);
+        this.load();
+      },
+      error: (err) => {
+        this.busyId.set(null);
+        this.feedback.set(err?.error?.message || 'Approval failed. Enter a valid Manager PIN (default 1234) or sign in as Manager/Owner.');
+      },
+    });
+  }
+
+  openReject(item: ApprovalRequest): void {
+    this.rejectingItem.set(item);
+    this.rejectReason = '';
+  }
+
+  confirmReject(): void {
+    const target = this.rejectingItem();
+    if (!target || !this.rejectReason.trim()) return;
+
+    this.busyId.set(target.id);
+    this.approvalService.reject(target.id, this.rejectReason.trim(), this.managerPin.trim() || undefined).subscribe({
+      next: (res) => {
+        this.busyId.set(null);
+        this.rejectingItem.set(null);
+        this.rejectReason = '';
+        this.feedback.set(res.message);
+        this.load();
+      },
+      error: (err) => {
+        this.busyId.set(null);
+        this.feedback.set(err?.error?.message || 'Rejection failed. Manager authorization required.');
+      },
+    });
+  }
+
+  getSummaryEntries(item: ApprovalRequest): Array<{ label: string; value: string }> {
+    const s = item.summary_json || {};
+    const out: Array<{ label: string; value: string }> = [];
+    for (const [key, val] of Object.entries(s)) {
+      if (val === null || val === undefined || key === 'notes') continue;
+      const label = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      const value = typeof val === 'number' && /(price|sales|total|cash|variance|amount)/i.test(key)
+        ? `$${val.toFixed(2)}`
+        : String(val);
+      out.push({ label, value });
+    }
+    return out;
+  }
+}

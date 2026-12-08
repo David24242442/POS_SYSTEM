@@ -26,7 +26,9 @@ class ClientToCentralSyncService
         $branchCode = (string) config('pos.branch_code', 'BR-001');
         $batchUuid = (string) Str::uuid();
 
+        // STRICT CENTRAL POLICY: Only Manager-approved records may sync to PostgreSQL Central!
         $events = SyncOutbox::on('mysql_client')
+            ->where('approval_status', 'approved')
             ->whereIn('status', ['pending', 'failed'])
             ->where(function ($q) {
                 $q->whereNull('next_retry_at')

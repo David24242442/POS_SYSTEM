@@ -17,7 +17,8 @@ class Product extends Model
         'sync_uuid', 'branch_id', 'category_id', 'sku', 'barcode', 'name',
         'description', 'unit', 'cost_price', 'selling_price', 'tax_rate',
         'stock_qty', 'reorder_level', 'batch_number', 'expiry_date',
-        'has_variants', 'is_service', 'is_active', 'version',
+        'has_variants', 'is_service', 'is_active', 'approval_status',
+        'submitted_by', 'approved_by', 'approved_at', 'version',
     ];
 
     protected $casts = [
@@ -28,6 +29,7 @@ class Product extends Model
         'has_variants' => 'boolean',
         'is_service' => 'boolean',
         'is_active' => 'boolean',
+        'approved_at' => 'datetime',
     ];
 
     public function branch(): BelongsTo

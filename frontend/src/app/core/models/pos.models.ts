@@ -51,6 +51,7 @@ export interface Product {
   expiry_date?: string;
   has_variants: boolean;
   is_service: boolean;
+  approval_status?: 'draft' | 'pending_approval' | 'approved' | 'rejected';
   variants?: ProductVariant[];
 }
 
@@ -90,6 +91,8 @@ export interface Sale {
   invoice_no: string;
   channel: string;
   status: 'completed' | 'refunded' | 'voided';
+  approval_status?: 'unsubmitted' | 'pending_approval' | 'approved' | 'rejected';
+  sales_closing_id?: number | null;
   subtotal: number;
   discount_amount: number;
   tax_amount: number;
@@ -197,6 +200,9 @@ export interface SyncStatusResponse {
   };
   outbox: {
     pending: number;
+    awaiting_manager_approval?: number;
+    approved_ready?: number;
+    rejected?: number;
     failed: number;
     synced: number;
     last_synced_at?: string | null;
@@ -219,6 +225,8 @@ export interface SyncOutboxEvent {
   operation: string;
   payload_hash: string;
   status: 'pending' | 'synced' | 'failed' | 'conflict';
+  approval_status?: 'draft' | 'pending_approval' | 'approved' | 'rejected';
+  approval_request_id?: number | null;
   attempts: number;
   synced_at?: string | null;
   last_error?: string | null;
@@ -258,4 +266,111 @@ export interface CommandReply {
   mutated: boolean;
   engine: string;
   latency_ms: number;
+}
+
+export type UserRole = 'owner' | 'manager' | 'cashier' | 'inventory' | 'accountant';
+export type ClosingPeriod = 'eod' | 'eow' | 'eom' | 'eoy';
+
+export interface AuthUser {
+  id: number;
+  branch_id: number;
+  name: string;
+  email: string;
+  role: UserRole;
+  permissions: string[];
+  is_active?: boolean;
+  branch?: Branch;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: AuthUser;
+  branch: Branch;
+  message?: string;
+}
+
+export interface RegisterPayload {
+  business_name: string;
+  first_name: string;
+  phone: string;
+  email: string;
+  landmark?: string;
+  password: string;
+  password_confirmation: string;
+  referral_code?: string;
+}
+
+export interface ApprovalRequest {
+  id: number;
+  sync_uuid: string;
+  branch_id: number;
+  entity_type: 'inventory' | 'sales_closing' | 'purchase' | 'stock_transfer' | 'expense';
+  entity_id: number;
+  reference_no: string;
+  title: string;
+  period_type?: ClosingPeriod | null;
+  summary_json?: Record<string, unknown> | null;
+  status: 'pending' | 'approved' | 'rejected';
+  submitted_by?: number | null;
+  submitted_by_name: string;
+  reviewed_by?: number | null;
+  reviewed_by_name?: string | null;
+  review_notes?: string | null;
+  reviewed_at?: string | null;
+  synced_to_central: boolean;
+  created_at: string;
+  branch?: { id: number; code: string; name: string };
+}
+
+export interface ApprovalSummary {
+  pending: number;
+  approved: number;
+  rejected: number;
+  outbox_awaiting_approval: number;
+  outbox_approved_ready: number;
+}
+
+export interface SalesClosing {
+  id: number;
+  sync_uuid: string;
+  closing_no: string;
+  branch_id: number;
+  period_type: ClosingPeriod;
+  period_start: string;
+  period_end: string;
+  invoice_count: number;
+  gross_sales: number;
+  cash_total: number;
+  card_total: number;
+  mobile_total: number;
+  khata_total: number;
+  counted_cash: number;
+  cash_variance: number;
+  status: 'pending_approval' | 'approved' | 'rejected';
+  notes?: string | null;
+  synced_to_central: boolean;
+  approved_at?: string | null;
+  created_at: string;
+}
+
+export interface ClosingPreview {
+  period_type: ClosingPeriod;
+  period_label: string;
+  period_start: string;
+  period_end: string;
+  summary: {
+    invoice_count: number;
+    gross_sales: number;
+    cash_total: number;
+    card_total: number;
+    mobile_total: number;
+    khata_total: number;
+  };
+  invoices: Array<{
+    id: number;
+    invoice_no: string;
+    total_amount: number;
+    payment_method: string;
+    created_at: string;
+  }>;
 }

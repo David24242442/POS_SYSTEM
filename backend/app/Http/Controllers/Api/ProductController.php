@@ -57,9 +57,14 @@ class ProductController extends Controller
             'batch_number' => ['nullable', 'string', 'max:64'],
             'expiry_date' => ['nullable', 'date'],
             'is_service' => ['nullable', 'boolean'],
+            'submit_for_approval' => ['nullable', 'boolean'],
         ]);
 
+        $submitNow = (bool) ($validated['submit_for_approval'] ?? false);
+        unset($validated['submit_for_approval']);
+
         $branch = Branch::firstOrFail();
+        $user = $request->user();
 
         $product = Product::create([
             ...$validated,
@@ -67,18 +72,44 @@ class ProductController extends Controller
             'cost_price' => $validated['cost_price'] ?? 0,
             'stock_qty' => $validated['stock_qty'] ?? 0,
             'reorder_level' => $validated['reorder_level'] ?? 10,
+            'approval_status' => $submitNow ? 'pending_approval' : 'draft',
+            'submitted_by' => $submitNow ? $user?->id : null,
         ]);
 
+        $approvalRequestId = null;
+        if ($submitNow) {
+            $approval = \App\Models\ApprovalRequest::create([
+                'branch_id' => $branch->id,
+                'entity_type' => 'inventory',
+                'entity_id' => $product->id,
+                'reference_no' => $product->sku,
+                'title' => "Inventory Approval: {$product->name} ({$product->sku})",
+                'summary_json' => [
+                    'sku' => $product->sku,
+                    'name' => $product->name,
+                    'stock_qty' => (int) $product->stock_qty,
+                    'cost_price' => (float) $product->cost_price,
+                    'selling_price' => (float) $product->selling_price,
+                ],
+                'status' => 'pending',
+                'submitted_by' => $user?->id,
+                'submitted_by_name' => $user?->name ?? 'Terminal User',
+            ]);
+            $approvalRequestId = $approval->id;
+        }
+
+        // Recorded as pending_approval on MySQL Client: CANNOT sync to PostgreSQL Central until Manager approves
         $this->outbox->record('product', $product->sync_uuid, 'upsert', [
             ...$product->toArray(),
             'category_name' => $product->category?->name,
             'variants' => [],
-        ], $branch->code);
+        ], $branch->code, 'pending_approval', $approvalRequestId);
 
         $this->audit->log($branch->id, 'inventory.create_product', 'product', $product->sku, [
             'name' => $product->name,
             'price' => (float) $product->selling_price,
-        ], $request->user()?->id, $request->user()?->name ?? 'Owner');
+            'approval_status' => $product->approval_status,
+        ], $user?->id, $user?->name ?? 'Terminal User');
 
         return response()->json(['product' => $product->load(['category', 'variants'])], 201);
     }
@@ -100,6 +131,7 @@ class ProductController extends Controller
 
         $product->update([
             ...$validated,
+            'approval_status' => 'draft',
             'version' => $product->version + 1,
         ]);
 
@@ -107,7 +139,7 @@ class ProductController extends Controller
             ...$product->fresh()->toArray(),
             'category_name' => $product->category?->name,
             'variants' => $product->variants()->get()->toArray(),
-        ]);
+        ], null, 'pending_approval');
 
         return response()->json(['product' => $product->fresh(['category', 'variants'])]);
     }

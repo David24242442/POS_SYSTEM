@@ -1,89 +1,109 @@
-    <div class="app-shell">
-      <!-- White & Light Purple Multi-Tab Sidebar -->
-      <aside class="sidebar" [class.mobile-open]="mobileMenu()">
-        <div class="brand-lockup">
-          <div class="brand-mark">Z</div>
+@if (isAuthPage()) {
+  <router-outlet></router-outlet>
+} @else {
+  <div class="app-shell">
+    <!-- White & Light Purple Multi-Tab ERP + Zyra POS Sidebar -->
+    <aside class="sidebar" [class.mobile-open]="mobileMenu()">
+      <a routerLink="/erp" class="brand-lockup" style="text-decoration:none;color:inherit;">
+        <div class="brand-mark">Z</div>
+        <div>
+          <div class="brand-name">Zyra ERP</div>
+          <div class="brand-sub">Central PG · Zyra POS</div>
+        </div>
+      </a>
+
+      <nav class="nav-list">
+        <div class="nav-section">ERP Command</div>
+        <a routerLink="/erp" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>❖</span> ERP Launcher Hub</a>
+        <a routerLink="/approvals" routerLinkActive="active" (click)="mobileMenu.set(false)">
+          <span>✔</span> Manager Approvals
+          @if (approvals.pendingCount() > 0) {
+            <span class="badge badge-warning" style="margin-left:auto;">{{ approvals.pendingCount() }}</span>
+          }
+        </a>
+        <a routerLink="/tills" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◷</span> Tills &amp; Closings</a>
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◫</span> Executive Overview</a>
+        <button class="nav-btn" (click)="commandOpen.set(true); mobileMenu.set(false)"><span>✦</span> Zyra Command AI</button>
+
+        <div class="nav-section">Zyra POS Module</div>
+        <a routerLink="/pos" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▣</span> Zyra POS Terminal</a>
+        <a routerLink="/invoices" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▤</span> Invoices &amp; Returns</a>
+        <a routerLink="/floor" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⊞</span> {{ theme.verticalMeta().floorLabel }}</a>
+        <a routerLink="/online-store" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◈</span> Online Store</a>
+        <a routerLink="/delivery" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>➤</span> Delivery &amp; Riders</a>
+
+        <div class="nav-section">Inventory &amp; Procurement</div>
+        <a routerLink="/inventory" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◧</span> Inventory &amp; Variants</a>
+        <a routerLink="/purchases" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⬒</span> Purchases &amp; Suppliers</a>
+
+        <div class="nav-section">HR, Users &amp; CRM</div>
+        <a routerLink="/customers" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◎</span> Customers &amp; Khata</a>
+        <a routerLink="/staff-hr" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◉</span> HR, Users &amp; Roles</a>
+
+        <div class="nav-section">Finance &amp; Central Sync</div>
+        <a routerLink="/accounting" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◩</span> Finance &amp; Expenses</a>
+        <a routerLink="/reports" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▥</span> Reports &amp; Audit</a>
+        <a routerLink="/sync" routerLinkActive="active" (click)="mobileMenu.set(false)">
+          <span>⇄</span> MySQL ⇄ PostgreSQL
+          @if (sync.pendingOutboxCount() > 0) {
+            <span class="badge badge-warning" style="margin-left:auto;">{{ sync.pendingOutboxCount() }}</span>
+          }
+        </a>
+        <a routerLink="/settings" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⚙</span> Branches &amp; Settings</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-pill">
+          <span class="dot" [class.online]="api.apiOnline()"></span>
           <div>
-            <div class="brand-name">Zyra POS</div>
-            <div class="brand-sub">White &amp; Purple · Dual-DB</div>
+            <strong>MySQL 8 Terminal</strong>
+            <small>Approved → PostgreSQL</small>
           </div>
         </div>
-
-        <nav class="nav-list">
-          <div class="nav-section">Overview</div>
-          <a routerLink="/dashboard" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◫</span> Dashboard</a>
-          <button class="nav-btn" (click)="commandOpen.set(true); mobileMenu.set(false)"><span>✦</span> Zyra Command AI</button>
-
-          <div class="nav-section">Sell</div>
-          <a routerLink="/pos" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▣</span> POS Terminal</a>
-          <a routerLink="/invoices" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▤</span> Invoices &amp; Returns</a>
-          <a routerLink="/floor" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⊞</span> {{ theme.verticalMeta().floorLabel }}</a>
-          <a routerLink="/online-store" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◈</span> Online Store</a>
-          <a routerLink="/delivery" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>➤</span> Delivery &amp; Riders</a>
-
-          <div class="nav-section">Catalog &amp; Stock</div>
-          <a routerLink="/inventory" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◧</span> Inventory &amp; Variants</a>
-          <a routerLink="/purchases" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⬒</span> Purchases &amp; Suppliers</a>
-
-          <div class="nav-section">People &amp; CRM</div>
-          <a routerLink="/customers" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◎</span> Customers &amp; Khata</a>
-          <a routerLink="/staff-hr" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◉</span> Staff, Roles &amp; HR</a>
-
-          <div class="nav-section">Finance &amp; Sync</div>
-          <a routerLink="/accounting" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>◩</span> Accounting &amp; Expenses</a>
-          <a routerLink="/reports" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>▥</span> Reports &amp; Audit</a>
-          <a routerLink="/sync" routerLinkActive="active" (click)="mobileMenu.set(false)">
-            <span>⇄</span> MySQL ⇄ PostgreSQL
-            @if (sync.pendingOutboxCount() > 0) {
-              <span class="badge badge-warning" style="margin-left:auto;">{{ sync.pendingOutboxCount() }}</span>
-            }
-          </a>
-          <a routerLink="/settings" routerLinkActive="active" (click)="mobileMenu.set(false)"><span>⚙</span> Branches &amp; Settings</a>
-        </nav>
-
-        <div class="sidebar-footer">
-          <div class="db-pill">
-            <span class="dot" [class.online]="api.apiOnline()"></span>
-            <div>
-              <strong>MySQL 8 Client</strong>
-              <small>Syncs → PostgreSQL 16</small>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      <!-- Main Column -->
-      <div class="main-col">
-        <header class="topbar">
-          <div class="topbar-left">
-            <button class="btn btn-secondary btn-sm mobile-toggle" (click)="mobileMenu.set(!mobileMenu())">☰</button>
-            <span class="badge badge-brand">{{ theme.verticalMeta().label }}</span>
-            <span class="branch-tag">BR-001 · Flagship Counter</span>
-          </div>
-
-          <!-- Top Quick-Access Tab Strip -->
-          <div class="top-tabs">
-            <a routerLink="/dashboard" routerLinkActive="active">Overview</a>
-            <a routerLink="/pos" routerLinkActive="active">POS</a>
-            <a routerLink="/inventory" routerLinkActive="active">Inventory</a>
-            <a routerLink="/customers" routerLinkActive="active">Customers</a>
-            <a routerLink="/online-store" routerLinkActive="active">Storefront</a>
-            <a routerLink="/staff-hr" routerLinkActive="active">HR</a>
-            <a routerLink="/sync" routerLinkActive="active">DB Sync</a>
-          </div>
-
-          <div class="topbar-right">
-            <button class="command-trigger" (click)="commandOpen.set(true)">
-              <span>✦ Zyra Command</span>
-              <kbd>Ctrl K</kbd>
-            </button>
-          </div>
-        </header>
-
-        <main class="content-area">
-          <router-outlet></router-outlet>
-        </main>
       </div>
-    </div>
+    </aside>
 
-    <zyra-command-drawer [open]="commandOpen()" (close)="commandOpen.set(false)"></zyra-command-drawer>
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="btn btn-secondary btn-sm mobile-toggle" (click)="mobileMenu.set(!mobileMenu())">☰</button>
+          <span class="badge badge-brand">{{ auth.roleLabel() }}</span>
+          <span class="branch-tag">{{ auth.branch().code }} · {{ auth.branch().name }}</span>
+        </div>
+
+        <!-- Top Quick-Access ERP Module Tab Strip -->
+        <div class="top-tabs">
+          <a routerLink="/erp" routerLinkActive="active">ERP Hub</a>
+          <a routerLink="/pos" routerLinkActive="active">Zyra POS</a>
+          <a routerLink="/approvals" routerLinkActive="active">Approvals</a>
+          <a routerLink="/tills" routerLinkActive="active">Tills</a>
+          <a routerLink="/inventory" routerLinkActive="active">Inventory</a>
+          <a routerLink="/staff-hr" routerLinkActive="active">HR &amp; Users</a>
+          <a routerLink="/sync" routerLinkActive="active">DB Sync</a>
+        </div>
+
+        <div class="topbar-right" style="display:flex;align-items:center;gap:8px;">
+          <button class="command-trigger" (click)="commandOpen.set(true)">
+            <span>✦ Zyra Command</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button
+            type="button"
+            (click)="signOut()"
+            class="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-800 text-xs font-bold transition"
+            title="Sign Out"
+          >
+            ⏻ Logout
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+
+  <zyra-command-drawer [open]="commandOpen()" (close)="commandOpen.set(false)"></zyra-command-drawer>
+}

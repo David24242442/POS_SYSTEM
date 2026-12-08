@@ -1,4 +1,6 @@
 export * from './api-http.service';
+export * from './auth.service';
+export * from './approval.service';
 export * from './theme.service';
 export * from './pos.service';
 export * from './inventory.service';

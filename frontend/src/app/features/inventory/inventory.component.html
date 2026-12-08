@@ -1,15 +1,23 @@
     <div class="page-header">
       <div>
         <h1>Inventory &amp; Variant Matrix</h1>
-        <p>Barcode, batch &amp; expiry tracking with atomic stock movements synced to PostgreSQL central.</p>
+        <p>Create &amp; update stock on MySQL Client, then press <strong>Send for Approval</strong> so your Manager can verify &amp; sync accurate inventory to PostgreSQL Central.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a routerLink="/approvals" class="btn btn-secondary">✔ Manager Approvals</a>
         <button class="btn btn-secondary" (click)="toggleLowStock()">
           {{ lowStockOnly() ? 'Showing Low Stock Only' : 'Filter Low Stock' }}
         </button>
         <button class="btn btn-primary" (click)="showAddModal.set(true)">+ Add Product</button>
       </div>
     </div>
+
+    @if (feedback()) {
+      <div class="mb-4 p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-sm font-semibold flex items-center justify-between">
+        <span>✦ {{ feedback() }}</span>
+        <a routerLink="/approvals" class="text-xs font-extrabold text-purple-700 underline">View Queue →</a>
+      </div>
+    }
 
     <div class="card" style="margin-bottom:16px;">
       <input class="input" [(ngModel)]="search" (ngModelChange)="load()" placeholder="Search by product name, SKU, or barcode..." />
@@ -22,6 +30,7 @@
             <th>Product / SKU</th>
             <th>Price / Cost</th>
             <th>Stock</th>
+            <th>Central Approval</th>
             <th>Batch &amp; Expiry</th>
             <th>Variants</th>
             <th>Actions</th>
@@ -43,6 +52,17 @@
                   {{ p.stock_qty }} {{ p.unit }} (min {{ p.reorder_level }})
                 </span>
               </td>
+              <td>
+                @if (p.approval_status === 'approved') {
+                  <span class="badge badge-success">✓ Approved · Central PG</span>
+                } @else if (p.approval_status === 'pending_approval') {
+                  <span class="badge badge-warning">⏳ Pending Manager</span>
+                } @else if (p.approval_status === 'rejected') {
+                  <span class="badge badge-danger">✕ Rejected</span>
+                } @else {
+                  <span class="badge badge-neutral">Draft (MySQL Only)</span>
+                }
+              </td>
               <td class="sub">
                 {{ p.batch_number || '—' }}
                 @if (p.expiry_date) { <div>Exp: {{ p.expiry_date }}</div> }
@@ -55,7 +75,10 @@
                 }
               </td>
               <td>
-                <div style="display:flex;gap:6px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  @if (p.approval_status !== 'approved' && p.approval_status !== 'pending_approval') {
+                    <button class="btn btn-primary btn-sm" (click)="sendForApproval(p)">Send for Approval</button>
+                  }
                   <button class="btn btn-secondary btn-sm" (click)="restock(p)">+10 Restock</button>
                   <button class="btn btn-secondary btn-sm" (click)="openMatrixModal(p)">Matrix</button>
                 </div>
@@ -80,6 +103,10 @@
             <label>Initial Stock <input class="input" type="number" [(ngModel)]="newProd.stock_qty" name="stock" /></label>
             <label>Batch / Lot <input class="input" [(ngModel)]="newProd.batch_number" name="batch" /></label>
             <label>Expiry Date <input class="input" type="date" [(ngModel)]="newProd.expiry_date" name="expiry" /></label>
+            <label style="grid-column:1 / -1;display:flex;align-items:center;gap:8px;font-weight:600;color:#6d28d9;">
+              <input type="checkbox" [(ngModel)]="submitOnCreate" name="submitOnCreate" />
+              Immediately send to Manager Approval Queue (syncs to PostgreSQL Central once approved)
+            </label>
             <div class="modal-actions">
               <button type="button" class="btn btn-secondary" (click)="showAddModal.set(false)">Cancel</button>
               <button type="submit" class="btn btn-primary">Save to MySQL</button>

@@ -1,0 +1,226 @@
+<div class="space-y-6">
+  <!-- Master ERP Header -->
+  <div class="bg-white rounded-2xl border border-purple-100 p-5 md:p-6 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div>
+      <div class="flex flex-wrap items-center gap-2 mb-1.5">
+        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold uppercase tracking-wider">
+          Central ERP Platform
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+          ● Central DB: PostgreSQL (Approved Truth)
+        </span>
+        <span class="px-2.5 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-xs font-semibold">
+          ● Terminal DB: MySQL 8
+        </span>
+      </div>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+        Zyra Enterprise Resource Planning (ERP)
+      </h1>
+      <p class="text-sm text-slate-500 mt-0.5">
+        Select an ERP module below. <strong class="text-purple-700">Zyra POS</strong> operates as your branch terminal tab, while all inventory and sales closings require Manager approval before syncing to PostgreSQL Central.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a
+        routerLink="/approvals"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-sm font-bold transition"
+      >
+        <span>✔ Approval Queue</span>
+        @if (approvals.pendingCount() > 0) {
+          <span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-xs">{{ approvals.pendingCount() }}</span>
+        }
+      </a>
+      <a
+        routerLink="/pos"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white text-sm font-bold shadow-md shadow-purple-200 transition"
+      >
+        <span>▣ Launch Zyra POS</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ERP Launcher Grid + Right Command Rail (Modernized Classic ERP Layout) -->
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+    <!-- 4x4 ERP Module Tile Grid -->
+    <div class="xl:col-span-9">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+        @for (tile of tiles; track tile.key) {
+          <a
+            [routerLink]="tile.route"
+            class="group relative rounded-2xl p-5 border transition-all duration-200 flex flex-col justify-between min-h-[146px]"
+            [class]="
+              tile.featured
+                ? 'bg-gradient-to-br from-purple-700 via-violet-600 to-indigo-700 text-white border-purple-500 shadow-lg shadow-purple-200 hover:-translate-y-1'
+                : 'bg-white border-purple-100 hover:border-purple-400 hover:shadow-md hover:-translate-y-0.5 text-slate-900'
+            "
+          >
+            <div class="flex items-start justify-between">
+              <div
+                class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl font-bold transition-transform group-hover:scale-105"
+                [class]="tile.featured ? 'bg-white/20 text-white border border-white/25' : tile.accent"
+              >
+                {{ tile.icon }}
+              </div>
+
+              @if (tile.badgeType === 'approvals' && approvals.pendingCount() > 0) {
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-xs font-extrabold">
+                  {{ approvals.pendingCount() }} Pending
+                </span>
+              }
+              @if (tile.badgeType === 'sync' && sync.pendingOutboxCount() > 0) {
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
+                  {{ sync.pendingOutboxCount() }} Outbox
+                </span>
+              }
+              @if (tile.featured) {
+                <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider">
+                  POS Tab
+                </span>
+              }
+            </div>
+
+            <div class="mt-4">
+              <div
+                class="font-extrabold text-sm tracking-wide"
+                [class]="tile.featured ? 'text-white' : 'text-slate-900 group-hover:text-purple-700'"
+              >
+                {{ tile.title }}
+              </div>
+              <div class="text-xs mt-0.5 leading-snug" [class]="tile.featured ? 'text-purple-100' : 'text-slate-500'">
+                {{ tile.subtitle }}
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+    </div>
+
+    <!-- Right-Side ERP Control Rail (Change Password, Switch Login, Exit, DB Governance) -->
+    <div class="xl:col-span-3 space-y-4">
+      <!-- Active Session Card -->
+      <div class="bg-white rounded-2xl border border-purple-100 p-5 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-full bg-gradient-to-br from-purple-600 to-violet-500 text-white font-extrabold flex items-center justify-center text-base">
+            {{ (auth.user()?.name || 'Z').slice(0, 1).toUpperCase() }}
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">{{ auth.user()?.name || 'ERP User' }}</div>
+            <div class="text-xs text-purple-700 font-semibold">{{ auth.roleLabel() }} · {{ auth.branch().code }}</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <button
+            type="button"
+            (click)="showPasswordModal.set(true)"
+            class="w-full py-2.5 px-4 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider transition flex items-center justify-between"
+          >
+            <span>🔑 Change Password</span>
+            <span>→</span>
+          </button>
+
+          <a
+            routerLink="/login"
+            class="w-full py-2.5 px-4 rounded-xl border border-purple-200 bg-white hover:bg-purple-50 text-slate-700 text-xs font-bold uppercase tracking-wider transition flex items-center justify-between"
+          >
+            <span>⇄ Change Login</span>
+            <span>→</span>
+          </a>
+
+          <button
+            type="button"
+            (click)="signOut()"
+            class="w-full py-2.5 px-4 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-bold uppercase tracking-wider transition flex items-center justify-between"
+          >
+            <span>⏻ Exit / Sign Out</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Role Switcher for Testing Approval Workflow -->
+      <div class="bg-white rounded-2xl border border-purple-100 p-5 shadow-sm">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Quick Switch Role (RBAC Test)</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            (click)="switchRole('owner')"
+            class="py-2 px-2 rounded-xl text-xs font-bold border transition"
+            [class]="auth.user()?.role === 'owner' ? 'bg-purple-600 text-white border-purple-600' : 'bg-purple-50/60 text-purple-800 border-purple-200 hover:bg-purple-100'"
+          >
+            Owner
+          </button>
+          <button
+            type="button"
+            (click)="switchRole('manager')"
+            class="py-2 px-2 rounded-xl text-xs font-bold border transition"
+            [class]="auth.user()?.role === 'manager' ? 'bg-purple-600 text-white border-purple-600' : 'bg-purple-50/60 text-purple-800 border-purple-200 hover:bg-purple-100'"
+          >
+            Manager
+          </button>
+          <button
+            type="button"
+            (click)="switchRole('cashier')"
+            class="py-2 px-2 rounded-xl text-xs font-bold border transition"
+            [class]="auth.user()?.role === 'cashier' ? 'bg-purple-600 text-white border-purple-600' : 'bg-purple-50/60 text-purple-800 border-purple-200 hover:bg-purple-100'"
+          >
+            Cashier
+          </button>
+        </div>
+      </div>
+
+      <!-- Central PostgreSQL Governance Rule Card -->
+      <div class="bg-gradient-to-br from-purple-50 to-white rounded-2xl border border-purple-200 p-5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-2">
+          🛡 Central Sync Governance
+        </div>
+        <ol class="text-xs text-slate-600 space-y-2 list-decimal list-inside leading-relaxed">
+          <li><strong>Create on MySQL Terminal</strong> — Inventory &amp; POS sales stay local first.</li>
+          <li><strong>Submit to Manager</strong> — Press <em>Send for Approval</em> or submit an <em>EOD / EOW / EOM / EOY</em> closing.</li>
+          <li><strong>Manager Verifies</strong> — Approving unlocks the outbox and syncs accurate data into <strong>PostgreSQL Central</strong>.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+@if (showPasswordModal()) {
+  <div class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4" (click)="showPasswordModal.set(false)">
+    <div class="bg-white rounded-2xl border border-purple-100 shadow-2xl w-full max-w-md p-6" (click)="$event.stopPropagation()">
+      <h3 class="text-lg font-extrabold text-slate-900">Change Account Password</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Update your login credentials for {{ auth.user()?.email }}.</p>
+
+      @if (passwordFeedback()) {
+        <div class="mb-3 p-3 rounded-xl bg-purple-50 border border-purple-200 text-purple-800 text-xs font-semibold">
+          {{ passwordFeedback() }}
+        </div>
+      }
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Current Password</label>
+          <input type="password" [(ngModel)]="currentPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">New Password</label>
+          <input type="password" [(ngModel)]="newPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Confirm New Password</label>
+          <input type="password" [(ngModel)]="confirmPassword" class="w-full px-3.5 py-2.5 rounded-xl border border-purple-200 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" (click)="showPasswordModal.set(false)" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">
+          Cancel
+        </button>
+        <button type="button" (click)="submitChangePassword()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold">
+          Update Password
+        </button>
+      </div>
+    </div>
+  </div>
+}

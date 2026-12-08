@@ -42,7 +42,7 @@ class ZyraDemoSeeder extends Seeder
             'theme_preset' => 'zyra-purple',
         ]);
 
-        $outbox->record('branch', $branch->sync_uuid, 'upsert', $branch->toArray(), $branch->code);
+        $outbox->record('branch', $branch->sync_uuid, 'upsert', $branch->toArray(), $branch->code, 'approved');
 
         $owner = User::create([
             'branch_id' => $branch->id,
@@ -54,13 +54,23 @@ class ZyraDemoSeeder extends Seeder
             'manager_pin' => Hash::make('1234'),
         ]);
 
-        User::create([
+        $manager = User::create([
+            'branch_id' => $branch->id,
+            'name' => 'Sarah Al-Mansoor',
+            'email' => 'manager@zyrapos.local',
+            'password' => Hash::make('password123'),
+            'role' => 'manager',
+            'permissions' => ['erp.access', 'pos.sell', 'inventory.manage', 'approvals.review', 'closings.approve', 'reports.read', 'sync.push'],
+            'manager_pin' => Hash::make('1234'),
+        ]);
+
+        $cashier = User::create([
             'branch_id' => $branch->id,
             'name' => 'Amina Yusuf',
             'email' => 'cashier@zyrapos.local',
             'password' => Hash::make('password123'),
             'role' => 'cashier',
-            'permissions' => ['pos.sell', 'customers.read', 'floor.manage'],
+            'permissions' => ['erp.access', 'pos.sell', 'customers.read', 'floor.manage', 'closings.submit'],
             'commission_rate' => 2.5,
         ]);
 
@@ -74,31 +84,38 @@ class ZyraDemoSeeder extends Seeder
             'notes' => 'Morning shift drawer verified',
         ]);
 
-        $catBeverages = Category::create(['branch_id' => $branch->id, 'name' => 'Beverages & Cafe', 'slug' => 'beverages', 'color' => '#10b981', 'sort_order' => 1]);
-        $catApparel = Category::create(['branch_id' => $branch->id, 'name' => 'Apparel & Variants', 'slug' => 'apparel', 'color' => '#3b82f6', 'sort_order' => 2]);
-        $catPharmacy = Category::create(['branch_id' => $branch->id, 'name' => 'Health & Pharmacy', 'slug' => 'pharmacy', 'color' => '#f59e0b', 'sort_order' => 3]);
-        $catElectronics = Category::create(['branch_id' => $branch->id, 'name' => 'Accessories & Tech', 'slug' => 'accessories', 'color' => '#f43f5e', 'sort_order' => 4]);
+        $catBeverages = Category::create(['branch_id' => $branch->id, 'name' => 'Beverages & Cafe', 'slug' => 'beverages', 'color' => '#7c3aed', 'sort_order' => 1]);
+        $catApparel = Category::create(['branch_id' => $branch->id, 'name' => 'Apparel & Variants', 'slug' => 'apparel', 'color' => '#6366f1', 'sort_order' => 2]);
+        $catPharmacy = Category::create(['branch_id' => $branch->id, 'name' => 'Health & Pharmacy', 'slug' => 'pharmacy', 'color' => '#d97706', 'sort_order' => 3]);
+        $catElectronics = Category::create(['branch_id' => $branch->id, 'name' => 'Accessories & Tech', 'slug' => 'accessories', 'color' => '#ec4899', 'sort_order' => 4]);
 
         $catalog = [
-            ['category_id' => $catBeverages->id, 'sku' => 'BEV-ESP-01', 'barcode' => '8901001000011', 'name' => 'Artisan Cold Brew 350ml', 'cost_price' => 1.80, 'selling_price' => 4.95, 'stock_qty' => 42, 'reorder_level' => 12, 'batch_number' => 'CB-2026-11', 'expiry_date' => now()->addDays(18)->format('Y-m-d')],
-            ['category_id' => $catBeverages->id, 'sku' => 'BEV-MTC-02', 'barcode' => '8901001000028', 'name' => 'Ceremonial Matcha Latte', 'cost_price' => 2.10, 'selling_price' => 5.75, 'stock_qty' => 8, 'reorder_level' => 10, 'batch_number' => 'MT-2026-12', 'expiry_date' => now()->addDays(12)->format('Y-m-d')],
-            ['category_id' => $catApparel->id, 'sku' => 'APP-TEE-01', 'barcode' => '8901002000018', 'name' => 'Heavyweight Organic Cotton Tee', 'cost_price' => 9.50, 'selling_price' => 28.00, 'stock_qty' => 36, 'reorder_level' => 10],
-            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-VIT-01', 'barcode' => '8901003000015', 'name' => 'Vitamin D3 + K2 Complex (60ct)', 'cost_price' => 8.00, 'selling_price' => 19.50, 'stock_qty' => 6, 'reorder_level' => 12, 'batch_number' => 'LOT-VD-884', 'expiry_date' => now()->addDays(24)->format('Y-m-d')],
-            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-ELC-02', 'barcode' => '8901003000022', 'name' => 'Electrolyte Hydration Pack', 'cost_price' => 4.20, 'selling_price' => 11.90, 'stock_qty' => 29, 'reorder_level' => 8, 'batch_number' => 'LOT-EL-302', 'expiry_date' => now()->addDays(120)->format('Y-m-d')],
-            ['category_id' => $catElectronics->id, 'sku' => 'TEC-USB-01', 'barcode' => '8901004000012', 'name' => 'Braided USB-C 100W Cable 2m', 'cost_price' => 4.50, 'selling_price' => 16.00, 'stock_qty' => 5, 'reorder_level' => 10],
-            ['category_id' => $catElectronics->id, 'sku' => 'TEC-MAG-02', 'barcode' => '8901004000029', 'name' => 'MagSafe Desk Stand Aluminum', 'cost_price' => 14.00, 'selling_price' => 39.00, 'stock_qty' => 19, 'reorder_level' => 6],
-            ['category_id' => $catBeverages->id, 'sku' => 'BEV-CRS-03', 'barcode' => '8901001000035', 'name' => 'Butter Almond Croissant', 'cost_price' => 1.50, 'selling_price' => 4.50, 'stock_qty' => 14, 'reorder_level' => 8, 'batch_number' => 'BK-TODAY', 'expiry_date' => now()->addDays(2)->format('Y-m-d')],
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-ESP-01', 'barcode' => '8901001000011', 'name' => 'Artisan Cold Brew 350ml', 'cost_price' => 1.80, 'selling_price' => 4.95, 'stock_qty' => 42, 'reorder_level' => 12, 'batch_number' => 'CB-2026-11', 'expiry_date' => now()->addDays(18)->format('Y-m-d'), 'approval_status' => 'approved'],
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-MTC-02', 'barcode' => '8901001000028', 'name' => 'Ceremonial Matcha Latte', 'cost_price' => 2.10, 'selling_price' => 5.75, 'stock_qty' => 8, 'reorder_level' => 10, 'batch_number' => 'MT-2026-12', 'expiry_date' => now()->addDays(12)->format('Y-m-d'), 'approval_status' => 'approved'],
+            ['category_id' => $catApparel->id, 'sku' => 'APP-TEE-01', 'barcode' => '8901002000018', 'name' => 'Heavyweight Organic Cotton Tee', 'cost_price' => 9.50, 'selling_price' => 28.00, 'stock_qty' => 36, 'reorder_level' => 10, 'approval_status' => 'approved'],
+            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-VIT-01', 'barcode' => '8901003000015', 'name' => 'Vitamin D3 + K2 Complex (60ct)', 'cost_price' => 8.00, 'selling_price' => 19.50, 'stock_qty' => 6, 'reorder_level' => 12, 'batch_number' => 'LOT-VD-884', 'expiry_date' => now()->addDays(24)->format('Y-m-d'), 'approval_status' => 'approved'],
+            ['category_id' => $catPharmacy->id, 'sku' => 'PHR-ELC-02', 'barcode' => '8901003000022', 'name' => 'Electrolyte Hydration Pack', 'cost_price' => 4.20, 'selling_price' => 11.90, 'stock_qty' => 29, 'reorder_level' => 8, 'batch_number' => 'LOT-EL-302', 'expiry_date' => now()->addDays(120)->format('Y-m-d'), 'approval_status' => 'approved'],
+            ['category_id' => $catElectronics->id, 'sku' => 'TEC-USB-01', 'barcode' => '8901004000012', 'name' => 'Braided USB-C 100W Cable 2m', 'cost_price' => 4.50, 'selling_price' => 16.00, 'stock_qty' => 5, 'reorder_level' => 10, 'approval_status' => 'approved'],
+            ['category_id' => $catElectronics->id, 'sku' => 'TEC-MAG-02', 'barcode' => '8901004000029', 'name' => 'MagSafe Desk Stand Aluminum', 'cost_price' => 14.00, 'selling_price' => 39.00, 'stock_qty' => 19, 'reorder_level' => 6, 'approval_status' => 'pending_approval'],
+            ['category_id' => $catBeverages->id, 'sku' => 'BEV-CRS-03', 'barcode' => '8901001000035', 'name' => 'Butter Almond Croissant', 'cost_price' => 1.50, 'selling_price' => 4.50, 'stock_qty' => 14, 'reorder_level' => 8, 'batch_number' => 'BK-TODAY', 'expiry_date' => now()->addDays(2)->format('Y-m-d'), 'approval_status' => 'draft'],
         ];
 
         $products = [];
         foreach ($catalog as $row) {
-            $p = Product::create([...$row, 'branch_id' => $branch->id]);
+            $isApproved = ($row['approval_status'] ?? 'approved') === 'approved';
+            $p = Product::create([
+                ...$row,
+                'branch_id' => $branch->id,
+                'submitted_by' => $cashier->id,
+                'approved_by' => $isApproved ? $manager->id : null,
+                'approved_at' => $isApproved ? now()->subHours(2) : null,
+            ]);
             $products[] = $p;
             $outbox->record('product', $p->sync_uuid, 'upsert', [
                 ...$p->toArray(),
                 'category_name' => $p->category?->name,
                 'variants' => [],
-            ], $branch->code);
+            ], $branch->code, $isApproved ? 'approved' : 'pending_approval');
         }
 
         // Generate Colour x Size variant matrix for the Cotton Tee
@@ -230,10 +247,10 @@ class ZyraDemoSeeder extends Seeder
             'amount' => (float) $expense->amount,
             'payment_method' => $expense->payment_method,
             'incurred_on' => $expense->incurred_on->format('Y-m-d'),
-        ], $branch->code);
+        ], $branch->code, 'approved');
 
         $audit->log($branch->id, 'system.seed', 'branch', $branch->code, [
-            'message' => 'Initial Zyra POS workspace seeded on MySQL client',
+            'message' => 'Initial Zyra ERP & POS workspace seeded on MySQL client',
         ], $owner->id, $owner->name);
 
         // Seed second branch for Multi-Branch Transfers (SimplePOS pattern)
@@ -247,7 +264,7 @@ class ZyraDemoSeeder extends Seeder
             'address' => '88 Commerce Ave, Downtown',
             'theme_preset' => 'zyra-purple',
         ]);
-        $outbox->record('branch', $branch2->sync_uuid, 'upsert', $branch2->toArray(), $branch2->code);
+        $outbox->record('branch', $branch2->sync_uuid, 'upsert', $branch2->toArray(), $branch2->code, 'approved');
 
         // Seed Suppliers & Purchase Orders
         $sup1 = \App\Models\Supplier::create([
@@ -266,8 +283,8 @@ class ZyraDemoSeeder extends Seeder
             'email' => 'wholesale@nordiccotton.example',
             'balance_owed' => 760.00,
         ]);
-        $outbox->record('supplier', $sup1->sync_uuid, 'upsert', $sup1->toArray(), $branch->code);
-        $outbox->record('supplier', $sup2->sync_uuid, 'upsert', $sup2->toArray(), $branch->code);
+        $outbox->record('supplier', $sup1->sync_uuid, 'upsert', $sup1->toArray(), $branch->code, 'approved');
+        $outbox->record('supplier', $sup2->sync_uuid, 'upsert', $sup2->toArray(), $branch->code, 'approved');
 
         $po = \App\Models\Purchase::create([
             'po_number' => 'PO-' . now()->format('Ymd') . '-001',
@@ -306,6 +323,78 @@ class ZyraDemoSeeder extends Seeder
             'product_name' => $products[6]->name,
             'sku' => $products[6]->sku,
             'quantity' => 4,
+        ]);
+
+        // Seed Pending Manager Approval Queue items so the Central PostgreSQL Gate is immediately visible
+        $invApproval = \App\Models\ApprovalRequest::create([
+            'branch_id' => $branch->id,
+            'entity_type' => 'inventory',
+            'entity_id' => $products[6]->id,
+            'reference_no' => $products[6]->sku,
+            'title' => "Inventory Approval: {$products[6]->name} ({$products[6]->sku})",
+            'summary_json' => [
+                'sku' => $products[6]->sku,
+                'name' => $products[6]->name,
+                'category' => 'Accessories & Tech',
+                'stock_qty' => (int) $products[6]->stock_qty,
+                'cost_price' => (float) $products[6]->cost_price,
+                'selling_price' => (float) $products[6]->selling_price,
+                'notes' => 'New stock count entered by Cashier — awaiting Manager verification before PostgreSQL Central sync.',
+            ],
+            'status' => 'pending',
+            'submitted_by' => $cashier->id,
+            'submitted_by_name' => $cashier->name,
+        ]);
+
+        \App\Models\SyncOutbox::where('entity_type', 'product')
+            ->where('entity_uuid', $products[6]->sync_uuid)
+            ->update(['approval_request_id' => $invApproval->id]);
+
+        // Seed yesterday's EOD Sales Closing waiting for Manager verification
+        $eodClosing = \App\Models\SalesClosing::create([
+            'closing_no' => 'CLS-EOD-'.now()->subDay()->format('Ymd').'-001',
+            'branch_id' => $branch->id,
+            'period_type' => 'eod',
+            'period_start' => now()->subDay()->toDateString(),
+            'period_end' => now()->subDay()->toDateString(),
+            'invoice_count' => 14,
+            'gross_sales' => 642.80,
+            'cash_total' => 285.00,
+            'card_total' => 267.80,
+            'mobile_total' => 55.00,
+            'khata_total' => 35.00,
+            'counted_cash' => 285.00,
+            'cash_variance' => 0.00,
+            'status' => 'pending_approval',
+            'submitted_by' => $cashier->id,
+            'notes' => 'End-of-Day till balanced with $0.00 variance — ready for Manager approval & Central PostgreSQL sync.',
+            'synced_to_central' => false,
+        ]);
+
+        \App\Models\ApprovalRequest::create([
+            'branch_id' => $branch->id,
+            'entity_type' => 'sales_closing',
+            'entity_id' => $eodClosing->id,
+            'reference_no' => $eodClosing->closing_no,
+            'title' => 'End of Day (EOD) Sales Closing (14 invoices · $642.80)',
+            'period_type' => 'eod',
+            'summary_json' => [
+                'closing_no' => $eodClosing->closing_no,
+                'period_label' => 'End of Day (EOD)',
+                'period_start' => $eodClosing->period_start->format('Y-m-d'),
+                'period_end' => $eodClosing->period_end->format('Y-m-d'),
+                'invoice_count' => 14,
+                'gross_sales' => 642.80,
+                'cash_total' => 285.00,
+                'card_total' => 267.80,
+                'mobile_total' => 55.00,
+                'khata_total' => 35.00,
+                'counted_cash' => 285.00,
+                'cash_variance' => 0.00,
+            ],
+            'status' => 'pending',
+            'submitted_by' => $cashier->id,
+            'submitted_by_name' => $cashier->name,
         ]);
 
         // Seed Default Store & Thermal Printer Settings

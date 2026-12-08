@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ClosingController;
 use App\Http\Controllers\Api\CommandController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
@@ -19,13 +21,26 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/register', [AuthController::class, 'register']);
     Route::get('/health', [SyncController::class, 'health']);
 
     Route::middleware(['api'])->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
         Route::post('/auth/verify-pin', [AuthController::class, 'verifyManagerPin']);
         Route::get('/verticals', [AuthController::class, 'verticals']);
+
+        // Manager Approval Queue (gates ALL MySQL Client -> PostgreSQL Central syncs)
+        Route::get('/approvals', [ApprovalController::class, 'index']);
+        Route::post('/approvals/inventory/{productId}/submit', [ApprovalController::class, 'submitInventory']);
+        Route::post('/approvals/{id}/approve', [ApprovalController::class, 'approve']);
+        Route::post('/approvals/{id}/reject', [ApprovalController::class, 'reject']);
+
+        // Tills & Sales Period Closings (End of Day / Week / Month / Year)
+        Route::get('/closings', [ClosingController::class, 'index']);
+        Route::get('/closings/preview', [ClosingController::class, 'preview']);
+        Route::post('/closings/submit', [ClosingController::class, 'submit']);
 
         // Dashboard
         Route::get('/dashboard', [DashboardController::class, 'index']);
