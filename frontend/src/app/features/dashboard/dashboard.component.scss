@@ -1,80 +1,27 @@
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 18px;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      h3 { font-size: 1rem; }
-    }
-    .sub { font-size: 0.75rem; color: var(--text-secondary); }
-    .bar-chart {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 10px;
-      height: 190px;
-      align-items: end;
-      padding-top: 10px;
-    }
-    .bar-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      height: 100%;
-    }
-    .bar-track {
-      flex: 1;
-      width: 100%;
-      max-width: 34px;
-      background: var(--bg-subtle);
-      border-radius: 10px;
-      display: flex;
-      align-items: flex-end;
-      overflow: hidden;
-    }
-    .bar-fill {
-      width: 100%;
-      background: rgb(var(--brand-500));
-      border-radius: 10px 10px 4px 4px;
-      transition: height 0.35s var(--ease-ios);
-    }
-    .bar-val { font-size: 0.7rem; color: var(--text-secondary); }
-    .bar-day { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
-    .sync-flow {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .node {
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--bg-base);
-      border: 1px solid var(--bg-border);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      strong { font-size: 0.95rem; }
-      small { font-size: 0.74rem; color: var(--text-secondary); }
-    }
-    .arrow { font-size: 1.4rem; color: rgb(var(--brand-600)); font-weight: 700; }
-    .sync-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      > div {
-        background: var(--bg-base);
-        padding: 10px 12px;
-        border-radius: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        span { font-size: 0.72rem; color: var(--text-secondary); }
-        strong { font-size: 1.1rem; }
-      }
-    }
+.grid-2 { @apply grid grid-cols-1 lg:grid-cols-2 gap-4; }
+.card-head {
+  @apply flex justify-between items-center mb-4;
+  h3 { @apply text-base font-bold; }
+}
+.sub { @apply text-xs text-zyra-secondary; }
+.bar-chart { @apply grid grid-cols-7 gap-2.5 h-48 items-end pt-2.5; }
+.bar-col { @apply flex flex-col items-center gap-1.5 h-full; }
+.bar-track { @apply flex-1 w-full max-w-[34px] bg-brand-50 rounded-lg flex items-end overflow-hidden; }
+.bar-fill { @apply w-full bg-gradient-to-t from-brand-600 to-brand-500 rounded-t-lg transition-all duration-300; }
+.bar-val { @apply text-[11px] text-zyra-secondary; }
+.bar-day { @apply text-[11px] font-semibold text-zyra-muted; }
+.sync-flow { @apply grid grid-cols-[1fr_auto_1fr] items-center gap-3 mb-4; }
+.node {
+  @apply p-3.5 rounded-xl bg-brand-50 border border-zyra-border flex flex-col gap-1;
+  strong { @apply text-sm; }
+  small { @apply text-xs text-zyra-secondary; }
+}
+.arrow { @apply text-xl text-brand-600 font-bold; }
+.sync-stats {
+  @apply grid grid-cols-3 gap-2.5;
+  > div {
+    @apply bg-brand-50 px-3 py-2.5 rounded-xl flex flex-col gap-0.5;
+    span { @apply text-[11px] text-zyra-secondary; }
+    strong { @apply text-lg; }
+  }
+}

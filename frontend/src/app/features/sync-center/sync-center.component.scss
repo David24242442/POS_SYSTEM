@@ -1,44 +1,21 @@
-    .db-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 18px;
-      margin-bottom: 18px;
-    }
-    .db-card {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      h3 { font-size: 1.05rem; }
-    }
-    .db-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .mono { font-family: monospace; font-size: 0.74rem; color: var(--text-muted); }
-    .sub { font-size: 0.8rem; color: var(--text-secondary); margin: 0; }
-    .mini-kpis {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 6px;
-      > div {
-        background: var(--bg-base);
-        padding: 10px;
-        border-radius: 10px;
-        span { display: block; font-size: 0.7rem; color: var(--text-secondary); }
-        strong { font-size: 1.15rem; }
-      }
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 18px;
-    }
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      h3 { font-size: 1rem; }
-    }
+.db-grid { @apply grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4; }
+.db-card {
+  @apply flex flex-col gap-2.5;
+  h3 { @apply text-base font-bold; }
+}
+.db-head { @apply flex justify-between items-center; }
+.mono { @apply font-mono text-xs text-zyra-muted; }
+.sub { @apply text-xs text-zyra-secondary m-0; }
+.mini-kpis {
+  @apply grid grid-cols-3 gap-2.5 mt-1.5;
+  > div {
+    @apply bg-brand-50 p-2.5 rounded-xl;
+    span { @apply block text-[11px] text-zyra-secondary; }
+    strong { @apply text-lg; }
+  }
+}
+.grid-2 { @apply grid grid-cols-1 lg:grid-cols-2 gap-4; }
+.card-head {
+  @apply flex justify-between items-center mb-3;
+  h3 { @apply text-base font-bold; }
+}

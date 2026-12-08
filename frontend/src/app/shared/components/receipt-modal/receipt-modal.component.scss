@@ -1,14 +1,31 @@
-    .receipt-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; flex-wrap: wrap; }
-    .format-tabs { display: flex; gap: 5px; }
-    .receipt-sheet {
-      background: #ffffff; color: #18181b; border-radius: 12px; padding: 24px;
-      border: 1px dashed #ddd6fe; margin: 0 auto;
-      &.thermal80 { max-width: 330px; padding: 18px; font-size: 0.82rem; }
-      &.thermal58 { max-width: 250px; padding: 14px; font-size: 0.76rem; }
-    }
-    .sheet-head { text-align: center; h2 { color: rgb(var(--brand-700)); font-size: 1.2rem; } p { margin: 2px 0; color: #64748b; font-size: 0.76rem; } .mono { font-family: monospace; } }
-    .divider { border-top: 1px dashed #ddd6fe; margin: 12px 0; }
-    .line-table { width: 100%; border-collapse: collapse; th, td { padding: 5px 0; font-size: 0.8rem; } th { color: #64748b; text-align: left; } .right { text-align: right; } small { color: #64748b; font-size: 0.7rem; } }
-    .totals { display: flex; flex-direction: column; gap: 5px; font-size: 0.84rem; > div { display: flex; justify-content: space-between; } .grand { font-weight: 700; font-size: 1.05rem; margin-top: 4px; color: rgb(var(--brand-700)); } }
-    .footer-note { text-align: center; font-size: 0.73rem; color: #64748b; margin: 0; }
-    .escpos-box { margin-top:14px; padding:12px; border-radius:10px; background:rgb(var(--brand-50)); border:1px solid var(--bg-border); pre { margin:0; font-size:0.72rem; overflow-x:auto; white-space:pre-wrap; } }
+.receipt-toolbar { @apply flex justify-between items-center mb-4 gap-2 flex-wrap; }
+.format-tabs { @apply flex gap-1.5; }
+.receipt-sheet {
+  @apply bg-white text-zyra-ink rounded-xl p-6 border border-dashed border-brand-200 mx-auto;
+  &.thermal80 { @apply max-w-[330px] p-4 text-xs; }
+  &.thermal58 { @apply max-w-[250px] p-3.5 text-[11.5px]; }
+}
+.sheet-head {
+  @apply text-center;
+  h2 { @apply text-brand-700 text-lg font-bold; }
+  p { @apply my-0.5 text-zyra-secondary text-xs; }
+  .mono { @apply font-mono; }
+}
+.divider { @apply border-t border-dashed border-brand-200 my-3; }
+.line-table {
+  @apply w-full border-collapse;
+  th, td { @apply py-1 text-xs; }
+  th { @apply text-zyra-secondary text-left; }
+  .right { @apply text-right; }
+  small { @apply text-zyra-secondary text-[11px]; }
+}
+.totals {
+  @apply flex flex-col gap-1 text-xs;
+  > div { @apply flex justify-between; }
+  .grand { @apply font-bold text-base mt-1 text-brand-700; }
+}
+.footer-note { @apply text-center text-[11.5px] text-zyra-secondary m-0; }
+.escpos-box {
+  @apply mt-3.5 p-3 rounded-xl bg-brand-50 border border-zyra-border;
+  pre { @apply m-0 text-[11.5px] overflow-x-auto whitespace-pre-wrap; }
+}

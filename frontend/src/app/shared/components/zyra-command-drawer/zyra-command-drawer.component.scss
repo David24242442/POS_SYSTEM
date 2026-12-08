@@ -1,88 +1,18 @@
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 15, 13, 0.45);
-      backdrop-filter: blur(4px);
-      z-index: 95;
-    }
-    .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: min(440px, 100vw);
-      height: 100vh;
-      background: var(--bg-surface);
-      border-left: 1px solid var(--bg-border);
-      box-shadow: var(--shadow-lg);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-    }
-    .drawer-header {
-      padding: 20px;
-      border-bottom: 1px solid var(--bg-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      h3 { margin-top: 8px; font-size: 1.15rem; }
-      p { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-secondary); }
-    }
-    .quick-chips {
-      padding: 12px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      border-bottom: 1px solid var(--bg-border);
-    }
-    .chip {
-      border: 1px solid var(--bg-border);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.75rem;
-      cursor: pointer;
-      &:hover {
-        border-color: rgb(var(--brand-500));
-        color: var(--text-primary);
-      }
-    }
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .msg {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      &.user { align-items: flex-end; }
-    }
-    .bubble {
-      max-width: 88%;
-      padding: 11px 14px;
-      border-radius: 14px;
-      font-size: 0.86rem;
-      line-height: 1.48;
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-    }
-    .msg.user .bubble {
-      background: rgb(var(--brand-600));
-      color: #ffffff;
-    }
-    .meta {
-      margin-top: 4px;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-    }
-    .composer {
-      padding: 16px 20px;
-      border-top: 1px solid var(--bg-border);
-      display: flex;
-      gap: 8px;
-    }
+.drawer-backdrop { @apply fixed inset-0 bg-zinc-900/45 backdrop-blur-sm z-40; }
+.drawer { @apply fixed top-0 right-0 w-full max-w-md h-screen bg-white border-l border-zyra-border shadow-zyra-lg z-50 flex flex-col; }
+.drawer-header {
+  @apply p-5 border-b border-zyra-border flex justify-between items-start gap-3;
+  h3 { @apply mt-2 text-lg font-bold; }
+  p { @apply mt-1 mb-0 text-xs text-zyra-secondary; }
+}
+.quick-chips { @apply px-5 py-3 flex flex-wrap gap-1.5 border-b border-zyra-border; }
+.chip { @apply border border-zyra-border bg-white text-zyra-secondary rounded-full px-2.5 py-1 text-xs cursor-pointer hover:border-brand-500 hover:text-brand-700; }
+.messages { @apply flex-1 overflow-y-auto px-5 py-4 flex flex-col gap-3; }
+.msg {
+  @apply flex flex-col items-start;
+  &.user { @apply items-end; }
+}
+.bubble { @apply max-w-[88%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed bg-brand-50 text-zyra-ink; }
+.msg.user .bubble { @apply bg-brand-600 text-white; }
+.meta { @apply mt-1 text-[11px] text-zyra-muted; }
+.composer { @apply px-5 py-4 border-t border-zyra-border flex gap-2; }

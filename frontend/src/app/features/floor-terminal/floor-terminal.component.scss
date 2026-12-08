@@ -1,34 +1,14 @@
-    .floor-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 16px;
-    }
-    .unit-card {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .unit-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      .code { font-size: 0.74rem; font-family: monospace; color: var(--text-muted); }
-      h3 { font-size: 1.05rem; margin-top: 2px; }
-    }
-    .unit-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-    .unit-bill {
-      display: flex;
-      justify-content: space-between;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--bg-base);
-      small { display: block; font-size: 0.7rem; color: var(--text-muted); }
-      strong { font-size: 1.05rem; }
-    }
-    .unit-actions { display: flex; gap: 8px; }
+.floor-grid { @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4; }
+.unit-card { @apply flex flex-col gap-3.5; }
+.unit-head {
+  @apply flex justify-between items-start;
+  .code { @apply text-xs font-mono text-zyra-muted; }
+  h3 { @apply text-base font-bold mt-0.5; }
+}
+.unit-meta { @apply flex flex-wrap gap-3 text-xs text-zyra-secondary; }
+.unit-bill {
+  @apply flex justify-between p-3 rounded-xl bg-brand-50;
+  small { @apply block text-[11px] text-zyra-muted; }
+  strong { @apply text-base; }
+}
+.unit-actions { @apply flex gap-2; }

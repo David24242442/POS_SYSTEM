@@ -1,4 +1,7 @@
-    .filter-bar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; margin-bottom:18px; label { display:flex; flex-direction:column; gap:4px; font-size:0.78rem; font-weight:600; color:var(--text-secondary); } }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
-    .sub { font-size: 0.76rem; color: var(--text-secondary); }
-    .mono { font-family: monospace; font-size: 0.75rem; color: var(--text-muted); }
+.filter-bar {
+  @apply flex flex-wrap items-end gap-3 mb-4;
+  label { @apply flex flex-col gap-1 text-xs font-semibold text-zyra-secondary; }
+}
+.grid-3 { @apply grid grid-cols-1 md:grid-cols-3 gap-4; }
+.sub { @apply text-xs text-zyra-secondary; }
+.mono { @apply font-mono text-xs text-zyra-muted; }

@@ -449,12 +449,14 @@ if exist "vendor\autoload.php" (
 popd
 
 pushd frontend
-if exist "node_modules\@angular\cli" (
+set "FRONTEND_DEPS_OK=0"
+if exist "node_modules\@angular\cli" if exist "node_modules\tailwindcss" set "FRONTEND_DEPS_OK=1"
+if "%FRONTEND_DEPS_OK%"=="1" (
     echo   ========================================================================
-    echo   [SKIPPED] ANGULAR NODE_MODULES ALREADY INSTALLED - SKIPPING NPM INSTALL
+    echo   [SKIPPED] ANGULAR + TAILWIND NODE_MODULES ALREADY INSTALLED - SKIPPING NPM
     echo   ========================================================================
 ) else if "%HAS_INTERNET%"=="1" (
-    echo   Installing Angular 19 dependencies via npm...
+    echo   Installing Angular 19 + Tailwind CSS dependencies via npm...
     set "NODE_OPTIONS=--max-old-space-size=%NODE_MEM_MB%"
     set "NG_CLI_ANALYTICS=false"
     call npm install --no-audit --no-fund

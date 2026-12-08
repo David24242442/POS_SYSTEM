@@ -1,8 +1,5 @@
-    .sub { font-size: 0.76rem; color: var(--text-secondary); }
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 14px;
-      label { display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
-    }
+.sub { @apply text-xs text-zyra-secondary; }
+.form-stack {
+  @apply flex flex-col gap-3 mt-3.5;
+  label { @apply flex flex-col gap-1 text-xs font-semibold text-zyra-secondary; }
+}
