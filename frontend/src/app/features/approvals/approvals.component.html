@@ -247,34 +247,34 @@
             <div class="rounded-2xl border border-brand-200 bg-brand-50/50 p-4 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-full bg-brand-600 text-[#E9AB2D] font-extrabold flex items-center justify-center text-base shrink-0">
-                  {{ (d.submitter?.name || target.submitted_by_name || 'S').slice(0, 1).toUpperCase() }}
+                  {{ (d.submitter.name || target.submitted_by_name || 'S').slice(0, 1).toUpperCase() }}
                 </div>
                 <div>
                   <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Submitted By</div>
                   <div class="font-extrabold text-slate-900 text-sm">
-                    {{ d.submitter?.name || target.submitted_by_name }}
-                    @if (d.submitter?.username) {
-                      <span class="font-normal text-slate-500">(&#64;{{ d.submitter?.username }})</span>
+                    {{ d.submitter.name || target.submitted_by_name }}
+                    @if (d.submitter.username) {
+                      <span class="font-normal text-slate-500">(&#64;{{ d.submitter.username }})</span>
                     }
                   </div>
                   <div class="flex flex-wrap items-center gap-2 mt-1">
                     <span class="px-2 py-0.5 rounded-full bg-white border border-brand-200 text-brand-700 text-[11px] font-bold">
-                      {{ d.submitter?.designation || target.submitted_by_designation || 'Staff Member' }}
+                      {{ d.submitter.designation || target.submitted_by_designation || 'Staff Member' }}
                     </span>
                     <span class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
-                      {{ formatShift(d.submitter?.assigned_shift || target.submitted_by_shift) }}
+                      {{ formatShift(d.submitter.assigned_shift || target.submitted_by_shift) }}
                     </span>
-                    @if (d.submitter?.role) {
+                    @if (d.submitter.role) {
                       <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold uppercase">
-                        {{ d.submitter?.role }}
+                        {{ d.submitter.role }}
                       </span>
                     }
                   </div>
                 </div>
               </div>
               <div class="text-right text-xs text-slate-500">
-                <div><strong>Submitted:</strong> {{ (d.approval?.created_at || target.created_at) | date: 'medium' }}</div>
-                <div><strong>Branch:</strong> {{ d.submitter?.branch || d.approval?.branch?.name || 'ADOM Flagship Store' }}</div>
+                <div><strong>Submitted:</strong> {{ (d.approval.created_at || target.created_at) | date: 'medium' }}</div>
+                <div><strong>Branch:</strong> {{ d.submitter.branch || d.approval.branch?.name || 'ADOM Flagship Store' }}</div>
               </div>
             </div>
 
@@ -452,7 +452,7 @@
                             <span class="font-mono font-extrabold text-[#0D2137]">{{ inv.invoice_no }}</span>
                             <span class="text-slate-500">· {{ inv.customer_name }}</span>
                             <span class="badge badge-neutral">{{ inv.primary_payment_method | uppercase }}</span>
-                            <span class="text-slate-400">({{ inv.items?.length || 0 }} items)</span>
+                            <span class="text-slate-400">({{ inv.items.length || 0 }} items)</span>
                             @if (inv.already_in_central) {
                               <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">In Head Office</span>
                             }
@@ -494,7 +494,7 @@
                           <div class="border-t border-slate-200 bg-white">
                             <div class="px-4 py-2 bg-slate-50/50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
                               <span>
-                                <strong>Cashier:</strong> {{ inv.cashier_name || d.submitter?.name }} ·
+                                <strong>Cashier:</strong> {{ inv.cashier_name || d.submitter.name }} ·
                                 <strong>Time:</strong> {{ inv.created_at | date: 'medium' }}
                               </span>
                               <span>
