@@ -70,7 +70,8 @@
     <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-6 shadow-sm">
       <adom-spinner size="md" label="Calculating period totals…"></adom-spinner>
     </div>
-  } @else if (preview(); as pr) {
+  } @else {
+    @if (preview(); as pr) {
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left: Unsubmitted Sales Summary -->
       <div class="lg:col-span-7 bg-white/95 rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
@@ -198,6 +199,7 @@
         </button>
       </div>
     </div>
+    }
   }
 
   <!-- Closing History -->

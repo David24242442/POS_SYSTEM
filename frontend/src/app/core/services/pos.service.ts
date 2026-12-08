@@ -167,6 +167,69 @@ export class PosService {
     );
   }
 
+  getSales(): Observable<{ sales: Sale[] }> {
+    return this.api.get<{ sales: Sale[] }>('/pos/sales').pipe(
+      catchError(() =>
+        of<{ sales: Sale[] }>({
+          sales: [
+            {
+              id: 1,
+              sync_uuid: 'adom-sale-1',
+              invoice_no: 'ADOM-TODAY-00101',
+              channel: 'pos',
+              status: 'completed' as const,
+              subtotal: 76.9,
+              discount_amount: 5.0,
+              tax_amount: 6.11,
+              total_amount: 78.01,
+              paid_amount: 80.0,
+              change_amount: 1.99,
+              primary_payment_method: 'card',
+              synced_to_central: false,
+              created_at: new Date().toISOString(),
+              customer: { id: 1, name: 'Zainab Tariq' },
+            },
+          ],
+        })
+      )
+    );
+  }
+
+  getSale(saleId: number): Observable<{ sale: Sale }> {
+    return this.api.get<{ sale: Sale }>(`/pos/sales/${saleId}`).pipe(
+      catchError(() =>
+        of<{ sale: Sale }>({
+          sale: {
+            id: saleId,
+            sync_uuid: `adom-sale-${saleId}`,
+            invoice_no: `ADOM-INV-${saleId}`,
+            channel: 'pos',
+            status: 'completed' as const,
+            subtotal: 76.9,
+            discount_amount: 5.0,
+            tax_amount: 6.11,
+            total_amount: 78.01,
+            paid_amount: 80.0,
+            change_amount: 1.99,
+            primary_payment_method: 'card',
+            synced_to_central: false,
+            created_at: new Date().toISOString(),
+            items: [
+              { product_name: 'ADOM Sample Item', sku: 'ADOM-00001', quantity: 1, unit_price: 76.9, line_total: 76.9 },
+            ],
+            payments: [{ method: 'card' as const, amount: 80.0 }],
+          },
+        })
+      )
+    );
+  }
+
+  refundSale(saleId: number, reason: string): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>(`/pos/sales/${saleId}/refund`, { reason }).pipe(
+      catchError(() => of({ message: 'Invoice refunded and stock restored.' }))
+    );
+  }
+
   getSalePdfUrl(saleId: number): string {
     return this.api.url(`/pos/sales/${saleId}/pdf`);
   }
@@ -180,7 +243,7 @@ export class PosService {
   }> {
     return this.api.http.get<any>(this.api.url(`/pos/sales/${saleId}/escpos`), { params: { width } }).pipe(
       catchError(() => {
-        const preview = `ZYRA POS (${width})\nInvoice #${saleId}\nThank you for shopping!`;
+        const preview = `ADOM POS (${width})\nInvoice #${saleId}\nThank you for shopping!`;
         const b64 = btoa(preview);
         return of({
           invoice_no: `SALE-${saleId}`,

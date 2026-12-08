@@ -1,7 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { ApprovalService, InventoryService, SyncService } from '../../core/services';
 import { Product } from '../../core/models';
 import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-spinner.component';
@@ -9,7 +8,7 @@ import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-
 @Component({
   selector: 'zyra-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AdomSpinnerComponent],
+  imports: [CommonModule, FormsModule, AdomSpinnerComponent],
   templateUrl: './inventory.component.html',
   styleUrl: './inventory.component.scss',
 })
