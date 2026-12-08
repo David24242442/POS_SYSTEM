@@ -11,10 +11,6 @@
   @apply flex items-center gap-3 px-2 pt-1 pb-3.5 border-b border-slate-200/80 mb-2;
 }
 
-.brand-mark-logo {
-  @apply w-10 h-10 rounded-xl bg-[#F5F7FB] border border-slate-200/80 grid place-items-center shadow-sm;
-}
-
 .brand-name { @apply font-heading font-black text-base text-[#0D2137]; }
 .brand-sub { @apply text-[10.5px] font-semibold text-[#157A75] uppercase tracking-wider; }
 
