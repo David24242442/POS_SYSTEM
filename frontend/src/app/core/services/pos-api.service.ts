@@ -443,12 +443,12 @@ export class PosApiService {
 
   getSyncBatches(): Observable<{ batches: SyncBatch[] }> {
     return this.http.get<{ batches: SyncBatch[] }>(`${this.api}/sync/batches`).pipe(
-      catchError(() => of({
+      catchError(() => of<{ batches: SyncBatch[] }>({
         batches: [
           {
             batch_uuid: 'b7e49f2a-4c81-49a0-b51f-90d2a1b4e101',
             branch_code: 'BR-001',
-            direction: 'push',
+            direction: 'push' as const,
             events_received: 12,
             events_applied: 12,
             conflicts_detected: 0,
