@@ -42,23 +42,28 @@ flowchart LR
 
 ---
 
-## Quick Start on Windows (No Docker Required)
+## Quick Start on Windows (One-Click — No Docker Required)
 
-If you do not have Docker installed, use PHP 8.3+ (XAMPP / Laragon), Composer, Node.js 20+, MySQL 8, and PostgreSQL 16:
+Just run **`deploy-windows.bat`** (double-click it or run it in Command Prompt) on any Windows machine with PHP 8.3+ (XAMPP/Laragon), Composer, Node.js 20+, MySQL 8, and PostgreSQL 16:
 
-1. Create two databases:
-   - In **MySQL**: `CREATE DATABASE zyra_pos_client;`
-   - In **PostgreSQL**: `CREATE DATABASE zyra_pos_central;`
-2. Run the automated setup script:
-   ```bat
-   setup-windows.bat
-   ```
-   *(Edit `backend\.env` with your MySQL and PostgreSQL usernames/passwords if different from defaults, then run `cd backend && php artisan pos:migrate --seed`.)*
-3. Launch the Laravel API, Sync Worker, and Angular 19 frontend together:
-   ```bat
-   start-windows.bat
-   ```
-   Your browser will automatically open `http://localhost:4200`.
+```bat
+deploy-windows.bat
+```
+
+Or fully unattended with XAMPP defaults (`root`/blank MySQL + `postgres`/`postgres` PostgreSQL):
+```bat
+deploy-windows.bat -y
+```
+
+**What `deploy-windows.bat` automates automatically:**
+1. Auto-detects PHP, Composer, Node.js, MySQL (`mysql.exe`), and PostgreSQL (`psql.exe`), including XAMPP (`C:\xampp` / `D:\xampp`) and `Program Files`.
+2. Starts MySQL and PostgreSQL services automatically if they aren't running.
+3. Creates both databases (`zyra_pos_client` in MySQL and `zyra_pos_central` in PostgreSQL).
+4. Generates `backend\.env` automatically (no manual file editing).
+5. Runs `composer install`, `php artisan key:generate`, `php artisan pos:migrate --seed` (migrating both DBs + initial sync), and `npm install`.
+6. Launches the Laravel 11 API (port `8000`), the MySQL ⇄ PostgreSQL Sync Worker, and the Angular 19 Frontend (port `4200`), and opens your browser automatically.
+
+> **XAMPP PHP Tip:** Make sure `extension=pdo_pgsql` and `extension=pgsql` are uncommented in your `php.ini` so Laravel can connect to PostgreSQL alongside MySQL.
 
 ---
 
