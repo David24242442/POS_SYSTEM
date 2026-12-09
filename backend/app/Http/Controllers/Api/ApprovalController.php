@@ -110,7 +110,11 @@ class ApprovalController extends Controller
                     'stock_qty' => (int) $product->stock_qty,
                     'reorder_level' => (int) $product->reorder_level,
                     'batch_number' => $product->batch_number,
-                    'expiry_date' => $product->expiry_date ? (string) $product->expiry_date : null,
+                    'expiry_date' => $product->expiry_date
+                        ? ($product->expiry_date instanceof \DateTimeInterface
+                            ? $product->expiry_date->format('Y-m-d')
+                            : substr((string) $product->expiry_date, 0, 10))
+                        : null,
                     'approval_status' => $product->approval_status,
                     'variants' => $product->variants->map(fn ($v) => [
                         'id' => $v->id,
