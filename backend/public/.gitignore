@@ -1,0 +1,14 @@
+# Compiled Angular production bundle deployed into backend/public for XAMPP Apache
+spa.html
+index.html
+*.js
+*.css
+*.map
+*.ico
+*.png
+*.webp
+*.txt
+assets/
+media/
+3rdpartylicenses.txt
+prerendered-routes.json

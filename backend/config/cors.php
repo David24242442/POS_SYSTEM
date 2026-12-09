@@ -6,6 +6,11 @@ return [
     'allowed_origins' => [
         env('FRONTEND_URL', 'http://localhost:4200'),
         'http://127.0.0.1:4200',
+        'http://adom.local',
+        'http://www.adom.local',
+        'http://localhost:8088',
+        'http://127.0.0.1:8088',
+        'http://localhost',
     ],
     'allowed_origins_patterns' => [],
     'allowed_headers' => ['*'],

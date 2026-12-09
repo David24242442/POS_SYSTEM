@@ -1,0 +1,33 @@
+DirectoryIndex spa.html index.php
+
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # Preserve Authorization & ADOM Identity Headers for Laravel under Apache
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+    RewriteCond %{HTTP:X-Adom-User-Id} .
+    RewriteRule .* - [E=HTTP_X_ADOM_USER_ID:%{HTTP:X-Adom-User-Id}]
+    RewriteCond %{HTTP:X-Adom-User-Email} .
+    RewriteRule .* - [E=HTTP_X_ADOM_USER_EMAIL:%{HTTP:X-Adom-User-Email}]
+
+    # 1. Route Laravel API, Sanctum & Health endpoints to Laravel front controller
+    RewriteCond %{REQUEST_URI} ^/(api|up|sanctum)(/|$) [NC]
+    RewriteRule ^ index.php [L]
+
+    # 2. Serve existing static files directly (JS, CSS, images, icons, fonts)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3. Route all Angular SPA paths (/erp, /pos, /approvals, /settings, etc.) to spa.html
+    RewriteCond %{DOCUMENT_ROOT}/spa.html -f
+    RewriteRule ^ spa.html [L]
+
+    # 4. Fallback to Laravel if Angular production bundle has not been built yet
+    RewriteRule ^ index.php [L]
+</IfModule>
