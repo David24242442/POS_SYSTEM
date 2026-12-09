@@ -117,7 +117,7 @@ try {
         Write-Host "  [OK] 'adom.local' is already registered in Windows hosts file." -ForegroundColor Green
     }
 } catch {
-    Write-Host "  [INFO] Not running as Administrator — skipped Windows hosts file edit." -ForegroundColor Yellow
+    Write-Host "  [INFO] Not running as Administrator - skipped Windows hosts file edit." -ForegroundColor Yellow
     Write-Host "         http://localhost:8088 works right now! To also enable http://adom.local," -ForegroundColor Yellow
     Write-Host "         right-click setup-xampp-vhost.bat and choose 'Run as administrator'." -ForegroundColor Yellow
 }
