@@ -70,7 +70,6 @@ export class ApprovalsComponent implements OnInit {
     this.detailLoading.set(true);
     this.approvalService.getApprovalDetails(item.id, item).subscribe({
       next: (raw: any) => {
-        // Defensively normalize both flat and nested payloads so UI never crashes
         const nested = raw?.details || {};
         const approval: ApprovalRequest = raw?.approval || item;
         const rawSub = raw?.submitter || nested?.submitter || {};
@@ -96,7 +95,6 @@ export class ApprovalsComponent implements OnInit {
         };
 
         this.detailData.set(normalized);
-        // Auto-expand the first invoice so the manager immediately sees line items
         if (normalized.invoices && normalized.invoices.length > 0) {
           this.expandedInvoiceIds.set([normalized.invoices[0].id]);
         }
@@ -133,7 +131,8 @@ export class ApprovalsComponent implements OnInit {
     }
   }
 
-  approve(item: ApprovalRequest): void {
+  approve(item: ApprovalRequest, event?: Event): void {
+    event?.stopPropagation();
     this.busyId.set(item.id);
     this.feedback.set('');
     this.approvalService.approve(item.id, this.managerPin.trim() || undefined, this.reviewNotes.trim() || undefined).subscribe({
@@ -151,7 +150,8 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
-  openReject(item: ApprovalRequest): void {
+  openReject(item: ApprovalRequest, event?: Event): void {
+    event?.stopPropagation();
     this.closeDetails();
     this.rejectingItem.set(item);
     this.rejectReason = '';
@@ -193,17 +193,30 @@ export class ApprovalsComponent implements OnInit {
     return Math.abs(Number(val || 0));
   }
 
-  getSummaryEntries(item: ApprovalRequest): Array<{ label: string; value: string }> {
-    const s = item.summary_json || {};
-    const out: Array<{ label: string; value: string }> = [];
-    for (const [key, val] of Object.entries(s)) {
-      if (val === null || val === undefined || key === 'notes') continue;
-      const label = key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      const value = typeof val === 'number' && /(price|sales|total|cash|variance|amount)/i.test(key)
-        ? `$${val.toFixed(2)}`
-        : String(val);
-      out.push({ label, value });
+  getRowAmount(item: ApprovalRequest): string {
+    const s = (item.summary_json || {}) as Record<string, any>;
+    if (item.entity_type === 'sales_closing') {
+      const gross = Number(s['gross_sales'] ?? 0);
+      return `GH₵ ${gross.toFixed(2)}`;
     }
-    return out;
+    const selling = Number(s['selling_price'] ?? 0);
+    const qty = Number(s['stock_qty'] ?? 0);
+    if (selling > 0) {
+      return `GH₵ ${selling.toFixed(2)}`;
+    }
+    return qty > 0 ? `${qty} units` : '—';
+  }
+
+  getRowMeta(item: ApprovalRequest): string {
+    const s = (item.summary_json || {}) as Record<string, any>;
+    if (item.entity_type === 'sales_closing') {
+      const count = Number(s['invoice_count'] ?? 0);
+      const variance = Number(s['cash_variance'] ?? 0);
+      const varTxt = Math.abs(variance) < 0.01 ? 'Balanced' : `Var GH₵ ${variance.toFixed(2)}`;
+      return `${count} invoice${count === 1 ? '' : 's'} · ${varTxt}`;
+    }
+    const qty = s['stock_qty'] !== undefined ? `Qty: ${s['stock_qty']}` : '';
+    const cost = s['cost_price'] !== undefined ? `Cost GH₵ ${Number(s['cost_price']).toFixed(2)}` : '';
+    return [qty, cost].filter(Boolean).join(' · ') || 'Inventory item';
   }
 }

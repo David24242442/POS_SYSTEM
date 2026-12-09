@@ -35,7 +35,7 @@ class ZyraDemoSeeder extends Seeder
             'code' => config('pos.branch_code', 'BR-001'),
             'name' => config('pos.branch_name', 'ADOM Flagship Store'),
             'vertical' => config('pos.default_vertical', 'retail'),
-            'currency' => config('pos.currency', 'USD'),
+            'currency' => config('pos.currency', 'GHS'),
             'tax_rate' => config('pos.tax_rate', 8.5),
             'phone' => '+1 (555) 234-8910',
             'address' => '240 Market Street, Suite 100',
@@ -267,7 +267,7 @@ class ZyraDemoSeeder extends Seeder
             'code' => 'BR-002',
             'name' => 'Downtown Express Outlet',
             'vertical' => 'retail',
-            'currency' => config('pos.currency', 'USD'),
+            'currency' => config('pos.currency', 'GHS'),
             'tax_rate' => config('pos.tax_rate', 8.5),
             'phone' => '+1 (555) 234-8922',
             'address' => '88 Commerce Ave, Downtown',
@@ -378,7 +378,7 @@ class ZyraDemoSeeder extends Seeder
             'cash_variance' => 0.00,
             'status' => 'pending_approval',
             'submitted_by' => $cashier->id,
-            'notes' => 'End-of-Day till balanced with $0.00 variance — ready for Manager verification.',
+            'notes' => 'End-of-Day till balanced with GH₵ 0.00 variance — ready for Manager verification.',
             'synced_to_central' => false,
         ]);
 
@@ -387,7 +387,7 @@ class ZyraDemoSeeder extends Seeder
             'entity_type' => 'sales_closing',
             'entity_id' => $eodClosing->id,
             'reference_no' => $eodClosing->closing_no,
-            'title' => 'End of Day (EOD) Sales Closing (14 invoices · $642.80)',
+            'title' => 'End of Day (EOD) Sales Closing (14 invoices · GH₵ 642.80)',
             'period_type' => 'eod',
             'summary_json' => [
                 'closing_no' => $eodClosing->closing_no,

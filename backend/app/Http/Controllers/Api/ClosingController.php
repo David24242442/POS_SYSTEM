@@ -150,7 +150,7 @@ class ClosingController extends Controller
                 'entity_type' => 'sales_closing',
                 'entity_id' => $closing->id,
                 'reference_no' => $closingNo,
-                'title' => sprintf('%s Sales Closing (%d invoices · $%s)', $this->periodLabel($period), $totals['invoice_count'], number_format($totals['gross_sales'], 2)),
+                'title' => sprintf('%s Sales Closing (%d invoices · GH₵ %s)', $this->periodLabel($period), $totals['invoice_count'], number_format($totals['gross_sales'], 2)),
                 'period_type' => $period,
                 'summary_json' => [
                     'closing_no' => $closingNo,

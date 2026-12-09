@@ -9,7 +9,7 @@ const DEFAULT_BRANCH: Branch = {
   code: 'BR-001',
   name: 'ADOM Flagship Store',
   vertical: 'retail',
-  currency: 'USD',
+  currency: 'GHS',
   tax_rate: 8.5,
   phone: '+1 (555) 234-8910',
   address: '240 Market Street, Suite 100',

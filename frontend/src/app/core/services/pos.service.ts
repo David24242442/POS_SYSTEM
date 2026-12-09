@@ -46,7 +46,7 @@ export class PosService {
       catchError(() => {
         this.api.apiOnline.set(false);
         return of({
-          branch: { code: 'BR-001', name: 'Zyra Flagship Counter', currency: 'USD', tax_rate: 8.5 },
+          branch: { code: 'BR-001', name: 'Zyra Flagship Counter', currency: 'GHS', tax_rate: 8.5 },
           categories: this.fallbackCategories,
           products: this.inventory.getFallbackProducts(),
           customers: this.customers.getFallbackCustomers(),

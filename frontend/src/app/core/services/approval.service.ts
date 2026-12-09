@@ -66,7 +66,7 @@ export class ApprovalService {
       entity_type: 'sales_closing',
       entity_id: 1,
       reference_no: 'CLS-EOD-20260401-001',
-      title: 'End of Day (EOD) Sales Closing (14 invoices · $642.80)',
+      title: 'End of Day (EOD) Sales Closing (14 invoices · GH₵ 642.80)',
       period_type: 'eod',
       summary_json: {
         closing_no: 'CLS-EOD-20260401-001',
@@ -522,7 +522,7 @@ export class ApprovalService {
             entity_type: 'sales_closing' as const,
             entity_id: newClosing.id,
             reference_no: closingNo,
-            title: `${periodType.toUpperCase()} Sales Closing (5 invoices · $318.40)`,
+            title: `${periodType.toUpperCase()} Sales Closing (5 invoices · GH₵ 318.40)`,
             period_type: periodType,
             summary_json: {
               closing_no: closingNo,

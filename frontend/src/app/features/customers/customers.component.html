@@ -30,17 +30,17 @@
                 <div class="sub">{{ c.phone || 'No phone' }} @if (c.email) { · {{ c.email }} }</div>
               </td>
               <td><span class="badge badge-brand">{{ c.membership_tier | uppercase }}</span></td>
-              <td class="tabular"><strong>${{ c.wallet_balance | number:'1.2-2' }}</strong></td>
+              <td class="tabular"><strong>GH₵ {{ c.wallet_balance | number:'1.2-2' }}</strong></td>
               <td>
                 <span class="badge tabular" [class.badge-warning]="c.credit_balance > 0" [class.badge-success]="c.credit_balance === 0">
-                  ${{ c.credit_balance | number:'1.2-2' }} / ${{ c.credit_limit | number:'1.0-0' }}
+                  GH₵ {{ c.credit_balance | number:'1.2-2' }} / GH₵ {{ c.credit_limit | number:'1.0-0' }}
                 </span>
               </td>
               <td class="tabular">{{ c.loyalty_points }} pts · {{ c.visits_count }} visits</td>
               <td>
                 <div style="display:flex;gap:6px;">
                   <button class="btn btn-secondary btn-sm" (click)="payKhata(c)" [disabled]="c.credit_balance <= 0">Record Payment</button>
-                  <button class="btn btn-secondary btn-sm" (click)="topUp(c)">+$25 Wallet</button>
+                  <button class="btn btn-secondary btn-sm" (click)="topUp(c)">+GH₵ 25 Wallet</button>
                 </div>
               </td>
             </tr>
@@ -57,7 +57,7 @@
             <label>Full Name <input class="input" [(ngModel)]="draft.name" name="name" required /></label>
             <label>Phone <input class="input" [(ngModel)]="draft.phone" name="phone" /></label>
             <label>Email <input class="input" type="email" [(ngModel)]="draft.email" name="email" /></label>
-            <label>Khata Credit Limit ($) <input class="input" type="number" [(ngModel)]="draft.credit_limit" name="limit" /></label>
+            <label>Khata Credit Limit (GH₵) <input class="input" type="number" [(ngModel)]="draft.credit_limit" name="limit" /></label>
             <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:8px;">
               <button type="button" class="btn btn-secondary" (click)="showAdd.set(false)">Cancel</button>
               <button type="submit" class="btn btn-primary">Create Customer</button>

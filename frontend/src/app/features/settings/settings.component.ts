@@ -31,7 +31,7 @@ export class SettingsComponent implements OnInit {
 
   storeSettings: Record<string, string> = {
     store_name: 'ADOM Flagship Store',
-    currency_symbol: '$',
+    currency_symbol: 'GH₵',
     printer_width: '80mm',
     language: 'en',
     receipt_header: 'ADOM POS · OFFICIAL RECEIPT',

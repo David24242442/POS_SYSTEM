@@ -17,7 +17,7 @@ class Setting extends Model
             'receipt_header' => 'ZYRA POS · OFFICIAL RECEIPT',
             'receipt_footer' => 'Thank you for shopping with us! Goods sold can be exchanged within 7 days.',
             'printer_width' => '80mm',
-            'currency_symbol' => '$',
+            'currency_symbol' => 'GH₵',
             'low_stock_threshold' => '10',
             'language' => 'en',
             'tax_enabled' => 'true',

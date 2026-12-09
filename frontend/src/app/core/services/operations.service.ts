@@ -228,7 +228,7 @@ export class OperationsService {
             receipt_header: 'ADOM POS · OFFICIAL RECEIPT',
             receipt_footer: 'Thank you for shopping with ADOM!',
             printer_width: '80mm',
-            currency_symbol: '$',
+            currency_symbol: 'GH₵',
             low_stock_threshold: '10',
             language: 'en',
           },
@@ -248,7 +248,7 @@ export class OperationsService {
       catchError(() => {
         const lower = prompt.toLowerCase();
         let message = "Try: 'today's sales', 'low stock', 'customer balances', or 'add expense 25 Supplies'.";
-        if (lower.includes('sale') || lower.includes('aaj')) message = 'Today total sales: $78.01 across active shift invoices.';
+        if (lower.includes('sale') || lower.includes('aaj')) message = 'Today total sales: GH₵ 78.01 across active shift invoices.';
         else if (lower.includes('stock') || lower.includes('kam')) message = 'Low-stock items: Ceremonial Matcha Latte (8), Vitamin D3 + K2 (6), USB-C Cable (5).';
         else if (lower.includes('sync')) message = 'Branch sync is ready. Approved items sync with Head Office automatically.';
         else if (lower.includes('health')) message = 'ADOM Store Status: Counter active and ready.';

@@ -23,23 +23,23 @@
         <div class="kpi-grid">
           <div class="card kpi-card">
             <span class="kpi-label">Today's Sales</span>
-            <span class="kpi-value">${{ r.periods.today | number:'1.2-2' }}</span>
+            <span class="kpi-value">GH₵ {{ r.periods.today | number:'1.2-2' }}</span>
             <span class="kpi-sub">Live counter total</span>
           </div>
           <div class="card kpi-card">
             <span class="kpi-label">This Week</span>
-            <span class="kpi-value">${{ r.periods.week | number:'1.2-2' }}</span>
+            <span class="kpi-value">GH₵ {{ r.periods.week | number:'1.2-2' }}</span>
             <span class="kpi-sub">Rolling weekly sales</span>
           </div>
           <div class="card kpi-card">
             <span class="kpi-label">This Month</span>
-            <span class="kpi-value">${{ r.periods.month | number:'1.2-2' }}</span>
+            <span class="kpi-value">GH₵ {{ r.periods.month | number:'1.2-2' }}</span>
             <span class="kpi-sub">{{ r.summary.margin_percent }}% gross margin</span>
           </div>
           <div class="card kpi-card">
             <span class="kpi-label">Net Profit (Filtered)</span>
-            <span class="kpi-value" style="color:rgb(var(--brand-700));">${{ r.summary.net_profit | number:'1.2-2' }}</span>
-            <span class="kpi-sub">{{ r.summary.order_count }} orders · Expenses ${{ r.summary.expenses | number:'1.2-2' }}</span>
+            <span class="kpi-value" style="color:rgb(var(--brand-700));">GH₵ {{ r.summary.net_profit | number:'1.2-2' }}</span>
+            <span class="kpi-sub">{{ r.summary.order_count }} orders · Expenses GH₵ {{ r.summary.expenses | number:'1.2-2' }}</span>
           </div>
         </div>
       }
@@ -54,7 +54,7 @@
                 <tr>
                   <td><span class="badge badge-brand">{{ p.method | uppercase }}</span></td>
                   <td class="tabular">{{ p.transactions }}</td>
-                  <td class="tabular"><strong>${{ p.total | number:'1.2-2' }}</strong></td>
+                  <td class="tabular"><strong>GH₵ {{ p.total | number:'1.2-2' }}</strong></td>
                 </tr>
               }
             </tbody>
@@ -70,7 +70,7 @@
                 <tr>
                   <td><strong>{{ tp.product_name }}</strong><div class="sub">{{ tp.sku }}</div></td>
                   <td class="tabular">{{ tp.units_sold }}</td>
-                  <td class="tabular"><strong>${{ tp.revenue | number:'1.2-2' }}</strong></td>
+                  <td class="tabular"><strong>GH₵ {{ tp.revenue | number:'1.2-2' }}</strong></td>
                 </tr>
               }
             </tbody>
@@ -86,7 +86,7 @@
                 <tr>
                   <td><strong>{{ tc.name }}</strong><div class="sub">{{ tc.membership_tier | uppercase }}</div></td>
                   <td class="tabular">{{ tc.visits_count }}</td>
-                  <td class="tabular"><strong>${{ tc.total_spent | number:'1.2-2' }}</strong></td>
+                  <td class="tabular"><strong>GH₵ {{ tc.total_spent | number:'1.2-2' }}</strong></td>
                 </tr>
               }
             </tbody>

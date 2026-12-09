@@ -40,8 +40,8 @@ export class TillsComponent implements OnInit {
   readonly variance = computed(() => Number((this.countedCash() - this.expectedCash()).toFixed(2)));
   readonly varianceLabel = computed(() => {
     const v = this.variance();
-    if (v === 0) return 'Balanced ($0.00)';
-    return `${v > 0 ? '+$' : '-$'}${Math.abs(v).toFixed(2)}`;
+    if (v === 0) return 'Balanced (GH₵ 0.00)';
+    return `${v > 0 ? '+GH₵ ' : '-GH₵ '}${Math.abs(v).toFixed(2)}`;
   });
 
   ngOnInit(): void {

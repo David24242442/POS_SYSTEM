@@ -47,7 +47,7 @@
               <div class="card held-card">
                 <div class="prod-top">
                   <strong>{{ h.reference_label }}</strong>
-                  <span class="badge badge-brand tabular">${{ h.estimated_total | number:'1.2-2' }}</span>
+                  <span class="badge badge-brand tabular">GH₵ {{ h.estimated_total | number:'1.2-2' }}</span>
                 </div>
                 <small style="color:var(--text-secondary);">{{ h.items_json.length }} items · {{ h.created_at | date:'short' }}</small>
                 <div style="display:flex;gap:8px;margin-top:8px;">
@@ -99,7 +99,7 @@
                 </div>
                 <div class="prod-name">{{ p.name }}</div>
                 <div class="prod-bottom">
-                  <strong class="price tabular">${{ p.selling_price | number:'1.2-2' }}</strong>
+                  <strong class="price tabular">GH₵ {{ p.selling_price | number:'1.2-2' }}</strong>
                   @if (p.has_variants) {
                     <span class="badge badge-brand">{{ p.variants?.length || 0 }} variants</span>
                   } @else if (p.batch_number) {
@@ -130,7 +130,7 @@
             <select class="select" [(ngModel)]="selectedCustomerId">
               <option [ngValue]="null">Walk-in Customer</option>
               @for (c of customers(); track c.id) {
-                <option [ngValue]="c.id">{{ c.name }} (Wallet ${{ c.wallet_balance | number:'1.2-2' }} · Khata ${{ c.credit_balance | number:'1.2-2' }})</option>
+                <option [ngValue]="c.id">{{ c.name }} (Wallet GH₵ {{ c.wallet_balance | number:'1.2-2' }} · Khata GH₵ {{ c.credit_balance | number:'1.2-2' }})</option>
               }
             </select>
           </div>
@@ -143,7 +143,7 @@
               <div class="cart-row">
                 <div class="item-info">
                   <strong>{{ item.custom_name || item.product?.name }}</strong>
-                  <small>{{ item.variant ? item.variant.label : (item.product?.sku || 'SVC-CUSTOM') }} · ${{ item.unit_price | number:'1.2-2' }}</small>
+                  <small>{{ item.variant ? item.variant.label : (item.product?.sku || 'SVC-CUSTOM') }} · GH₵ {{ item.unit_price | number:'1.2-2' }}</small>
                   <div class="item-disc-row">
                     <span>Item Disc $</span>
                     <input
@@ -161,22 +161,22 @@
                   <span class="tabular">{{ item.quantity }}</span>
                   <button (click)="updateQty($index, 1)">+</button>
                 </div>
-                <div class="line-total tabular">${{ lineNet(item) | number:'1.2-2' }}</div>
+                <div class="line-total tabular">GH₵ {{ lineNet(item) | number:'1.2-2' }}</div>
               </div>
             }
           </div>
 
           <div class="cart-summary">
-            <div class="sum-row"><span>Subtotal</span><span class="tabular">${{ subtotal() | number:'1.2-2' }}</span></div>
+            <div class="sum-row"><span>Subtotal</span><span class="tabular">GH₵ {{ subtotal() | number:'1.2-2' }}</span></div>
             @if (itemDiscountTotal() > 0) {
-              <div class="sum-row"><span>Item Discounts</span><span class="tabular">-${{ itemDiscountTotal() | number:'1.2-2' }}</span></div>
+              <div class="sum-row"><span>Item Discounts</span><span class="tabular">-GH₵ {{ itemDiscountTotal() | number:'1.2-2' }}</span></div>
             }
             <div class="sum-row">
-              <span>Cart Discount ($)</span>
+              <span>Cart Discount (GH₵)</span>
               <input class="input discount-input tabular" type="number" min="0" [(ngModel)]="discountAmount" />
             </div>
-            <div class="sum-row"><span>Tax ({{ taxRate }}%)</span><span class="tabular">${{ taxAmount() | number:'1.2-2' }}</span></div>
-            <div class="sum-row grand"><span>Total Due</span><span class="tabular">${{ grandTotal() | number:'1.2-2' }}</span></div>
+            <div class="sum-row"><span>Tax ({{ taxRate }}%)</span><span class="tabular">GH₵ {{ taxAmount() | number:'1.2-2' }}</span></div>
+            <div class="sum-row grand"><span>Total Due</span><span class="tabular">GH₵ {{ grandTotal() | number:'1.2-2' }}</span></div>
 
             <!-- Single or Multi-Tender Split Payment (SimplePOS feature) -->
             <div class="split-toggle">
@@ -209,7 +209,7 @@
                 }
                 <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.76rem;">
                   <button class="btn btn-soft btn-sm" (click)="addSplit()">+ Add Payment Line</button>
-                  <span class="tabular">Split Sum: <strong>${{ splitSum() | number:'1.2-2' }}</strong></span>
+                  <span class="tabular">Split Sum: <strong>GH₵ {{ splitSum() | number:'1.2-2' }}</strong></span>
                 </div>
               </div>
             }
@@ -234,7 +234,7 @@
                 <strong>{{ v.label }}</strong>
                 <small>{{ v.sku }}</small>
                 <div class="v-foot">
-                  <span class="tabular">${{ v.selling_price | number:'1.2-2' }}</span>
+                  <span class="tabular">GH₵ {{ v.selling_price | number:'1.2-2' }}</span>
                   <span class="badge badge-neutral">{{ v.stock_qty }} left</span>
                 </div>
               </button>
@@ -254,7 +254,7 @@
             <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Service Description
               <input class="input" [(ngModel)]="serviceDraft.name" placeholder="e.g. Express Delivery / Device Repair" />
             </label>
-            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Price ($)
+            <label style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);">Price (GH₵)
               <input class="input" type="number" step="0.01" min="0" [(ngModel)]="serviceDraft.price" />
             </label>
             <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">

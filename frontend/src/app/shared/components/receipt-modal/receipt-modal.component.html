@@ -33,10 +33,10 @@
                   <tr>
                     <td>
                       <div>{{ item.product_name }}</div>
-                      <small>{{ item.sku }} · ${{ item.unit_price | number:'1.2-2' }}@if ((item.discount_amount || 0) > 0) { · Disc -${{ item.discount_amount | number:'1.2-2' }} }</small>
+                      <small>{{ item.sku }} · GH₵ {{ item.unit_price | number:'1.2-2' }}@if ((item.discount_amount || 0) > 0) { · Disc -GH₵ {{ item.discount_amount | number:'1.2-2' }} }</small>
                     </td>
                     <td class="right tabular">{{ item.quantity }}</td>
-                    <td class="right tabular">${{ item.line_total | number:'1.2-2' }}</td>
+                    <td class="right tabular">GH₵ {{ item.line_total | number:'1.2-2' }}</td>
                   </tr>
                 }
               </tbody>
@@ -45,17 +45,17 @@
             <div class="divider"></div>
 
             <div class="totals">
-              <div><span>Subtotal</span><span class="tabular">${{ sale.subtotal | number:'1.2-2' }}</span></div>
+              <div><span>Subtotal</span><span class="tabular">GH₵ {{ sale.subtotal | number:'1.2-2' }}</span></div>
               @if (sale.discount_amount > 0) {
-                <div><span>Total Discount</span><span class="tabular">-${{ sale.discount_amount | number:'1.2-2' }}</span></div>
+                <div><span>Total Discount</span><span class="tabular">-GH₵ {{ sale.discount_amount | number:'1.2-2' }}</span></div>
               }
-              <div><span>Tax</span><span class="tabular">${{ sale.tax_amount | number:'1.2-2' }}</span></div>
-              <div class="grand"><span>Total</span><span class="tabular">${{ sale.total_amount | number:'1.2-2' }}</span></div>
+              <div><span>Tax</span><span class="tabular">GH₵ {{ sale.tax_amount | number:'1.2-2' }}</span></div>
+              <div class="grand"><span>Total</span><span class="tabular">GH₵ {{ sale.total_amount | number:'1.2-2' }}</span></div>
               @for (p of sale.payments ?? []; track $index) {
-                <div><span>Paid ({{ p.method | uppercase }})</span><span class="tabular">${{ p.amount | number:'1.2-2' }}</span></div>
+                <div><span>Paid ({{ p.method | uppercase }})</span><span class="tabular">GH₵ {{ p.amount | number:'1.2-2' }}</span></div>
               }
               @if (sale.change_amount > 0) {
-                <div><span>Change</span><span class="tabular">${{ sale.change_amount | number:'1.2-2' }}</span></div>
+                <div><span>Change</span><span class="tabular">GH₵ {{ sale.change_amount | number:'1.2-2' }}</span></div>
               }
             </div>
 

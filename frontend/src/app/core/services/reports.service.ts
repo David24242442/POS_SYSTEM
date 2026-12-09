@@ -28,7 +28,7 @@ export class ReportsService {
         const customers = this.customers.getFallbackCustomers();
         const revenue = sales.filter((s) => s.status === 'completed').reduce((sum, s) => sum + s.total_amount, 0);
         return of({
-          branch: { code: 'BR-001', name: 'Zyra Flagship Counter', vertical: 'retail', currency: 'USD', tax_rate: 8.5 },
+          branch: { code: 'BR-001', name: 'Zyra Flagship Counter', vertical: 'retail', currency: 'GHS', tax_rate: 8.5 },
           kpis: {
             today_revenue: revenue,
             today_orders: sales.length,

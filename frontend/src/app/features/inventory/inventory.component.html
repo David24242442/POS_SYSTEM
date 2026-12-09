@@ -74,8 +74,8 @@
                   <div class="sub">{{ p.sku }} @if (p.barcode) { · {{ p.barcode }} }</div>
                 </td>
                 <td class="tabular">
-                  <strong>${{ p.selling_price | number:'1.2-2' }}</strong>
-                  <div class="sub">Cost ${{ p.cost_price | number:'1.2-2' }}</div>
+                  <strong>GH₵ {{ p.selling_price | number:'1.2-2' }}</strong>
+                  <div class="sub">Cost GH₵ {{ p.cost_price | number:'1.2-2' }}</div>
                 </td>
                 <td>
                   <span class="badge tabular" [class.badge-danger]="p.stock_qty <= p.reorder_level" [class.badge-success]="p.stock_qty > p.reorder_level">
@@ -144,8 +144,8 @@
             <label>Name <input class="input" [(ngModel)]="newProd.name" name="name" required /></label>
             <label>SKU <input class="input" [(ngModel)]="newProd.sku" name="sku" required /></label>
             <label>Barcode <input class="input" [(ngModel)]="newProd.barcode" name="barcode" /></label>
-            <label>Selling Price ($) <input class="input" type="number" step="0.01" [(ngModel)]="newProd.selling_price" name="price" required /></label>
-            <label>Cost Price ($) <input class="input" type="number" step="0.01" [(ngModel)]="newProd.cost_price" name="cost" /></label>
+            <label>Selling Price (GH₵) <input class="input" type="number" step="0.01" [(ngModel)]="newProd.selling_price" name="price" required /></label>
+            <label>Cost Price (GH₵) <input class="input" type="number" step="0.01" [(ngModel)]="newProd.cost_price" name="cost" /></label>
             <label>Initial Stock <input class="input" type="number" [(ngModel)]="newProd.stock_qty" name="stock" /></label>
             <label>Batch / Lot <input class="input" [(ngModel)]="newProd.batch_number" name="batch" /></label>
             <label>Expiry Date <input class="input" type="date" [(ngModel)]="newProd.expiry_date" name="expiry" /></label>

@@ -15,17 +15,17 @@
       <div class="kpi-grid">
         <div class="card kpi-card">
           <span class="kpi-label">Today's Sales</span>
-          <span class="kpi-value">${{ d.kpis.today_revenue | number:'1.2-2' }}</span>
-          <span class="kpi-sub">{{ d.kpis.today_orders }} invoices · Avg ${{ d.kpis.average_ticket | number:'1.2-2' }}</span>
+          <span class="kpi-value">GH₵ {{ d.kpis.today_revenue | number:'1.2-2' }}</span>
+          <span class="kpi-sub">{{ d.kpis.today_orders }} invoices · Avg GH₵ {{ d.kpis.average_ticket | number:'1.2-2' }}</span>
         </div>
         <div class="card kpi-card">
           <span class="kpi-label">Expected Cash Drawer</span>
-          <span class="kpi-value">${{ d.kpis.cash_drawer_expected | number:'1.2-2' }}</span>
-          <span class="kpi-sub">Net cashflow: ${{ d.kpis.net_cashflow | number:'1.2-2' }}</span>
+          <span class="kpi-value">GH₵ {{ d.kpis.cash_drawer_expected | number:'1.2-2' }}</span>
+          <span class="kpi-sub">Net cashflow: GH₵ {{ d.kpis.net_cashflow | number:'1.2-2' }}</span>
         </div>
         <div class="card kpi-card">
           <span class="kpi-label">Customer Credit</span>
-          <span class="kpi-value">${{ d.kpis.total_receivables | number:'1.2-2' }}</span>
+          <span class="kpi-value">GH₵ {{ d.kpis.total_receivables | number:'1.2-2' }}</span>
           <span class="kpi-sub">Receivables balance</span>
         </div>
         <div class="card kpi-card">
@@ -48,7 +48,7 @@
                 <div class="bar-track">
                   <div class="bar-fill" [style.height.%]="barHeight(pt.revenue, d.revenue_trend)"></div>
                 </div>
-                <span class="bar-val tabular">${{ pt.revenue | number:'1.0-0' }}</span>
+                <span class="bar-val tabular">GH₵ {{ pt.revenue | number:'1.0-0' }}</span>
                 <span class="bar-day">{{ pt.day }}</span>
               </div>
             }
@@ -101,7 +101,7 @@
                     <div class="sub">{{ s.primary_payment_method | uppercase }} · {{ s.status }}</div>
                   </td>
                   <td>{{ s.customer?.name || 'Walk-in' }}</td>
-                  <td class="tabular"><strong>${{ s.total_amount | number:'1.2-2' }}</strong></td>
+                  <td class="tabular"><strong>GH₵ {{ s.total_amount | number:'1.2-2' }}</strong></td>
                   <td>
                     <span class="badge" [class.badge-success]="s.synced_to_central" [class.badge-warning]="!s.synced_to_central">
                       {{ s.synced_to_central ? 'Synced PG' : 'Queued' }}

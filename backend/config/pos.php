@@ -4,7 +4,7 @@ return [
     'branch_code' => env('POS_BRANCH_CODE', 'BR-001'),
     'branch_name' => env('POS_BRANCH_NAME', 'Flagship Counter'),
     'default_vertical' => env('POS_VERTICAL', 'retail'),
-    'currency' => env('POS_CURRENCY', 'USD'),
+    'currency' => env('POS_CURRENCY', 'GHS'),
     'tax_rate' => (float) env('POS_TAX_RATE', 8.5),
 
     'sync' => [
