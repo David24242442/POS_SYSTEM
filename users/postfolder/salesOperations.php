@@ -162,6 +162,8 @@ if(isset($_POST['sale'])){
 		));
 	}
 
+	logActivity($bdd,$_SESSION['ID'], 'Created order', 'User', 'Order', $salesId);
+
 
 	echo json_encode(['status' => true,'salesId' => $salesId]);
 }
@@ -188,18 +190,6 @@ if(isset($_POST['onlinesalesprocessing'])){
 	$req = $bdd->prepare("UPDATE sales SET sa_status = 1, sa_s_ID = ? WHERE sa_id = ?");
 	$req->execute(array($_SESSION['ID'], $order_id));
 
-	// $reqOrderItems = $bdd->prepare("SELECT * FROM salesitem WHERE sa_id =? ");
-	// $reqOrderItems->execute(array(htmlspecialchars($order_id)));
-	// $reqqOrderItems = $reqOrderItems->fetchAll();
-
-	// foreach($reqqOrderItems as $item){
-		
-	// 	$rq = $bdd->prepare('UPDATE item SET item_quantity = item_quantity - ?,  updated_at = NOW() WHERE item_id = ?');
-	// 	$rq->execute(array($item['saI_quantity'],$item['sa_item_id']));
-	
-	// }
-
-
 	if(isset($_POST['addedpayments'])){
 		foreach ($_POST['addedpayments'] as  $paymentdata) {
 			$req = $bdd->prepare('INSERT INTO 
@@ -212,6 +202,8 @@ if(isset($_POST['onlinesalesprocessing'])){
 			));
 		}
 	}
+
+	logActivity($bdd,$_SESSION['ID'], 'Processed online order', 'User', 'Order', $order_id);
 
 	echo json_encode(['status' => true,'salesId' => $order_id]);
 }

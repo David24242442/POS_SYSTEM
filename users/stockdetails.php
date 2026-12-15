@@ -6,8 +6,10 @@ session_start();
 	}
 	include('../postfolder/connexion.php');
 
+	logActivity($bdd,$_SESSION['ID'], 'View product details', 'User', 'Stock', htmlspecialchars($_GET['item_id']));
+
     $req = $bdd->prepare("SELECT * FROM item WHERE item_id =?");
-    $req->execute(array($_GET['item_id']));
+    $req->execute(array(htmlspecialchars($_GET['item_id'])));
     $reqq = $req->fetch();
 
     $req = $bdd->query('SELECT * FROM itemcategory ORDER BY icId DESC');

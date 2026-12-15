@@ -6,6 +6,8 @@ if(!isset($_SESSION['ID'])){
 }
 	include('../postfolder/connexion.php');
 
+	logActivity($bdd,$_SESSION['ID'], 'View expenses', 'User', 'Expense');
+
 	$expensecategories = $bdd->query('SELECT * FROM expense_categories WHERE status = 1 ORDER BY name')->fetchAll();
 ?>
 <!DOCTYPE html>

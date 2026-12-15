@@ -113,8 +113,8 @@ include('../includes/sort_component.php');
 	</ul>
 
 	<div class="mb-4">
-		<!-- <button class='btn btn-primary text-white cmodaltrigger' id='addButton' data-element='addNewModal' ><?= _Adstoreap ?></button> -->
-		<!-- <button class='btn btn-primary text-white cmodaltrigger' id='maxImportButton' data-element='maxImportModal' ><?= _AdstoreMi ?></button> -->
+		<button class='btn btn-primary text-white cmodaltrigger' id='addButton' data-element='addNewModal' ><?= _Adstoreap ?></button>
+		<button class='btn btn-primary text-white cmodaltrigger' id='maxImportButton' data-element='maxImportModal' ><?= _AdstoreMi ?></button>
 		<button class='btn btn-primary text-white cmodaltrigger' id='maxUpdateButton' data-element='maxUpdateModal' ><?= _AdstoreMu ?></button>
 	</div>
 
@@ -332,6 +332,12 @@ include('../includes/sort_component.php');
 						<div class="mb-3">
 							<label class="form-label"><?= _Adstoreiq ?></label>
 							<input class="form-control" type='number' name='item_quantity'  step='0.1' required>
+						</div>
+
+
+						<div class="mb-3">
+							<label class="form-label" for='item_threshold'> Threshold</label>
+							<input class="form-control" type='number' name='item_threshold' id='item_threshold'  >
 						</div>
 
 						<div class="form-check mb-3 pt-1" >

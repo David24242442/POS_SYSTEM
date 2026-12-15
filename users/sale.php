@@ -6,6 +6,9 @@ if(!isset($_SESSION['ID'])){
 }
 	
 include('../postfolder/connexion.php');
+
+    logActivity($bdd, $_SESSION['ID'], 'Open order creation screen', 'User', 'Order');
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -425,7 +428,7 @@ include('../postfolder/connexion.php');
         const payment_methods = ref([]);
         const options = ref()
         const channels = ref([])
-        const selectedchannel = ref()
+        const selectedchannel = ref(1)
 
         let addedpayments = ref([]);
         let paymentsmethodsleft = ref([])

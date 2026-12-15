@@ -113,6 +113,30 @@
 		'saddition' => 'Single addition',
 		'sdelete' => 'Product deletion'
 	];
+
+	function logActivity($pdo, $user, $details, $section = "General", $module = 'General', $itemId = null)
+	{
+	    if (!isset($user)){
+	    	exit();
+	    }
+
+	    $sql = "INSERT INTO action_logs 
+	            (user_id, details, section, module, ip, item_id, created_at)
+	            VALUES 
+	            (:user_id, :details, :section, :module, :ip, :item_id, NOW())";
+
+	    $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            ':user_id'    => $user,
+            ':details'    => $details,
+            ':section'    => $section,
+            ':module'     => $module,
+            ':ip'         => $_SERVER['REMOTE_ADDR'],
+            ':item_id'    => $itemId
+        ]);
+
+	    
+	}
 	
 
 	

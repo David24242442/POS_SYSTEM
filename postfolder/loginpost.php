@@ -35,19 +35,22 @@
 		if($reqResult['s_category'] == 'Cashier'){
 			$_SESSION['ID'] = $reqResult['ID'];
 			$_SESSION['s_password'] = $reqResult['s_password'];
-			
+
+			logActivity($bdd,$_SESSION['ID'], 'Login', 'User', 'Login');
+
 			header('location:../users/dashboard.php');
 			exit;
 		}else{
 			$_SESSION['username'] = $reqResult['ID'];
+
+			logActivity($bdd,$_SESSION['username'], 'Login', 'Admin', 'Login');
 			
 			header('location:../admin/dashboard.php');
 			exit;
 		}
 
-		
 
-		
+
 	}
 
 	// if($_POST['username'] == "admin"){

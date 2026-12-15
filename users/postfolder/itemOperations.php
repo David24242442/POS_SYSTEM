@@ -15,8 +15,6 @@ error_reporting(E_ALL);
 
 if(isset($_POST['itemUpdate'])){
 
-
-
 	$reqSelect = $bdd->prepare('SELECT item_quantity FROM item WHERE item_id = ?');
 	$reqSelect->execute(array(htmlspecialchars($_POST['item_id'])));
 	$reqqSelect = $reqSelect->fetch();
@@ -55,6 +53,8 @@ if(isset($_POST['itemUpdate'])){
 		htmlspecialchars($_POST['item_expiry']) ? htmlspecialchars($_POST['item_expiry']) : null,
 		htmlspecialchars($_POST['item_id'])
 	));
+
+	logActivity($bdd,$_SESSION['ID'], 'Updated product', 'User', 'Stock', htmlspecialchars($_POST['item_id']));
 	
 	echo 'ok';
 }
@@ -113,7 +113,6 @@ if(isset($_POST['maxStockLoad'])){
 	echo 'ok';	
 }
 
-
 if(isset($_GET['sqainit'])){
 	$req = $bdd->prepare ('
 		SELECT 
@@ -158,6 +157,8 @@ if(isset($_POST['stockaddition'])){
 		
 		$reqUpdate->execute();
 	}
+
+	logActivity($bdd,$_SESSION['ID'], 'Added stock manually', 'User', 'Stock');
 
 	echo 'ok';
 }

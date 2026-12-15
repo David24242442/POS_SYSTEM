@@ -114,12 +114,12 @@ if(isset($_POST['add'])){
 	if(isset($_POST['item_isstockable'])) $isstockable = 1;
 
 	$reqAdd = $bdd->prepare('INSERT INTO 
-		item(item_name, item_quantity, item_buy_price, item_price, item_barcode, item_icId, item_isstockable, item_expiry, user_id, created_at, updated_at) 
-		VALUES(?,?,?,?,?,?,?,?,?, NOW(), NOW())');
+		item(item_name, item_quantity, item_buy_price, item_price, item_barcode, item_icId, item_isstockable, item_expiry, user_id, item_threshold, created_at, updated_at) 
+		VALUES(?,?,?,?,?,?,?,?,?,?, NOW(), NOW())');
 
 	$reqAdd->execute(array(htmlspecialchars($_POST['item_name']),htmlspecialchars($_POST['item_quantity']), htmlspecialchars($_POST['item_buy_price']), htmlspecialchars($_POST['item_price']), htmlspecialchars($_POST['item_barcode']), htmlspecialchars($_POST['item_category']), $isstockable, 
 	$_POST['item_expiry'] ? htmlspecialchars($_POST['item_expiry']) : NULL, 
-	$_SESSION['username']));
+	$_SESSION['username'], htmlspecialchars($_POST['item_threshold'])));
 
 	$newItemID = $bdd->lastInsertId();
 
@@ -140,7 +140,7 @@ if(isset($_POST['maxImportCheck'])){
 	
 	$errors = [];
 
-	$validHeaders = ['item_name','item_quantity','item_buying_price','item_price','item_category','item_barcode','item_status','isstockable'];
+	$validHeaders = ['item_name','item_quantity','item_buying_price','item_price','item_category','item_barcode','item_status','isstockable', 'item_threshold'];
 	
 	$extensions = strtolower(strrchr($_FILES['file']['name'], '.'));
 
@@ -164,6 +164,7 @@ if(isset($_POST['maxImportCheck'])){
 	$categoryPosition =1000;
 	$barcodePosition =1000;
 	$statusPosition =1000;
+	$thresholdPosition =1000;
 	$stockablePosition =1000;
 
 	if(in_array('item_name',$content[0])) $item_name = array_search('item_name',$content[0]);
@@ -173,6 +174,7 @@ if(isset($_POST['maxImportCheck'])){
 	if(in_array('item_category',$content[0])) $categoryPosition = array_search('item_category',$content[0]);
 	if(in_array('item_barcode',$content[0])) $barcodePosition = array_search('item_barcode',$content[0]);
 	if(in_array('item_status',$content[0])) $statusPosition = array_search('item_status',$content[0]);
+	if(in_array('item_threshold',$content[0])) $thresholdPosition = array_search('item_threshold',$content[0]);
 	if(in_array('isstockable',$content[0])) $stockablePosition = array_search('isstockable',$content[0]);
 
 	if(!in_array('item_name',$headers)){
@@ -253,6 +255,7 @@ if(isset($_POST['maxImportUpload'])){
 	$categoryPosition =1000;
 	$barcodePosition =1000;
 	$statusPosition =1000;
+	$thresholdPosition =1000;
 	$stockablePosition =1000;
 
 	if(in_array('item_name',$content[0])) $namePosition = array_search('item_name',$content[0]);
@@ -262,6 +265,8 @@ if(isset($_POST['maxImportUpload'])){
 	if(in_array('item_category',$content[0])) $categoryPosition = array_search('item_category',$content[0]);
 	if(in_array('item_barcode',$content[0])) $barcodePosition = array_search('item_barcode',$content[0]);
 	if(in_array('item_status',$content[0])) $statusPosition = array_search('item_status',$content[0]);
+	if(in_array('item_threshold',$content[0])) $thresholdPosition = array_search('item_threshold',$content[0]);
+	
 	if(in_array('isstockable',$content[0])) $stockablePosition = array_search('isstockable',$content[0]);
 
 	
@@ -289,8 +294,8 @@ if(isset($_POST['maxImportUpload'])){
 		if($stockablePosition != 1000 && $content[$i][$stockablePosition]) $realIsstockable = $content[$i][$stockablePosition];
 		
 
-		$reqAdd = $bdd->prepare('INSERT INTO item(item_name, item_quantity, item_buy_price, item_price, item_barcode, item_icId, item_disabled, item_isstockable) VALUES(?,?,?,?,?,?,?,?)');
-		$reqAdd->execute(array(htmlspecialchars($content[$i][$namePosition]),htmlspecialchars($realQuantity), htmlspecialchars($realBuyPrice),htmlspecialchars($realPrice), htmlspecialchars($realBarcode), htmlspecialchars($realCategory), htmlspecialchars($realStatus), htmlspecialchars($realIsstockable)));
+		$reqAdd = $bdd->prepare('INSERT INTO item(item_name, item_quantity, item_buy_price, item_price, item_barcode, item_icId, item_disabled, item_isstockable, item_threshold) VALUES(?,?,?,?,?,?,?,?,?)');
+		$reqAdd->execute(array(htmlspecialchars($content[$i][$namePosition]),htmlspecialchars($realQuantity), htmlspecialchars($realBuyPrice),htmlspecialchars($realPrice), htmlspecialchars($realBarcode), htmlspecialchars($realCategory), htmlspecialchars($realStatus), htmlspecialchars($realIsstockable), htmlspecialchars($content[$i][$thresholdPosition])));
 		
 		$newItemID = $bdd->lastInsertId();
 
@@ -318,7 +323,7 @@ if(isset($_POST['maxUpdateCheck'])){
 	
 	$errors = [];
 
-	$validHeaders = ['item_id','item_name','item_quantity','item_buying_price','item_price','item_category','item_barcode','item_status','isstockable'];
+	$validHeaders = ['item_id','item_name','item_quantity','item_buying_price','item_price','item_category','item_barcode','item_status','isstockable', 'item_threshold'];
 	
 	$extensions = strtolower(strrchr($_FILES['file']['name'], '.'));
 	if($extensions == '.xlsx') $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
@@ -349,6 +354,7 @@ if(isset($_POST['maxUpdateCheck'])){
 	$categoryPosition =1000;
 	$barcodePosition =1000;
 	$statusPosition =1000;
+	$thresholdPosition =1000;
 	$stockablePosition =1000;
 
 	if(in_array('item_id',$content[0])) $idPosition = array_search('item_id',$content[0]);
@@ -359,6 +365,7 @@ if(isset($_POST['maxUpdateCheck'])){
 	if(in_array('item_category',$content[0])) $categoryPosition = array_search('item_category',$content[0]);
 	if(in_array('item_barcode',$content[0])) $barcodePosition = array_search('item_barcode',$content[0]);
 	if(in_array('item_status',$content[0])) $statusPosition = array_search('item_status',$content[0]);
+	if(in_array('item_threshold',$content[0])) $thresholdPosition = array_search('item_threshold',$content[0]);
 	if(in_array('isstockable',$content[0])) $stockablePosition = array_search('isstockable',$content[0]);
 
 	
@@ -435,6 +442,7 @@ if(isset($_POST['maxUpdateUpload'])){
 	$categoryPosition =1000;
 	$barcodePosition =1000;
 	$statusPosition =1000;
+	$thresholdPosition =1000;
 	$stockablePosition =1000;
 
 	if(in_array('item_id',$content[0])) $idPosition = array_search('item_id',$content[0]);
@@ -445,6 +453,8 @@ if(isset($_POST['maxUpdateUpload'])){
 	if(in_array('item_category',$content[0])) $categoryPosition = array_search('item_category',$content[0]);
 	if(in_array('item_barcode',$content[0])) $barcodePosition = array_search('item_barcode',$content[0]);
 	if(in_array('item_status',$content[0])) $statusPosition = array_search('item_status',$content[0]);
+	if(in_array('item_threshold',$content[0])) $thresholdPosition = array_search('item_threshold',$content[0]);
+	
 	if(in_array('isstockable',$content[0])) $stockablePosition = array_search('isstockable',$content[0]);
 	
 	for($i=1;$i< count($content);$i++){
@@ -484,6 +494,11 @@ if(isset($_POST['maxUpdateUpload'])){
 			$barcodeUpdateQuery = ',item_barcode = :item_barcode';
 		}
 
+		$thresholdUpdateQuery = '';
+		if($thresholdPosition != 1000 && $content[$i][$thresholdPosition]){
+			$thresholdUpdateQuery = ',item_threshold = :item_threshold';
+		}
+
 		$isstockableUpdateQuery = '';
 		if($stockablePosition != 1000 && $content[$i][$stockablePosition]){
 			$isstockableUpdateQuery = ',item_isstockable = :item_isstockable';
@@ -506,7 +521,7 @@ if(isset($_POST['maxUpdateUpload'])){
 		// }
 		
 		
-		$reqUpdate = $bdd->prepare('UPDATE item SET item_id = :item_id '.$nameUpdateQuery.' '.$realBuyPriceQuery.' '.$priceUpdateQuery.' '.$quantityUpdateQuery.' '.$categoryUpdateQuery.' '.$statusUpdateQuery.' '.$barcodeUpdateQuery.' '.$isstockableUpdateQuery.', updated_at = NOW() WHERE item_id = :item_idd');
+		$reqUpdate = $bdd->prepare('UPDATE item SET item_id = :item_id '.$nameUpdateQuery.' '.$realBuyPriceQuery.' '.$priceUpdateQuery.' '.$quantityUpdateQuery.' '.$categoryUpdateQuery.' '.$statusUpdateQuery.' '.$barcodeUpdateQuery.' '.$isstockableUpdateQuery.' '.$thresholdUpdateQuery.', updated_at = NOW() WHERE item_id = :item_idd');
 
 		$reqUpdate->bindParam(':item_id', $content[$i][$idPosition], PDO::PARAM_STR, 12);
 		$reqUpdate->bindParam(':item_idd', $content[$i][$idPosition], PDO::PARAM_STR, 12);
@@ -526,6 +541,9 @@ if(isset($_POST['maxUpdateUpload'])){
 		if($barcodePosition != 1000 && $content[$i][$barcodePosition]) $reqUpdate->bindParam(':item_barcode', $content[$i][$barcodePosition], PDO::PARAM_STR, 12);
 
 		if($stockablePosition != 1000 && $content[$i][$stockablePosition]) $reqUpdate->bindParam(':item_isstockable', $content[$i][$stockablePosition], PDO::PARAM_STR, 12);
+
+		if($thresholdPosition != 1000 && $content[$i][$thresholdPosition]) $reqUpdate->bindParam(':item_threshold', $content[$i][$thresholdPosition], PDO::PARAM_STR, 12);
+		
 		
 		if($qtyPosition != 1000 && $content[$i][$qtyPosition]){
 

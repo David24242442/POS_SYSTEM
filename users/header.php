@@ -1,8 +1,8 @@
 <header>
 <div id='head'>
 	<a id='hIndex' href='dashboard.php'>
-		<img src="../images/logo.png" style="width: 50px; height: 50px;" >
-	<span>Rainmike </span></a>
+		<!--<img src="../images/logo.png" style="width: 50px; height: 50px;" >-->
+	<span>POS </span></a>
 	<i id='shrinkToggle' class='bi bi-list fs-4 ms-3'></i>
 	
 </div>

@@ -1,4 +1,9 @@
 <?php
-	session_start();
-	session_unset();
-	header('location:../../');
+session_start();
+
+include('../../postfolder/connexion.php');
+
+logActivity($bdd,$_SESSION['ID'], 'Logout', 'User', 'Logout');
+
+session_unset();
+header('location:../../');

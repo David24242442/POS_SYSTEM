@@ -8,6 +8,8 @@ if(!isset($_SESSION['ID'])){
 include('../postfolder/connexion.php');
 include('../includes/sort_component.php');
 
+logActivity($bdd,$_SESSION['ID'], 'View orders', 'User', 'Order');
+
 $reqWorker = $bdd->query('SELECT * FROM workers where s_category = "cashier" ORDER BY ID ');
 $reqWorkerResult = $reqWorker->fetchAll();
 

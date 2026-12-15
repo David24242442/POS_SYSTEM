@@ -6,6 +6,8 @@ session_start();
 	}
 	include('../postfolder/connexion.php');
 
+	logActivity($bdd,$_SESSION['ID'], 'Open customer info edit', 'User', 'customer', htmlspecialchars($_GET['id']));
+
     $reqCustomer = $bdd->prepare('SELECT 
             * 
         FROM customers co

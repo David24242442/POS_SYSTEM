@@ -16,7 +16,7 @@
 	$langgdata = $langdata->fetch();
 	$ldata = $langgdata['store_lang'];
 
-	$_SERVER['DOCUMENT_ROOT'] = 'C:\xampp\htdocs\old\rain';
+	$_SERVER['DOCUMENT_ROOT'] = 'C:\xampp\htdocs\system';
 
 	include($_SERVER['DOCUMENT_ROOT'].'/lang/'.$ldata.'.inc');
 

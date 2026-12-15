@@ -7,6 +7,8 @@ session_start();
 
 	include('../postfolder/connexion.php');
 
+	logActivity($bdd,$_SESSION['ID'], 'View stock adjustment list', 'User', 'Stock');
+
 	$channels = [
 		'supdate' => 'Single update',
 		'stockloading' => 'Stock loading',

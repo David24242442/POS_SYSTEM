@@ -21,7 +21,7 @@
     $reqAddress->execute(array(htmlspecialchars($_GET['sa_id'])));
     $reqAddressResult = $reqAddress->fetch();
 
-    $reqPayment = $bdd->prepare('SELECT * FROM sale_payment_method LEFT JOIN payment_methods pm ON payment_method_id = pm.id WHERE sale_id = ?');
+    $reqPayment = $bdd->prepare('SELECT *, spm.id as spm_id FROM sale_payment_method spm LEFT JOIN payment_methods pm ON payment_method_id = pm.id WHERE sale_id = ?');
     $reqPayment->execute(array(htmlspecialchars($_GET['sa_id'])));
     $reqPaymentResult = $reqPayment->fetchAll();
 
@@ -238,6 +238,23 @@
                             <span class="col-3"> <?= $payment['name'] ?></span>
                             <span class="col-2"> <?= $payment['amount'] ?></span>
                             <span class="col-3"> <?= $payment['reference'] ?></span>
+                            <?php if($payment['name'] == 'Late Payment'): ?>
+                                <?php if($payment['completed']): ?>
+                                    <span class="col-2 "> 
+                                        <span class="badge bg-success">Paid</span>
+                                    </span>
+                                <?php else: ?>
+                                    <span class="col-2"> 
+                                        <span class="badge bg-secondary">Pending</span>
+                                    </span> 
+                                    <span class="col-2">
+                                        <button 
+                                            class=" btn btn-sm btn-danger"
+                                            @click="completeLatePayment(<?= $payment['spm_id'] ?>)">Complete</button>
+                                    </span>
+                                    
+                                <?php endif; ?>
+                            <?php endif; ?>
                         </div>
                     <?php }
                 ?>
@@ -315,6 +332,43 @@
                 </div>
             </div>
 
+            <div id="latePCompletionModal" class="cmodal" v-if="completingLatePayment">
+                <div class="cmodal-content cmodal-lg">
+                    <span class="cclose" @click="completingLatePayment = false">&times;</span>
+
+                    <div class="cmodal-header">
+                        <h3>Late payment completion</h3>
+                    </div>
+
+                    <div>
+                        Are you sure you want to complete this payment?
+                    </div>
+
+                    <div class="cmodal-footer">
+                        <button 
+                            class="btn btn-secondary btn-sm cmodal-cancel"
+                            @click="completingLatePayment = false"
+                            type="button">
+                                Close
+                        </button>
+                        <button 
+                            id="cancelorder"
+                            @click="completeLP"
+                            :disabled="completingLP"
+                            class="btn btn-danger btn-sm" >
+
+                                <span 
+                                    class="spinner-border spinner-border-sm" 
+                                    
+                                    v-if="completingLP"  
+                                    aria-hidden="true"
+                                    ></span>
+                                Confirm
+                        </button>
+                    </div>
+                </div>
+            </div>
+
         </div>
 	
 	
@@ -338,7 +392,16 @@
     const cancellorder = ref(false)
     const cancellingorder = ref(false)
     const cancellationreason = ref('')
+    const completingLatePayment = ref(false)
+    const latePaymentID = ref()
 
+    const completingLP = ref(false)
+
+    const completeLatePayment = (spm_id) => {
+        latePaymentID.value = spm_id
+
+        completingLatePayment.value =  true
+    }
     const cancelorder = () => {
          
         const data = {
@@ -371,12 +434,44 @@
         })
     };
 
+    const completeLP = () => {
+
+        const data = {
+            completeLP: 'ok',
+            spm_id: latePaymentID.value
+        };
+
+        completingLP.value = true
+
+        $.ajax({
+            url:'postfolder/salesOperations.php',
+            type: 'POST',
+            data: data,
+            dataType:'text',
+            success: function(donnee,statut){
+
+                if(donnee.trim() == 'ok'){
+                    notify('success', 'Late payment completed', function(){
+                        location.reload()
+                    })
+                }else{
+                    notify('error', 'Something went wrong. Try again later')
+                    completingLP.value = false
+                }
+  
+            },
+            error:function(donnee){
+                completingLP.value = false
+            }
+        })
+    }
+
     createApp({
         setup() {
             return {
-                order_id,  cancellorder, cancellingorder, cancellationreason,
+                order_id,  cancellorder, cancellingorder, cancellationreason, completingLatePayment, completingLP,
 
-                cancelorder
+                cancelorder, completeLP, completeLatePayment
             }
         }
     }).mount('#app')

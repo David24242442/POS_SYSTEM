@@ -1,7 +1,10 @@
 <?php
-
+session_start();
 require '../vendor/autoload.php';
 include('../postfolder/connexion.php');
+
+logActivity($bdd,$_SESSION['ID'], 'Create order invoice', 'User', 'Order', htmlspecialchars($_GET['sa_id']));
+
 
 use Dompdf\Dompdf;
 use Dompdf\Options;

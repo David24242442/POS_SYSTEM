@@ -5,6 +5,8 @@ if(!isset($_SESSION['ID'])){
 	exit;
 }
 	include('../postfolder/connexion.php');
+
+	logActivity($bdd,$_SESSION['ID'], 'View customers', 'User', 'Customer');
 ?>
 <!DOCTYPE html>
 <html>
@@ -13,9 +15,7 @@ if(!isset($_SESSION['ID'])){
 	<title>Customers</title>
 
 <style>
-	
 
-	
 </style>
 </head>
 <body class="<?= $shrinkClass ?>">

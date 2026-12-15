@@ -81,3 +81,12 @@ if(isset($_POST['ordercancelling'])){
 
 	echo json_encode(['result' => true , 'message' => "cancelled"]);
 }
+
+if(isset($_POST['completeLP'])){
+
+	$req = $bdd->prepare('UPDATE sale_payment_method SET completed = 1 WHERE id = ?');
+	$req->execute(array(htmlspecialchars($_POST['spm_id'])));
+	
+
+	echo 'ok';
+}

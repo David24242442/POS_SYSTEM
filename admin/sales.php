@@ -128,6 +128,8 @@ $sortDirection = isset($_GET['sdirection']) ? $_GET['sdirection'] : 'desc';
 
     		$startDate = htmlspecialchars($_GET['startDate']);
         	$endDate = htmlspecialchars($_GET['endDate']);
+
+        	
         	// $startDateTime = $startDate.' 00:00:00';
         	// $endDateTime = $endDate.' 23:59:59';
         	$payMode = htmlspecialchars($_GET['paymentMode']);

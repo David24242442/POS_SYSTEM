@@ -42,6 +42,10 @@ if(isset($_POST['recordPettyCash'])){
         htmlspecialchars($_POST['expensecategory'])
     ));
 
+    $expense = $bdd->lastInsertId();
+
+    logActivity($bdd, $_SESSION['ID'], 'Created expense', 'User', 'Expense', $expense);
+
     echo 'ok';
 }
 
@@ -58,6 +62,10 @@ if(isset($_POST['addcustomer'])){
 		htmlspecialchars($_POST['dob']) ? htmlspecialchars($_POST['dob']) : NULL
 	));
 
+	$customer = $bdd->lastInsertId();
+
+	logActivity($bdd,$_SESSION['ID'], 'Created customer', 'User', 'customer', $customer);
+
 	echo 'ok';
 }
 
@@ -73,6 +81,8 @@ if(isset($_POST['customerUpdate'])){
 		htmlspecialchars($_POST['co_location']),
 		htmlspecialchars($_POST['co_id'])
 	));
+
+	logActivity($bdd,$_SESSION['ID'], 'Updated customer', 'User', 'customer', htmlspecialchars($_POST['co_id']));
 
 	echo 'ok';
 }

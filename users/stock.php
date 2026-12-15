@@ -6,6 +6,9 @@ session_start();
 	}
 
 	include('../postfolder/connexion.php');
+
+	logActivity($bdd,$_SESSION['ID'], 'View stock list', 'User', 'Stock');
+
 	$reqcategories = $bdd->query('SELECT * FROM itemcategory ORDER BY icId DESC');
 	$categories = $reqcategories->fetchAll();
 

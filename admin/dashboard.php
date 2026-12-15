@@ -5,7 +5,8 @@ if(!isset($_SESSION['username'])){
 	exit;
 }
 include('../postfolder/connexion.php');
-	
+
+	logActivity($bdd,$_SESSION['username'], 'Open dashboard', 'User', 'Dashboard');
 ?>
 <!DOCTYPE html>
 <html>

@@ -5,7 +5,7 @@ if(!isset($_SESSION['ID'])){
 	exit;
 }
 	include('../postfolder/connexion.php');
-	
+	logActivity($bdd,$_SESSION['ID'], 'View messages', 'User', 'Message');
 
 ?>
 <!DOCTYPE html>

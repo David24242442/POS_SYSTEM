@@ -4,8 +4,12 @@
         header('location:../index.php');
         exit;
     }
+
+
         
     include('../postfolder/connexion.php');
+
+    logActivity($bdd,$_SESSION['ID'], 'Open order details', 'User', 'Order', htmlspecialchars($_GET['sa_id']));
 
     $reqOrder = $bdd->prepare('SELECT 
             * 

@@ -5,6 +5,8 @@ include('../postfolder/connexion.php');
 $storedata = $bdd->query('SELECT * FROM options WHERE id = 1');
 $data = $storedata->fetch();
 
+logActivity($bdd,$_SESSION['ID'], 'Open order receipt', 'User', 'Order', htmlspecialchars($_GET['sa_id']));
+
 ?>
 <!DOCTYPE html>
 <html>
@@ -91,7 +93,7 @@ $data = $storedata->fetch();
 	?>
 
 		<div id='address'>
-			<img src="../images/logo.png" style="display:block;width: 120px;margin:auto">
+			<!-- <img src="../images/logo.png" style="display:block;width: 120px;margin:auto"> -->
 			<p style="margin-bottom: 10px; text-transform: uppercase; font-weight:bold; font-size:20px"><?= $data['store_name'] ?></p>
 			<p ><?= $data['store_address'] ?></p>
 			<p ><strong><?= _IRcPhone ?></strong>: <?= $data['store_phone'] ?></p>

@@ -1,4 +1,5 @@
 <?php
+session_start();
 $apiurl = "https://rainmikegeneralbeauty.com/";
 include('/home/rainmike/public_html/postfolder/connexion.php');
 
@@ -8,8 +9,8 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-	
-	
+
+//logActivity($bdd,$_SESSION['ID'], 'Open synchronization', 'User', 'Sync');
 
 	//categories sync start
 

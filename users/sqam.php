@@ -6,6 +6,8 @@ if(!isset($_SESSION['ID'])){
 }
 	
 include('../postfolder/connexion.php');
+
+logActivity($bdd,$_SESSION['ID'], 'Open manual stock addition', 'User', 'Stock');
 ?>
 <!DOCTYPE html>
 <html>

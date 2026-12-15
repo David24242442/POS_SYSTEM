@@ -12,6 +12,8 @@ $reqWorkerResult = $reqWorker->fetchAll();
 
 $customer = htmlspecialchars($_GET['id']);
 
+logActivity($bdd,$_SESSION['ID'], 'View customer orders', 'User', 'customer', $customer);
+
 ?>
 <!DOCTYPE html>
 <html>
