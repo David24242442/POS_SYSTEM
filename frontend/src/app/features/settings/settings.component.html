@@ -54,7 +54,7 @@
     <div class="grid-2" style="margin-bottom:18px;">
       <div class="card">
         <h3>Color Theme</h3>
-        <p class="sub" style="margin:6px 0 16px;">Choose your accent palette for ADOM.</p>
+        <p class="sub" style="margin:6px 0 16px;">Choose your accent palette for Signature.</p>
         <div class="preset-grid">
           @for (p of presets; track p.key) {
             <button class="preset-card" [class.active]="theme.brandPreset() === p.key" (click)="theme.setPreset(p.key)">

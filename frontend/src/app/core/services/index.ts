@@ -9,3 +9,5 @@ export * from './procurement.service';
 export * from './sync.service';
 export * from './reports.service';
 export * from './operations.service';
+export * from './barcode-scanner.service';
+export * from './business-modules.service';

@@ -1,0 +1,95 @@
+<div class="adom-fade-up space-y-5">
+  <div class="page-header">
+    <div>
+      <h1>SMS Broadcasts &amp; Campaigns</h1>
+      <p>Send promotions, restock alerts, and credit balance reminders to targeted customer groups.</p>
+    </div>
+  </div>
+
+  @if (feedback()) {
+    <div class="p-3.5 rounded-2xl bg-[#157A75]/10 border border-[#157A75]/35 text-[#0D2137] text-sm font-semibold flex items-center justify-between">
+      <span>✓ {{ feedback() }}</span>
+      <button type="button" (click)="feedback.set('')" class="text-xs font-bold underline">Dismiss</button>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Compose Campaign -->
+    <div class="lg:col-span-5 card space-y-4">
+      <h3 style="margin:0;">Compose SMS Campaign</h3>
+
+      <label class="block text-xs font-bold text-slate-600">
+        Target Audience
+        <select class="select mt-1" [(ngModel)]="audience">
+          <option value="all">All Customers ({{ counts().all }})</option>
+          <option value="vip">VIP Members ({{ counts().vip }})</option>
+          <option value="gold">Gold &amp; VIP Members ({{ counts().gold }})</option>
+          <option value="credit_due">Customers with Open Credit ({{ counts().credit_due }})</option>
+        </select>
+      </label>
+
+      <div>
+        <div class="text-xs font-bold text-slate-500 mb-1.5">Quick Templates</div>
+        <div class="flex flex-wrap gap-1.5">
+          @for (t of templates; track t.label) {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="applyTemplate(t.text)">{{ t.label }}</button>
+          }
+        </div>
+      </div>
+
+      <label class="block text-xs font-bold text-slate-600">
+        Message (supports &#123;name&#125;)
+        <textarea
+          rows="4"
+          class="input mt-1"
+          [(ngModel)]="message"
+          maxlength="480"
+          placeholder="Type your SMS message…"
+        ></textarea>
+        <div class="flex justify-between text-[11px] text-slate-500 mt-1">
+          <span>{{ message.length }} / 480 chars</span>
+          <span>{{ smsParts() }} SMS segment(s)</span>
+        </div>
+      </label>
+
+      <button type="button" class="btn btn-primary w-full" [disabled]="sending() || !message.trim()" (click)="sendCampaign()">
+        @if (sending()) {
+          <adom-spinner size="sm" [inline]="true" label="Sending…"></adom-spinner>
+        } @else {
+          ➤ Send SMS Broadcast
+        }
+      </button>
+    </div>
+
+    <!-- Sent Campaigns Log -->
+    <div class="lg:col-span-7 card" style="overflow-x:auto;">
+      <h3 style="margin:0 0 12px;">Broadcast History</h3>
+      @if (loading()) {
+        <adom-spinner size="md" label="Loading campaigns…"></adom-spinner>
+      } @else {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Audience</th>
+              <th>Recipients</th>
+              <th>Message</th>
+              <th>Sent By</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of campaigns(); track c.id) {
+              <tr>
+                <td class="text-xs text-slate-500 whitespace-nowrap">{{ c.created_at | date: 'short' }}</td>
+                <td><span class="badge badge-brand">{{ c.audience | uppercase }}</span></td>
+                <td class="tabular font-bold">{{ c.recipient_count }}</td>
+                <td class="text-xs text-slate-700">{{ c.message }}</td>
+                <td class="text-xs text-slate-500">{{ c.sent_by_name }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </div>
+</div>

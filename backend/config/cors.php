@@ -8,6 +8,8 @@ return [
         'http://127.0.0.1:4200',
         'http://adom.local',
         'http://www.adom.local',
+        'http://signature.local',
+        'http://www.signature.local',
         'http://localhost:8088',
         'http://127.0.0.1:8088',
         'http://localhost',

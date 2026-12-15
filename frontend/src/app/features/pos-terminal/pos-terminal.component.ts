@@ -1,7 +1,8 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { PosService, SyncService } from '../../core/services';
+import { Subscription } from 'rxjs';
+import { BarcodeScannerService, PosService, SyncService } from '../../core/services';
 import {
   CartItem,
   Category,
@@ -22,9 +23,11 @@ import { AdomSpinnerComponent } from '../../shared/components/adom-spinner/adom-
   templateUrl: './pos-terminal.component.html',
   styleUrl: './pos-terminal.component.scss',
 })
-export class PosTerminalComponent implements OnInit {
+export class PosTerminalComponent implements OnInit, OnDestroy {
   private readonly api = inject(PosService);
   private readonly sync = inject(SyncService);
+  private readonly scanner = inject(BarcodeScannerService);
+  private scanSub?: Subscription;
 
   readonly mode = signal<'counter' | 'held'>('counter');
   readonly roles = ['owner', 'manager', 'cashier'] as const;
@@ -102,6 +105,14 @@ export class PosTerminalComponent implements OnInit {
   ngOnInit(): void {
     this.loadCatalog();
     this.loadHeldCarts();
+    this.scanSub = this.scanner.start().subscribe((code) => {
+      this.searchQuery = code;
+      this.scanOrSearch();
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.scanSub?.unsubscribe();
   }
 
   loadCatalog(): void {

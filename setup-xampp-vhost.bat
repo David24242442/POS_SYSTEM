@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 
 echo ============================================================================
-echo    ADOM ERP + POS SYSTEMS - XAMPP APACHE VIRTUALHOST ONE-CLICK SETUP
+echo    SIGNATURE ERP + POS SYSTEMS - XAMPP APACHE VIRTUALHOST ONE-CLICK SETUP
 echo ============================================================================
 echo.
 
@@ -95,7 +95,7 @@ echo        - Apache
 echo        - MySQL
 echo      (If Apache was already running, click Stop then Start to load the vhost.)
 echo.
-echo   2. Open ADOM ERP + POS directly in your browser:
+echo   2. Open Signature ERP + POS directly in your browser:
 echo        - http://adom.local           (VirtualHost on Port 80)
 echo        - http://localhost:8088       (Direct Port 8088 - works immediately)
 echo        - http://localhost/phpmyadmin (Preserved for database admin)

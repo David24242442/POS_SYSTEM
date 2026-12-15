@@ -73,6 +73,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/inventory/inventory.component').then((m) => m.InventoryComponent),
   },
   {
+    path: 'inventory/stocktake',
+    canActivate: [moduleGuard('inventory')],
+    loadComponent: () => import('./features/stocktake/stocktake.component').then((m) => m.StocktakeComponent),
+  },
+  {
     path: 'purchases',
     canActivate: [moduleGuard('purchases')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
@@ -84,16 +89,31 @@ export const routes: Routes = [
     loadComponent: () => import('./features/customers/customers.component').then((m) => m.CustomersComponent),
   },
   {
+    path: 'customers/sms',
+    canActivate: [moduleGuard('customers')],
+    loadComponent: () => import('./features/sms-broadcast/sms-broadcast.component').then((m) => m.SmsBroadcastComponent),
+  },
+  {
     path: 'staff-hr',
     canActivate: [moduleGuard('hr')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'staff-hr' },
   },
   {
+    path: 'hr/payroll',
+    canActivate: [moduleGuard('hr')],
+    loadComponent: () => import('./features/payroll/payroll.component').then((m) => m.PayrollComponent),
+  },
+  {
     path: 'accounting',
     canActivate: [moduleGuard('finance')],
     loadComponent: () => import('./features/operations/operations-hub.component').then((m) => m.OperationsHubComponent),
     data: { section: 'accounting' },
+  },
+  {
+    path: 'accounting/petty-cash',
+    canActivate: [moduleGuard('finance')],
+    loadComponent: () => import('./features/petty-cash/petty-cash.component').then((m) => m.PettyCashComponent),
   },
   {
     path: 'reports',

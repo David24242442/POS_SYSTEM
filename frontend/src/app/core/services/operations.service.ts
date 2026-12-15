@@ -38,9 +38,9 @@ export class OperationsService {
   ];
 
   private fallbackStaff: StaffMember[] = [
-    { id: 1, name: 'David Adom', username: 'Davidadom', email: 'davidadom@adomerp.local', role: 'owner', designation: 'Managing Director', assigned_shift: 'full_day', permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
-    { id: 2, name: 'Sarah Al-Mansoor', username: 'manager', email: 'manager@adomerp.local', role: 'manager', designation: 'Branch Manager', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.reports', 'module.sync', 'module.settings'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
-    { id: 3, name: 'Amina Yusuf', username: 'cashier', email: 'cashier@adomerp.local', role: 'cashier', designation: 'Senior Cashier', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' } },
+    { id: 1, name: 'David Adom', username: 'Davidadom', email: 'davidadom@adomerp.local', role: 'owner', designation: 'Managing Director', assigned_shift: 'full_day', permissions: ['*'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Signature Flagship Store' } },
+    { id: 2, name: 'Sarah Al-Mansoor', username: 'manager', email: 'manager@adomerp.local', role: 'manager', designation: 'Branch Manager', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.inventory', 'module.sales', 'module.approvals', 'module.reports', 'module.sync', 'module.settings'], commission_rate: 0, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Signature Flagship Store' } },
+    { id: 3, name: 'Amina Yusuf', username: 'cashier', email: 'cashier@adomerp.local', role: 'cashier', designation: 'Senior Cashier', assigned_shift: 'morning', permissions: ['module.pos', 'module.tills', 'module.customers', 'module.settings'], commission_rate: 2.5, is_active: true, branch: { id: 1, code: 'BR-001', name: 'Signature Flagship Store' } },
   ];
 
   private fallbackExpenses: ExpenseRecord[] = [
@@ -48,7 +48,7 @@ export class OperationsService {
   ];
 
   private readonly defaultModules: ModuleOption[] = [
-    { key: 'module.pos', label: 'ADOM POS', description: 'Counter checkout & floor' },
+    { key: 'module.pos', label: 'Signature POS', description: 'Counter checkout & floor' },
     { key: 'module.tills', label: 'Tills & Closing', description: 'EOD/EOW/EOM/EOY closings' },
     { key: 'module.inventory', label: 'Inventory', description: 'Products & stock counts' },
     { key: 'module.sales', label: 'Sales & Invoices', description: 'Invoices, storefront & delivery' },
@@ -135,7 +135,7 @@ export class OperationsService {
             permissions: payload.permissions,
             commission_rate: payload.commission_rate ?? 0,
             is_active: true,
-            branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' },
+            branch: { id: 1, code: 'BR-001', name: 'Signature Flagship Store' },
           };
           this.fallbackStaff = [...this.fallbackStaff, created];
           return of({ staff: created, message: `User "${created.name}" created (offline mode).` });
@@ -224,9 +224,9 @@ export class OperationsService {
       catchError(() =>
         of({
           settings: {
-            store_name: 'ADOM Flagship Store',
-            receipt_header: 'ADOM POS · OFFICIAL RECEIPT',
-            receipt_footer: 'Thank you for shopping with ADOM!',
+            store_name: 'Signature Flagship Store',
+            receipt_header: 'Signature POS · OFFICIAL RECEIPT',
+            receipt_footer: 'Thank you for shopping with Signature!',
             printer_width: '80mm',
             currency_symbol: 'GH₵',
             low_stock_threshold: '10',
@@ -251,7 +251,7 @@ export class OperationsService {
         if (lower.includes('sale') || lower.includes('aaj')) message = 'Today total sales: GH₵ 78.01 across active shift invoices.';
         else if (lower.includes('stock') || lower.includes('kam')) message = 'Low-stock items: Ceremonial Matcha Latte (8), Vitamin D3 + K2 (6), USB-C Cable (5).';
         else if (lower.includes('sync')) message = 'Branch sync is ready. Approved items sync with Head Office automatically.';
-        else if (lower.includes('health')) message = 'ADOM Store Status: Counter active and ready.';
+        else if (lower.includes('health')) message = 'Signature Store Status: Counter active and ready.';
         return of({ intent: 'local_fallback', message, data: {}, mutated: false, engine: 'adom-assistant', latency_ms: 3 });
       })
     );

@@ -8,13 +8,17 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FloorController;
+use App\Http\Controllers\Api\PayrollController;
+use App\Http\Controllers\Api\PettyCashController;
 use App\Http\Controllers\Api\PosController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\PurchaseController;
 use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\ShiftController;
+use App\Http\Controllers\Api\SmsBroadcastController;
 use App\Http\Controllers\Api\StaffController;
+use App\Http\Controllers\Api\StocktakeController;
 use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Api\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -129,7 +133,28 @@ Route::prefix('v1')->group(function () {
         Route::post('/sync/pull', [SyncController::class, 'pull']);
         Route::post('/sync/run', [SyncController::class, 'runBidirectional']);
 
-        // Zyra Command Local AI
+        // Stocktake (Zone/Round SQA) & Bulk CSV/Excel Import
+        Route::get('/stocktake/rounds', [StocktakeController::class, 'index']);
+        Route::post('/stocktake/rounds', [StocktakeController::class, 'storeRound']);
+        Route::post('/stocktake/rounds/{id}/entries', [StocktakeController::class, 'addEntry']);
+        Route::post('/stocktake/rounds/{id}/submit', [StocktakeController::class, 'submitRound']);
+        Route::post('/inventory/bulk-import', [StocktakeController::class, 'bulkImport']);
+
+        // HR Payroll Engine (Salary, Bonuses, Overtime & Deductions)
+        Route::get('/payroll', [PayrollController::class, 'index']);
+        Route::post('/payroll', [PayrollController::class, 'store']);
+        Route::patch('/payroll/{id}/pay', [PayrollController::class, 'markPaid']);
+
+        // Petty Cash & Expense Categories
+        Route::get('/petty-cash', [PettyCashController::class, 'index']);
+        Route::post('/petty-cash', [PettyCashController::class, 'store']);
+        Route::patch('/petty-cash/{id}/status', [PettyCashController::class, 'updateStatus']);
+
+        // Customer SMS Broadcast Campaigns
+        Route::get('/sms-broadcasts', [SmsBroadcastController::class, 'index']);
+        Route::post('/sms-broadcasts', [SmsBroadcastController::class, 'send']);
+
+        // Signature AI Command Assistant
         Route::post('/command', [CommandController::class, 'execute']);
     });
 });

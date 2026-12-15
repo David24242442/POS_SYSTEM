@@ -154,7 +154,7 @@ export class ApprovalService {
             name: found?.submitted_by_name || 'Branch Staff',
             designation: found?.submitted_by_designation || 'Senior Cashier',
             assigned_shift: found?.submitted_by_shift || 'morning',
-            branch: found?.branch?.name || 'ADOM Flagship Store',
+            branch: found?.branch?.name || 'Signature Flagship Store',
           },
         };
 
@@ -247,7 +247,7 @@ export class ApprovalService {
           base.invoices = [
             {
               id: 101,
-              invoice_no: 'ADOM-TODAY-00101',
+              invoice_no: 'SIG-TODAY-00101',
               customer_name: 'Zainab Tariq',
               cashier_name: found.submitted_by_name,
               subtotal: 76.9,
@@ -467,11 +467,11 @@ export class ApprovalService {
             khata_total: 20.0,
           },
           invoices: [
-            { id: 101, invoice_no: 'ADOM-TODAY-001', total_amount: 78.01, payment_method: 'card', created_at: new Date().toISOString() },
-            { id: 102, invoice_no: 'ADOM-TODAY-002', total_amount: 145.0, payment_method: 'cash', created_at: new Date().toISOString() },
-            { id: 103, invoice_no: 'ADOM-TODAY-003', total_amount: 50.39, payment_method: 'card', created_at: new Date().toISOString() },
-            { id: 104, invoice_no: 'ADOM-TODAY-004', total_amount: 25.0, payment_method: 'mobile', created_at: new Date().toISOString() },
-            { id: 105, invoice_no: 'ADOM-TODAY-005', total_amount: 20.0, payment_method: 'khata', created_at: new Date().toISOString() },
+            { id: 101, invoice_no: 'SIG-TODAY-001', total_amount: 78.01, payment_method: 'card', created_at: new Date().toISOString() },
+            { id: 102, invoice_no: 'SIG-TODAY-002', total_amount: 145.0, payment_method: 'cash', created_at: new Date().toISOString() },
+            { id: 103, invoice_no: 'SIG-TODAY-003', total_amount: 50.39, payment_method: 'card', created_at: new Date().toISOString() },
+            { id: 104, invoice_no: 'SIG-TODAY-004', total_amount: 25.0, payment_method: 'mobile', created_at: new Date().toISOString() },
+            { id: 105, invoice_no: 'SIG-TODAY-005', total_amount: 20.0, payment_method: 'khata', created_at: new Date().toISOString() },
           ],
         });
       })

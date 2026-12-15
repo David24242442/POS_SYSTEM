@@ -4,7 +4,7 @@
         <p>{{ theme.verticalMeta().label }} · {{ theme.verticalMeta().tagline }}</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a routerLink="/pos" class="btn btn-primary">+ Open ADOM POS</a>
+        <a routerLink="/pos" class="btn btn-primary">+ Open Signature POS</a>
         <button class="btn btn-secondary" (click)="syncNow()" [disabled]="syncing()">
           {{ syncing() ? 'Syncing…' : '⇄ Sync Head Office' }}
         </button>

@@ -50,7 +50,7 @@ class AuthController extends Controller
         ) {
             $branch = Branch::first() ?? Branch::create([
                 'code' => 'BR-001',
-                'name' => 'ADOM Flagship Store',
+                'name' => 'Signature Flagship Store',
                 'vertical' => 'retail',
                 'currency' => 'GHS',
                 'tax_rate' => 8.5,

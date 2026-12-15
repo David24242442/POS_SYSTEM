@@ -1,0 +1,144 @@
+<div class="adom-fade-up space-y-5">
+  <div class="page-header">
+    <div>
+      <h1>HR Payroll &amp; Payslips</h1>
+      <p>Manage staff salaries, bonuses, overtime, deductions, and monthly payouts in Ghana Cedis (GH₵).</p>
+    </div>
+    <button class="btn btn-primary" (click)="showModal.set(true)">+ Generate Payslip</button>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="card">
+      <div class="text-xs font-bold uppercase text-slate-500">Total Payroll</div>
+      <div class="text-2xl font-extrabold text-[#0D2137] mt-1 tabular-nums">GH₵ {{ summary().total_payroll | number:'1.2-2' }}</div>
+    </div>
+    <div class="card">
+      <div class="text-xs font-bold uppercase text-[#157A75]">Paid Payslips</div>
+      <div class="text-2xl font-extrabold text-[#157A75] mt-1 tabular-nums">{{ summary().paid_count }}</div>
+    </div>
+    <div class="card">
+      <div class="text-xs font-bold uppercase text-amber-700">Pending / Draft</div>
+      <div class="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">{{ summary().draft_count }}</div>
+    </div>
+  </div>
+
+  @if (feedback()) {
+    <div class="p-3.5 rounded-2xl bg-[#157A75]/10 border border-[#157A75]/35 text-[#0D2137] text-sm font-semibold flex items-center justify-between">
+      <span>✓ {{ feedback() }}</span>
+      <button type="button" (click)="feedback.set('')" class="text-xs font-bold underline">Dismiss</button>
+    </div>
+  }
+
+  <div class="card" style="overflow-x:auto;">
+    @if (loading()) {
+      <adom-spinner size="md" label="Loading payroll records…"></adom-spinner>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Period</th>
+            <th>Base</th>
+            <th>Bonus</th>
+            <th>Overtime</th>
+            <th>Deductions</th>
+            <th>Net Pay</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of records(); track r.id) {
+            <tr>
+              <td>
+                <strong>{{ r.employee_name }}</strong>
+                <div class="text-xs text-slate-500">{{ r.designation || 'Staff' }}</div>
+              </td>
+              <td class="font-mono text-xs">{{ r.pay_period }}</td>
+              <td class="tabular">GH₵ {{ r.base_salary | number:'1.2-2' }}</td>
+              <td class="tabular text-emerald-700">+GH₵ {{ r.bonus | number:'1.2-2' }}</td>
+              <td class="tabular">GH₵ {{ r.overtime_pay | number:'1.2-2' }}</td>
+              <td class="tabular text-rose-700">-GH₵ {{ r.deductions | number:'1.2-2' }}</td>
+              <td class="tabular font-extrabold text-[#0D2137]">GH₵ {{ r.net_pay | number:'1.2-2' }}</td>
+              <td>
+                <span class="badge" [class.badge-success]="r.status === 'paid'" [class.badge-warning]="r.status !== 'paid'">
+                  {{ r.status | uppercase }}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-secondary btn-sm" (click)="viewingSlip.set(r)">Payslip</button>
+                  @if (r.status !== 'paid') {
+                    <button class="btn btn-primary btn-sm" (click)="markPaid(r)">Mark Paid</button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+@if (showModal()) {
+  <div class="modal-backdrop" (click)="showModal.set(false)">
+    <div class="modal-panel" style="max-width:600px;" (click)="$event.stopPropagation()">
+      <h3>Generate Staff Payslip</h3>
+      <form class="form-grid" (ngSubmit)="createPayslip()">
+        <label>Select Staff Member
+          <select class="select" [(ngModel)]="form.user_id" (ngModelChange)="onStaffSelect($event)" name="puser">
+            <option [ngValue]="0">-- Choose Staff --</option>
+            @for (s of staff(); track s.id) {
+              <option [ngValue]="s.id">{{ s.name }} ({{ s.designation || s.role }})</option>
+            }
+          </select>
+        </label>
+        <label>Pay Period (YYYY-MM) *
+          <input class="input" type="month" [(ngModel)]="form.pay_period" name="pperiod" required />
+        </label>
+        <label>Employee Name * <input class="input" [(ngModel)]="form.employee_name" name="pname" required /></label>
+        <label>Designation <input class="input" [(ngModel)]="form.designation" name="pdesig" /></label>
+        <label>Base Salary (GH₵) * <input class="input" type="number" step="0.01" [(ngModel)]="form.base_salary" name="pbase" required /></label>
+        <label>Bonus (GH₵) <input class="input" type="number" step="0.01" [(ngModel)]="form.bonus" name="pbonus" /></label>
+        <label>Overtime Hours <input class="input" type="number" step="0.5" [(ngModel)]="form.overtime_hours" name="poth" /></label>
+        <label>Overtime Rate (GH₵/hr) <input class="input" type="number" step="0.01" [(ngModel)]="form.overtime_rate" name="potr" /></label>
+        <label>Deductions (GH₵) <input class="input" type="number" step="0.01" [(ngModel)]="form.deductions" name="pded" /></label>
+        <div class="p-3 rounded-xl bg-brand-50 border border-brand-200 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase text-brand-700">Calculated Net Pay</span>
+          <strong class="text-lg font-extrabold text-brand-700 tabular-nums">GH₵ {{ computedNetPay() | number:'1.2-2' }}</strong>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" (click)="showModal.set(false)">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">Save Payslip</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (viewingSlip(); as slip) {
+  <div class="modal-backdrop" (click)="viewingSlip.set(null)">
+    <div class="modal-panel" style="max-width:480px;" (click)="$event.stopPropagation()">
+      <div class="text-center border-b border-slate-200 pb-3 mb-4">
+        <div class="font-extrabold text-lg text-brand-600 tracking-wider">SIGNATURE ERP &amp; POS</div>
+        <div class="text-xs text-slate-500">OFFICIAL EMPLOYEE PAYSLIP · {{ slip.pay_period }}</div>
+      </div>
+      <div class="space-y-2 text-sm">
+        <div class="flex justify-between"><span>Employee:</span><strong>{{ slip.employee_name }}</strong></div>
+        <div class="flex justify-between"><span>Designation:</span><strong>{{ slip.designation || 'Staff' }}</strong></div>
+        <div class="flex justify-between border-t pt-2"><span>Base Salary:</span><span class="tabular">GH₵ {{ slip.base_salary | number:'1.2-2' }}</span></div>
+        <div class="flex justify-between"><span>Bonus:</span><span class="tabular text-emerald-700">+GH₵ {{ slip.bonus | number:'1.2-2' }}</span></div>
+        <div class="flex justify-between"><span>Overtime ({{ slip.overtime_hours }} hrs):</span><span class="tabular">+GH₵ {{ slip.overtime_pay | number:'1.2-2' }}</span></div>
+        <div class="flex justify-between"><span>Deductions:</span><span class="tabular text-rose-700">-GH₵ {{ slip.deductions | number:'1.2-2' }}</span></div>
+        <div class="flex justify-between border-t pt-2 text-base font-extrabold text-[#0D2137]">
+          <span>Net Pay:</span><span class="tabular">GH₵ {{ slip.net_pay | number:'1.2-2' }}</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" (click)="viewingSlip.set(null)">Close</button>
+        <button type="button" class="btn btn-primary" (click)="printSlip()">Print Payslip</button>
+      </div>
+    </div>
+  </div>
+}

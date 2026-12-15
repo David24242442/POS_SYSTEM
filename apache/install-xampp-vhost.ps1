@@ -57,11 +57,11 @@ $pubSlash   = $PublicDir -replace '\\', '/'
 $xamppSlash = $XamppDir  -replace '\\', '/'
 
 $vc = Get-Content -Path $VhostsConf -Raw
-$vc = [regex]::Replace($vc, '(?s)\r?\n?# BEGIN ADOM ERP POS VHOST.*?# END ADOM ERP POS VHOST\r?\n?', '')
+$vc = [regex]::Replace($vc, '(?s)\r?\n?# BEGIN Signature ERP POS VHOST.*?# END Signature ERP POS VHOST\r?\n?', '')
 
 $vhostBlock = @"
 
-# BEGIN ADOM ERP POS VHOST
+# BEGIN Signature ERP POS VHOST
 # Default XAMPP localhost (keeps http://localhost/phpmyadmin working)
 <VirtualHost *:80>
     ServerName localhost
@@ -73,10 +73,10 @@ $vhostBlock = @"
     </Directory>
 </VirtualHost>
 
-# ADOM ERP + POS Primary VirtualHost -> http://adom.local
+# Signature ERP + POS Primary VirtualHost -> http://adom.local
 <VirtualHost *:80>
     ServerName adom.local
-    ServerAlias www.adom.local
+    ServerAlias www.adom.local signature.local www.signature.local
     DocumentRoot "$pubSlash"
     <Directory "$pubSlash">
         Options -Indexes +FollowSymLinks
@@ -88,7 +88,7 @@ $vhostBlock = @"
     CustomLog "logs/adom-erp-access.log" combined
 </VirtualHost>
 
-# ADOM ERP + POS Direct Port 8088 -> http://localhost:8088 (no hosts edit required)
+# Signature ERP + POS Direct Port 8088 -> http://localhost:8088 (no hosts edit required)
 <VirtualHost *:8088>
     ServerName localhost
     DocumentRoot "$pubSlash"
@@ -101,7 +101,7 @@ $vhostBlock = @"
     ErrorLog "logs/adom-erp-8088-error.log"
     CustomLog "logs/adom-erp-8088-access.log" combined
 </VirtualHost>
-# END ADOM ERP POS VHOST
+# END Signature ERP POS VHOST
 "@
 
 Set-Content -Path $VhostsConf -Value ($vc.TrimEnd() + "`r`n" + $vhostBlock + "`r`n") -Encoding ASCII

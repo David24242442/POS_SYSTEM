@@ -33,7 +33,7 @@ class ZyraDemoSeeder extends Seeder
 
         $branch = Branch::create([
             'code' => config('pos.branch_code', 'BR-001'),
-            'name' => config('pos.branch_name', 'ADOM Flagship Store'),
+            'name' => config('pos.branch_name', 'Signature Flagship Store'),
             'vertical' => config('pos.default_vertical', 'retail'),
             'currency' => config('pos.currency', 'GHS'),
             'tax_rate' => config('pos.tax_rate', 8.5),

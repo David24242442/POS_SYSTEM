@@ -1,7 +1,7 @@
 <adom-interactive-bg [intensity]="isAuthPage() ? 'auth' : 'subtle'"></adom-interactive-bg>
 <adom-splash-loader
   [visible]="showSplash()"
-  [message]="bootSplash() ? 'ADOM' : (auth.splashLoading() ? auth.splashMessage() : '')"
+  [message]="bootSplash() ? 'SIGNATURE' : (auth.splashLoading() ? auth.splashMessage() : '')"
 ></adom-splash-loader>
 
 @if (isAuthPage()) {
@@ -12,9 +12,9 @@
     <header class="topbar">
       <div class="topbar-left">
         <a routerLink="/erp" class="flex items-center gap-2.5 no-underline">
-          <img src="/assets/adom-mark.png" alt="ADOM" class="w-9 h-9 object-contain" />
+          <img src="/assets/adom-mark.png" alt="Signature" class="w-9 h-9 object-contain" />
           <div>
-            <div class="font-heading font-black text-base tracking-[0.14em] text-brand-600 leading-none">ADOM</div>
+            <div class="font-heading font-black text-base tracking-[0.14em] text-brand-600 leading-none">SIGNATURE</div>
             <div class="text-[10px] font-bold text-brand-500 uppercase tracking-widest mt-0.5">ERP &amp; POS Systems</div>
           </div>
         </a>
@@ -42,11 +42,11 @@
   <div class="app-shell relative z-10" [class.sidebar-collapsed]="sidebarCollapsed()">
     <aside class="sidebar" [class.mobile-open]="mobileMenu()" [class.collapsed]="sidebarCollapsed()">
       <div class="sidebar-top-row">
-        <a routerLink="/erp" class="brand-lockup group" style="text-decoration:none;color:inherit;" [title]="'ADOM ERP Home'">
-          <img src="/assets/adom-mark.png" alt="ADOM" class="w-9 h-9 object-contain shrink-0 transition-transform duration-500 group-hover:rotate-90" />
+        <a routerLink="/erp" class="brand-lockup group" style="text-decoration:none;color:inherit;" [title]="'Signature ERP Home'">
+          <img src="/assets/adom-mark.png" alt="Signature" class="w-9 h-9 object-contain shrink-0 transition-transform duration-500 group-hover:rotate-90" />
           @if (!sidebarCollapsed()) {
             <div class="min-w-0">
-              <div class="brand-name tracking-[0.12em]">ADOM</div>
+              <div class="brand-name tracking-[0.12em]">SIGNATURE</div>
               <div class="brand-sub truncate">{{ activeModule()?.title || 'Workspace' }}</div>
             </div>
           }
@@ -153,8 +153,8 @@
     type="button"
     class="floating-ai-fab"
     (click)="commandOpen.set(true)"
-    title="ADOM AI Assistant (Ctrl+K)"
-    aria-label="Open ADOM AI Assistant"
+    title="Signature AI Assistant (Ctrl+K)"
+    aria-label="Open Signature AI Assistant"
   >
     <span class="fab-ping"></span>
     <span class="fab-icon">✦</span>

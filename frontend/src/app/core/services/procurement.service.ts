@@ -77,7 +77,7 @@ export class ProcurementService {
               id: 1,
               transfer_no: 'TRF-20261208-001',
               status: 'in_transit' as const,
-              from_branch: { id: 1, code: 'BR-001', name: 'ADOM Flagship Store' },
+              from_branch: { id: 1, code: 'BR-001', name: 'Signature Flagship Store' },
               to_branch: { id: 2, code: 'BR-002', name: 'Downtown Express Outlet' },
               items: [{ product_name: 'MagSafe Desk Stand Aluminum', sku: 'TEC-MAG-02', quantity: 4 }],
             },

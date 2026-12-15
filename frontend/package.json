@@ -1,7 +1,7 @@
 {
   "name": "adom-erp-frontend",
   "version": "1.0.0",
-  "description": "ADOM ERP & POS Systems — Modular ERP, POS Terminal, Inventory, Approvals, Tills & Branch Sync",
+  "description": "Signature ERP & POS Systems — Modular ERP, POS Terminal, Inventory, Approvals, Tills & Branch Sync",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 4200",

@@ -175,7 +175,7 @@ export class PosService {
             {
               id: 1,
               sync_uuid: 'adom-sale-1',
-              invoice_no: 'ADOM-TODAY-00101',
+              invoice_no: 'SIG-TODAY-00101',
               channel: 'pos',
               status: 'completed' as const,
               subtotal: 76.9,
@@ -243,7 +243,7 @@ export class PosService {
   }> {
     return this.api.http.get<any>(this.api.url(`/pos/sales/${saleId}/escpos`), { params: { width } }).pipe(
       catchError(() => {
-        const preview = `ADOM POS (${width})\nInvoice #${saleId}\nThank you for shopping!`;
+        const preview = `Signature POS (${width})\nInvoice #${saleId}\nThank you for shopping!`;
         const b64 = btoa(preview);
         return of({
           invoice_no: `SALE-${saleId}`,

@@ -1,0 +1,234 @@
+<div class="adom-fade-up space-y-5">
+  <div class="page-header">
+    <div>
+      <h1>Stocktake &amp; Bulk Import</h1>
+      <p>Run zone/round physical stock counts with USB barcode scanning, or bulk import products via CSV/Excel.</p>
+    </div>
+    <span class="badge badge-success">● USB Barcode Scanner Ready</span>
+  </div>
+
+  @if (feedback()) {
+    <div class="p-3.5 rounded-2xl bg-[#157A75]/10 border border-[#157A75]/35 text-[#0D2137] text-sm font-semibold flex items-center justify-between">
+      <span>✓ {{ feedback() }}</span>
+      <button type="button" (click)="feedback.set('')" class="text-xs font-bold text-[#157A75] underline">Dismiss</button>
+    </div>
+  }
+  @if (errorMsg()) {
+    <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold flex items-center justify-between">
+      <span>⚠ {{ errorMsg() }}</span>
+      <button type="button" (click)="errorMsg.set('')" class="text-xs font-bold underline">Dismiss</button>
+    </div>
+  }
+
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab() === 'stocktake'" (click)="activeTab.set('stocktake')">
+      ◧ Zone Stocktake (SQA)
+    </button>
+    <button class="tab-btn" [class.active]="activeTab() === 'bulk'" (click)="activeTab.set('bulk')">
+      ↑ Bulk CSV / Excel Import
+    </button>
+  </div>
+
+  @if (activeTab() === 'stocktake') {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left: Rounds List + Start New Round -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="card space-y-3">
+          <h3 style="margin:0;">Start Stocktake Round</h3>
+          <label class="block text-xs font-bold text-slate-600">
+            Store Zone
+            <input class="input mt-1" [(ngModel)]="newZone" placeholder="e.g. Aisle A, Counter, Warehouse" />
+          </label>
+          <label class="block text-xs font-bold text-slate-600">
+            Notes (Optional)
+            <input class="input mt-1" [(ngModel)]="newRoundNotes" placeholder="e.g. Monthly cycle count" />
+          </label>
+          <button type="button" class="btn btn-primary w-full" [disabled]="saving()" (click)="startRound()">
+            + Open Stocktake Round
+          </button>
+        </div>
+
+        <div class="card space-y-2">
+          <h3 style="margin:0 0 8px;">Recent Rounds</h3>
+          @if (loading()) {
+            <adom-spinner size="sm" label="Loading rounds…"></adom-spinner>
+          } @else if (rounds().length === 0) {
+            <p class="text-xs text-slate-500">No stocktake rounds yet. Open a round above to start scanning.</p>
+          } @else {
+            @for (r of rounds(); track r.id) {
+              <button
+                type="button"
+                (click)="selectedRound.set(r)"
+                class="w-full text-left p-3 rounded-xl border transition"
+                [class]="selectedRound()?.id === r.id ? 'border-brand-600 bg-brand-50/70' : 'border-slate-200 bg-white hover:bg-slate-50'"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <strong class="font-mono text-xs text-[#0D2137]">{{ r.round_code }}</strong>
+                  <span class="badge" [class.badge-warning]="r.status === 'pending_approval'" [class.badge-success]="r.status === 'open'">
+                    {{ r.status | uppercase }}
+                  </span>
+                </div>
+                <div class="text-xs text-slate-600 mt-1">{{ r.zone }} · {{ r.entries.length || 0 }} items counted</div>
+              </button>
+            }
+          }
+        </div>
+      </div>
+
+      <!-- Right: Active Round Scanner & Variance Table -->
+      <div class="lg:col-span-8">
+        @if (selectedRound(); as round) {
+          <div class="card space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 style="margin:0;">{{ round.round_code }} — {{ round.zone }}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Scan a USB barcode or type SKU below to compare physical vs. system stock.</p>
+              </div>
+              @if (round.status === 'open') {
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="saving() || round.entries.length === 0"
+                  (click)="submitRoundForApproval()"
+                >
+                  ✔ Submit Round to Manager Approval
+                </button>
+              } @else {
+                <span class="badge badge-warning">Submitted for Manager Approval</span>
+              }
+            </div>
+
+            @if (round.status === 'open') {
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <input
+                  class="input sm:col-span-5"
+                  [(ngModel)]="scanCode"
+                  (keyup.enter)="recordScanEntry()"
+                  placeholder="Scan barcode or enter SKU…"
+                />
+                <input
+                  class="input sm:col-span-2"
+                  type="number"
+                  min="0"
+                  [(ngModel)]="countedQty"
+                  placeholder="Counted"
+                />
+                <input
+                  class="input sm:col-span-3"
+                  [(ngModel)]="entryNotes"
+                  placeholder="Note (optional)"
+                />
+                <button type="button" class="btn btn-primary sm:col-span-2" [disabled]="saving()" (click)="recordScanEntry()">
+                  Record
+                </button>
+              </div>
+            }
+
+            <div style="overflow-x:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Product</th>
+                    <th>System Qty</th>
+                    <th>Counted Qty</th>
+                    <th>Variance</th>
+                    <th>Counted By</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (e of round.entries; track e.id) {
+                    <tr>
+                      <td class="font-mono text-xs">{{ e.sku }}</td>
+                      <td><strong>{{ e.product_name }}</strong></td>
+                      <td class="tabular">{{ e.system_qty }}</td>
+                      <td class="tabular font-bold">{{ e.counted_qty }}</td>
+                      <td class="tabular font-extrabold" [class.text-emerald-700]="e.variance_qty === 0" [class.text-rose-700]="e.variance_qty !== 0">
+                        {{ e.variance_qty > 0 ? '+' : '' }}{{ e.variance_qty }}
+                      </td>
+                      <td class="text-xs text-slate-600">{{ e.counted_by_name }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        } @else {
+          <div class="card text-center py-12 text-slate-500 text-sm">
+            Select or open a stocktake round on the left to begin counting inventory.
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <!-- BULK CSV / EXCEL IMPORT -->
+    <div class="card space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 style="margin:0;">Bulk Product Import &amp; Stock Load</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Upload a CSV exported from Excel (up to 500 items per batch). All prices in GH₵.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="downloadTemplate()">
+          ↓ Download CSV Template
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <label class="block text-xs font-bold text-slate-600">
+          Import Mode
+          <select class="select mt-1" [(ngModel)]="importMode">
+            <option value="create_or_update">Create New / Update Existing Products</option>
+            <option value="stock_load">Bulk Stock Load (Add Qty to Existing SKUs)</option>
+          </select>
+        </label>
+
+        <label class="block text-xs font-bold text-slate-600">
+          Select CSV File
+          <input type="file" accept=".csv,.tsv,.txt" (change)="onFileSelected($event)" class="input mt-1" />
+        </label>
+
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 pt-5 cursor-pointer">
+          <input type="checkbox" [(ngModel)]="submitForApproval" />
+          <span>Route batch to Manager Approval Queue</span>
+        </label>
+      </div>
+
+      @if (parsedRows().length > 0) {
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-brand-700">
+              Ready to import {{ parsedRows().length }} row(s) from {{ fileName() }}
+            </span>
+            <button type="button" class="btn btn-primary" [disabled]="saving()" (click)="runBulkImport()">
+              @if (saving()) {
+                <adom-spinner size="sm" [inline]="true" label="Importing…"></adom-spinner>
+              } @else {
+                ↑ Import {{ parsedRows().length }} Items
+              }
+            </button>
+          </div>
+
+          <div style="overflow-x:auto;max-height:360px;">
+            <table class="data-table">
+              <thead>
+                <tr><th>SKU</th><th>Name</th><th>Category</th><th>Cost (GH₵)</th><th>Selling (GH₵)</th><th>Qty</th></tr>
+              </thead>
+              <tbody>
+                @for (row of parsedRows().slice(0, 50); track row.sku) {
+                  <tr>
+                    <td class="font-mono text-xs">{{ row.sku }}</td>
+                    <td><strong>{{ row.name }}</strong></td>
+                    <td>{{ row.category }}</td>
+                    <td class="tabular">GH₵ {{ (row.cost_price || 0) | number:'1.2-2' }}</td>
+                    <td class="tabular font-bold">GH₵ {{ (row.selling_price || 0) | number:'1.2-2' }}</td>
+                    <td class="tabular">{{ row.stock_qty }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

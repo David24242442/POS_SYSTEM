@@ -7,7 +7,7 @@ const DEFAULT_BRANCH: Branch = {
   id: 1,
   sync_uuid: 'adom-br-001',
   code: 'BR-001',
-  name: 'ADOM Flagship Store',
+  name: 'Signature Flagship Store',
   vertical: 'retail',
   currency: 'GHS',
   tax_rate: 8.5,
@@ -67,7 +67,7 @@ export class AuthService {
   readonly user = this._user.asReadonly();
   readonly branch = this._branch.asReadonly();
   readonly splashLoading = signal<boolean>(false);
-  readonly splashMessage = signal<string>('Preparing ADOM workspace…');
+  readonly splashMessage = signal<string>('Preparing Signature workspace…');
 
   readonly isAuthenticated = computed(() => Boolean(this._token() && this._user()));
   readonly isManagerOrOwner = computed(() => {
